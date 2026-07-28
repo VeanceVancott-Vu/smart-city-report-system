@@ -2,6 +2,21 @@
 
 Smart city citizen issue reporting system with a Flutter frontend, Spring Boot backend, PostgreSQL/PostGIS database, and a Python FastAPI AI service.
 
+## Image quality preflight
+
+Citizen before photos and Staff after photos are checked through the public
+Spring endpoint `POST /api/ai/images/quality-check`. Flutter performs this
+preflight before upload; Spring checks again during upload and refuses
+`REJECT`, preventing direct upload bypass. `WARNING` asks the user to confirm
+in Flutter and remains uploadable; no assessment reference is persisted in this
+MVP.
+
+The shared limit is 10 MB: configure `APP_FILE_MAX_UPLOAD_SIZE=10MB` and
+`IMAGE_QUALITY_MAX_FILE_BYTES=10485760`. A reverse proxy, if added, must permit
+the same size. Set `AI_SERVICE_BASE_URL` to FastAPI's internal address and use
+the same non-empty `AI_INTERNAL_API_KEY` in both services when enabled. FastAPI
+must not be publicly exposed in production.
+
 ## Project Structure
 
 ```text

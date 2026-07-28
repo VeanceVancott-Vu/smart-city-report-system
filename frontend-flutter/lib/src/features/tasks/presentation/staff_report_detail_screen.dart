@@ -65,7 +65,6 @@ class _StaffReportDetailScreenState extends State<StaffReportDetailScreen> {
       if (pickedFile == null) {
         return;
       }
-
       final updated = await widget.reportApiService.uploadAfterPhoto(
         reportId: report.id,
         filename: pickedFile.filename,

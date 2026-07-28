@@ -6,6 +6,8 @@ MediaType? uploadContentTypeForFilename(String filename) {
     'jpg' || 'jpeg' => MediaType('image', 'jpeg'),
     'png' => MediaType('image', 'png'),
     'webp' => MediaType('image', 'webp'),
+    'heic' => MediaType('image', 'heic'),
+    'heif' => MediaType('image', 'heif'),
     _ => null,
   };
 }

@@ -2,6 +2,8 @@ package com.smartcity.reports.config;
 
 import com.smartcity.reports.security.JwtAuthenticationFilter;
 import com.smartcity.reports.security.JwtProperties;
+import com.smartcity.reports.imagequality.ImageQualityProperties;
+import com.smartcity.reports.priority.config.PriorityAiProperties;
 import com.smartcity.reports.user.persistence.UserRepository;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,7 +32,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class})
+@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class, PriorityAiProperties.class, ImageQualityProperties.class})
 public class SecurityConfig {
 
     @Bean
@@ -53,6 +55,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                         .requestMatchers("/api/files", "/api/files/**").authenticated()
+                        .requestMatchers("/api/ai/images", "/api/ai/images/**").authenticated()
                         .requestMatchers("/api/reports", "/api/reports/**").authenticated()
                         .requestMatchers("/api/tasks", "/api/tasks/**").authenticated()
                         .requestMatchers("/api/users", "/api/users/**").authenticated()

@@ -14,12 +14,15 @@ from app.services import (
     calculate_priority_scores,
     verify_before_after_mock,
 )
+from app.image_quality import normalize_and_check, router as image_quality_router
 
 app = FastAPI(
     title="Smart City AI Service",
     description="Lightweight AI endpoints for smart-city report analysis.",
     version="0.2.0",
 )
+app.include_router(image_quality_router)
+app.add_api_route("/internal/v1/images/normalize-and-check", normalize_and_check, methods=["POST"])
 
 
 @app.get("/health", response_model=HealthResponse)

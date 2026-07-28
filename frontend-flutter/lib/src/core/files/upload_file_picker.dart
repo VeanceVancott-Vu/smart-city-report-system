@@ -10,7 +10,7 @@ class UploadFilePick {
 Future<UploadFilePick?> pickImageUploadFile() async {
   final result = await FilePicker.pickFiles(
     type: FileType.custom,
-    allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+    allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
     allowMultiple: false,
     withData: true,
   );
@@ -23,6 +23,9 @@ Future<UploadFilePick?> pickImageUploadFile() async {
   final bytes = file.bytes;
   if (bytes == null || bytes.isEmpty) {
     throw const FilePickerException('Unable to read selected image.');
+  }
+  if (bytes.length > 10 * 1024 * 1024) {
+    throw const FilePickerException('Selected image exceeds the 10 MB limit.');
   }
 
   return UploadFilePick(filename: file.name, bytes: bytes);

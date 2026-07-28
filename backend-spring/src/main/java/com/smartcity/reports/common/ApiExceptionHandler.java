@@ -1,6 +1,9 @@
 package com.smartcity.reports.common;
 
 import com.smartcity.reports.files.application.FileStorageException;
+import com.smartcity.reports.imagequality.ImageQualityUnavailableException;
+import com.smartcity.reports.imagequality.ImageNormalizationException;
+import com.smartcity.reports.imagequality.InvalidImageQualityResponseException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -99,6 +102,24 @@ public class ApiExceptionHandler {
     ResponseEntity<ApiErrorResponse> handleFileStorage(FileStorageException exception) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiErrorResponse.of(HttpStatus.INTERNAL_SERVER_ERROR.value(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(ImageQualityUnavailableException.class)
+    ResponseEntity<ApiErrorResponse> handleImageQualityUnavailable(ImageQualityUnavailableException exception) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiErrorResponse.of(HttpStatus.SERVICE_UNAVAILABLE.value(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(ImageNormalizationException.class)
+    ResponseEntity<ApiErrorResponse> handleImageNormalization(ImageNormalizationException exception) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ApiErrorResponse.of(HttpStatus.UNPROCESSABLE_ENTITY.value(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidImageQualityResponseException.class)
+    ResponseEntity<ApiErrorResponse> handleInvalidImageQualityResponse(InvalidImageQualityResponseException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ApiErrorResponse.of(HttpStatus.BAD_GATEWAY.value(), "Image quality service returned an invalid response"));
     }
 
     private String messageOrDefault(Exception exception, String fallback) {

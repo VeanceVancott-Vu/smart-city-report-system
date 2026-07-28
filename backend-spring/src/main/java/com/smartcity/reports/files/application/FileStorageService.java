@@ -5,6 +5,8 @@ import com.smartcity.reports.files.api.FileUploadResponse;
 import com.smartcity.reports.files.config.FileStorageProperties;
 import com.smartcity.reports.files.domain.FileMetadata;
 import com.smartcity.reports.files.persistence.FileMetadataRepository;
+import com.smartcity.reports.imagequality.ImageQualityContext;
+import com.smartcity.reports.imagequality.ImageQualityService;
 import com.smartcity.reports.user.domain.User;
 import com.smartcity.reports.user.domain.UserRole;
 import org.springframework.core.io.FileSystemResource;
@@ -12,6 +14,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -35,24 +38,33 @@ public class FileStorageService {
     private final Path uploadRoot;
     private final long maxUploadBytes;
     private final FileMetadataRepository fileMetadataRepository;
+    private final ImageQualityService imageQualityService;
 
+    @Autowired
     public FileStorageService(
             FileStorageProperties properties,
-            FileMetadataRepository fileMetadataRepository
+            FileMetadataRepository fileMetadataRepository,
+            ImageQualityService imageQualityService
     ) {
         this.uploadRoot = Path.of(properties.uploadDir()).toAbsolutePath().normalize();
         this.maxUploadBytes = properties.maxUploadSize().toBytes();
         this.fileMetadataRepository = fileMetadataRepository;
+        this.imageQualityService = imageQualityService;
+    }
+
+    /** Retained for focused storage tests; runtime construction always injects the quality service. */
+    public FileStorageService(FileStorageProperties properties, FileMetadataRepository fileMetadataRepository) {
+        this(properties, fileMetadataRepository, null);
     }
 
     public FileUploadResponse uploadReportBefore(MultipartFile file, User currentUser) {
         requireRole(currentUser, UserRole.CITIZEN, "Only citizens can upload report before photos");
-        return store(file, REPORT_BEFORE_DIR, currentUser);
+        return store(file, REPORT_BEFORE_DIR, currentUser, ImageQualityContext.CITIZEN_BEFORE);
     }
 
     public FileUploadResponse uploadReportAfter(MultipartFile file, User currentUser) {
         requireRole(currentUser, UserRole.STAFF, "Only staff can upload report after photos");
-        return store(file, REPORT_AFTER_DIR, currentUser);
+        return store(file, REPORT_AFTER_DIR, currentUser, ImageQualityContext.STAFF_AFTER);
     }
 
 
@@ -88,7 +100,8 @@ public class FileStorageService {
     private FileUploadResponse store(
             MultipartFile file,
             String directoryName,
-            User currentUser
+            User currentUser,
+            ImageQualityContext qualityContext
     ) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("File is required");
@@ -96,20 +109,17 @@ public class FileStorageService {
         if (file.getSize() > maxUploadBytes) {
             throw new IllegalArgumentException("File exceeds maximum upload size");
         }
-
-        String extension = extensionOf(file.getOriginalFilename());
-        ImageFileType extensionType = ImageFileType.fromExtension(extension);
-        if (extensionType == null) {
-            throw new IllegalArgumentException("Only jpg, jpeg, png, and webp image files are allowed");
+        byte[] bytesToStore;
+        if (imageQualityService == null) {
+            try { bytesToStore = file.getBytes(); } catch (IOException exception) { throw new FileStorageException("Unable to read uploaded image", exception); }
+        } else {
+            var result = imageQualityService.normalizeForUpload(file, qualityContext);
+            if (result.isRejected()) throw new IllegalArgumentException(result.quality().message());
+            bytesToStore = result.normalizedImage();
+            if (bytesToStore == null || bytesToStore.length < 3 || bytesToStore[0] != (byte) 0xFF || bytesToStore[1] != (byte) 0xD8 || bytesToStore[2] != (byte) 0xFF) throw new IllegalArgumentException("Image normalization did not return a valid JPEG");
         }
-        if (!extensionType.allowsContentType(file.getContentType())) {
-            throw new IllegalArgumentException("Only jpg, jpeg, png, and webp image files are allowed");
-        }
-
-        ImageFileType detectedType = detectType(file);
-        if (detectedType == null || detectedType != extensionType) {
-            throw new IllegalArgumentException("Only jpg, jpeg, png, and webp image files are allowed");
-        }
+        String extension = "jpg";
+        ImageFileType extensionType = ImageFileType.JPEG;
 
         Path targetDir = uploadRoot.resolve(directoryName).normalize();
         if (!targetDir.startsWith(uploadRoot)) {
@@ -124,16 +134,14 @@ public class FileStorageService {
 
         try {
             Files.createDirectories(targetDir);
-            try (InputStream inputStream = file.getInputStream()) {
-                Files.copy(inputStream, targetFile);
-            }
+            Files.write(targetFile, bytesToStore);
 
             String storageKey = directoryName + "/" + filename;
             FileMetadata metadata = new FileMetadata(
                     storageKey,
                     originalFilenameOf(file.getOriginalFilename()),
                     extensionType.mediaType,
-                    file.getSize(),
+                    (long) bytesToStore.length,
                     currentUser
             );
             try {

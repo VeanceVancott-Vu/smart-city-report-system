@@ -3,7 +3,13 @@ app:
     allowed-origins: http://127.0.0.1:5200
   files:
     upload-dir: ./target/test-uploads
-    max-upload-size: 5MB
+    max-upload-size: 10MB
+  image-quality:
+    base-url: http://127.0.0.1:8000
+    enabled: false
+    internal-api-key: ''
+    connect-timeout: 100ms
+    read-timeout: 100ms
   priority-ai:
     base-url: http://127.0.0.1:8000
     enabled: false

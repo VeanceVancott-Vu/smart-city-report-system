@@ -8,6 +8,25 @@ FastAPI service for AI-only features in the smart city report system. This servi
 - `POST /ai/priorities`
 - `POST /ai/verify-before-after`
 - `POST /ai/hotspots`
+- `POST /internal/v1/image-quality/analyze` (internal only)
+
+## Image quality check
+
+Spring Boot is the only caller of this multipart endpoint. It accepts `file`,
+`context` (`CITIZEN_BEFORE` or `STAFF_AFTER`) and optional `category`, then
+returns `PASS`, `WARNING`, or `REJECT`, a 0-100 score, metrics and issue codes.
+The default maximum file size is 10 MB (`IMAGE_QUALITY_MAX_FILE_BYTES`).
+
+Set `AI_INTERNAL_API_KEY` in both Spring Boot and this service to require the
+`X-Internal-Api-Key` header. In production, expose this service only on the
+internal network even when the key is configured.
+
+The checks are CPU-only heuristics: decode/format, resolution, blur,
+brightness, contrast, histogram entropy, edge density, near-uniform images,
+possible occlusion, possible screenshots and aggregate content clarity.
+Occlusion and screenshot results are risk scores, not absolute probabilities.
+They are not object detection, OCR, ML classification, or before-after
+verification.
 
 ## Priority model
 

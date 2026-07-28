@@ -3,6 +3,9 @@ package com.smartcity.reports.files.api;
 import com.smartcity.reports.common.ApiExceptionHandler;
 import com.smartcity.reports.files.application.FileDownload;
 import com.smartcity.reports.files.application.FileStorageService;
+import com.smartcity.reports.imagequality.ImageNormalizationException;
+import com.smartcity.reports.imagequality.ImageQualityUnavailableException;
+import com.smartcity.reports.imagequality.InvalidImageQualityResponseException;
 import com.smartcity.reports.security.JwtAuthenticationFilter;
 import com.smartcity.reports.user.domain.User;
 import com.smartcity.reports.user.domain.UserRole;
@@ -24,6 +27,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.reset;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -89,6 +93,40 @@ class FileControllerTest {
                         .with(authentication(authenticationToken(citizen))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Multipart file field 'file' is required"));
+    }
+
+    @Test
+    void uploadMapsImageDecodeFailureWithoutExposingInternalDetails() throws Exception {
+        User citizen = user(UserRole.CITIZEN);
+        when(fileStorageService.uploadReportBefore(any(), nullable(User.class)))
+                .thenThrow(new ImageNormalizationException("Image could not be decoded or normalized"));
+
+        mockMvc.perform(multipart("/api/files/report-before")
+                        .file(new MockMultipartFile("file", "photo", null, new byte[] {1}))
+                        .with(authentication(authenticationToken(citizen))))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("Image could not be decoded or normalized"));
+    }
+
+    @Test
+    void uploadMapsAiUnavailableAndMalformedResponsesSafely() throws Exception {
+        User citizen = user(UserRole.CITIZEN);
+        MockMultipartFile file = new MockMultipartFile("file", "photo", null, new byte[] {1});
+        when(fileStorageService.uploadReportBefore(any(), nullable(User.class)))
+                .thenThrow(new ImageQualityUnavailableException("Image quality service is unavailable", null));
+
+        mockMvc.perform(multipart("/api/files/report-before").file(file)
+                        .with(authentication(authenticationToken(citizen))))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.message").value("Image quality service is unavailable"));
+
+        reset(fileStorageService);
+        when(fileStorageService.uploadReportBefore(any(), nullable(User.class)))
+                .thenThrow(new InvalidImageQualityResponseException("http://fastapi.internal secret raw body"));
+        mockMvc.perform(multipart("/api/files/report-before").file(file)
+                        .with(authentication(authenticationToken(citizen))))
+                .andExpect(status().isBadGateway())
+                .andExpect(jsonPath("$.message").value("Image quality service returned an invalid response"));
     }
 
     private User user(UserRole role) {
