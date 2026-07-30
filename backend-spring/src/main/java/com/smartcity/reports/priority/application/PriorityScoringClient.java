@@ -16,6 +16,7 @@ public interface PriorityScoringClient {
             Double confidence,
             String modelVersion,
             java.util.Map<String, Integer> componentScores,
-            List<String> reasons
+            List<String> reasons,
+            java.util.Map<String, Object> featureSnapshot
     ) { }
 }

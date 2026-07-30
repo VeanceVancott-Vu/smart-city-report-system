@@ -5,6 +5,7 @@ import com.smartcity.reports.user.api.UserSummaryResponse;
 import com.smartcity.reports.report.domain.ReportStatus;
 import com.smartcity.reports.priority.domain.PriorityLevel;
 import com.smartcity.reports.priority.domain.PrioritySource;
+import com.smartcity.reports.priority.domain.PriorityConfirmationStatus;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -32,7 +33,13 @@ public record ReportResponse(
         String priorityModelVersion,
         PrioritySource prioritySource,
         Instant priorityCalculatedAt,
-        boolean priorityRequiresReview
+        boolean priorityRequiresReview,
+        PriorityConfirmationStatus priorityConfirmationStatus,
+        PriorityLevel confirmedPriorityLevel,
+        UUID priorityConfirmedByUserId,
+        String priorityConfirmedByName,
+        Instant priorityConfirmedAt,
+        String priorityOverrideReason
 ) {
 
     public ReportResponse(
@@ -70,7 +77,7 @@ public record ReportResponse(
                 createdAt,
                 updatedAt,
                 createdBy,
-                null, null, null, null, null, null, false
+                null, null, null, null, null, null, false, PriorityConfirmationStatus.UNREVIEWED, null, null, null, null, null
         );
     }
 
@@ -108,7 +115,7 @@ public record ReportResponse(
                 createdAt,
                 updatedAt,
                 createdBy,
-                null, null, null, null, null, null, false
+                null, null, null, null, null, null, false, PriorityConfirmationStatus.UNREVIEWED, null, null, null, null, null
         );
     }
 }

@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGIS_TEST_HOST:localhost}:${POSTGIS_TEST_PORT:55432}/${POSTGIS_TEST_DATABASE:smart_city_priority_test}
+    username: ${POSTGIS_TEST_USERNAME:smart_city_user}
+    password: ${POSTGIS_TEST_PASSWORD:${POSTGRES_PASSWORD}}
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  task:
+    scheduling:
+      enabled: false
+app:
+  priority-ai:
+    enabled: false
+  priority-scoring:
+    schedule:
+      fixed-delay-ms: 3600000

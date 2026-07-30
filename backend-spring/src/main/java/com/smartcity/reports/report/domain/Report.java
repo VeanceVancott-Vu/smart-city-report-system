@@ -3,8 +3,10 @@ package com.smartcity.reports.report.domain;
 import com.smartcity.reports.issue.IssueCategory;
 import com.smartcity.reports.priority.domain.PriorityLevel;
 import com.smartcity.reports.priority.domain.PrioritySource;
+import com.smartcity.reports.priority.domain.PriorityConfirmationStatus;
 import com.smartcity.reports.user.domain.User;
 import jakarta.persistence.Column;
+import org.hibernate.annotations.JdbcTypeCode;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -20,6 +22,7 @@ import jakarta.persistence.Table;
 import org.locationtech.jts.geom.Point;
 
 import java.time.Instant;
+import java.sql.Types;
 import java.util.UUID;
 
 @Entity
@@ -72,7 +75,8 @@ public class Report {
     @Column(name = "priority_level", nullable = false)
     private PriorityLevel priorityLevel = PriorityLevel.LOW;
 
-    @Column(name = "priority_confidence")
+    @JdbcTypeCode(Types.NUMERIC)
+    @Column(name = "priority_confidence", precision = 5, scale = 4)
     private Double priorityConfidence;
 
     @Column(name = "priority_model_version")
@@ -87,6 +91,16 @@ public class Report {
 
     @Column(name = "priority_requires_review", nullable = false)
     private boolean priorityRequiresReview;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "priority_confirmation_status", nullable = false)
+    private PriorityConfirmationStatus priorityConfirmationStatus = PriorityConfirmationStatus.UNREVIEWED;
+    @Enumerated(EnumType.STRING) @Column(name = "confirmed_priority_level")
+    private PriorityLevel confirmedPriorityLevel;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "priority_confirmed_by_user_id")
+    private User priorityConfirmedBy;
+    @Column(name = "priority_confirmed_at") private Instant priorityConfirmedAt;
+    @Column(name = "priority_override_reason") private String priorityOverrideReason;
 
     @Column(name = "linked_task_id")
     private UUID linkedTaskId;
@@ -291,6 +305,16 @@ public class Report {
     public PrioritySource getPrioritySource() { return prioritySource; }
     public Instant getPriorityCalculatedAt() { return priorityCalculatedAt; }
     public boolean isPriorityRequiresReview() { return priorityRequiresReview; }
+    public PriorityConfirmationStatus getPriorityConfirmationStatus() { return priorityConfirmationStatus == null ? PriorityConfirmationStatus.UNREVIEWED : priorityConfirmationStatus; }
+    public PriorityLevel getConfirmedPriorityLevel() { return confirmedPriorityLevel; }
+    public User getPriorityConfirmedBy() { return priorityConfirmedBy; }
+    public Instant getPriorityConfirmedAt() { return priorityConfirmedAt; }
+    public String getPriorityOverrideReason() { return priorityOverrideReason; }
+    public void updatePriorityConfirmation(PriorityConfirmationStatus status, PriorityLevel level, User user, Instant at, String reason) {
+        if (status == null || level == null || user == null || at == null) throw new IllegalArgumentException("Confirmation data is required");
+        this.priorityConfirmationStatus=status; this.confirmedPriorityLevel=level; this.priorityConfirmedBy=user; this.priorityConfirmedAt=at;
+        this.priorityOverrideReason=reason == null || reason.isBlank() ? null : reason.trim();
+    }
 
     public UUID getLinkedTaskId() {
         return linkedTaskId;

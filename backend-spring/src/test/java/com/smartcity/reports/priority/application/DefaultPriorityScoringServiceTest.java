@@ -73,7 +73,7 @@ class DefaultPriorityScoringServiceTest {
     private static PriorityScoringClient.PriorityPrediction prediction(UUID reportId, int score) {
         return new PriorityScoringClient.PriorityPrediction(reportId, score,
                 com.smartcity.reports.priority.domain.PriorityLevel.HIGH, 1.0,
-                "priority-lite-v1", java.util.Map.of(), List.of());
+                "priority-lite-v1", java.util.Map.of(), List.of(), java.util.Map.of());
     }
 
     private static Report report(UUID id, int score) {

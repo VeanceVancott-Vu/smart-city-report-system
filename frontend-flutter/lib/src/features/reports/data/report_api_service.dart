@@ -6,6 +6,7 @@ import '../../../core/files/upload_content_type.dart';
 import '../../../core/services/api_service.dart';
 import '../../auth/data/token_storage.dart';
 import '../domain/report.dart';
+import '../domain/priority_confirmation.dart';
 
 abstract class ReportApiService {
   Future<String> uploadBeforePhoto({
@@ -44,6 +45,9 @@ abstract class ReportApiService {
   Future<ReportUpvoteSummary> removeUpvote(String id);
 
   Future<Report> fixReport(String id);
+  Future<PriorityConfirmation> acceptPriority(String reportId);
+  Future<PriorityConfirmation> overridePriority(String reportId,String confirmedLevel,String reason);
+  Future<List<PriorityConfirmation>> getPriorityConfirmations(String reportId);
 }
 
 class BackendReportApiService extends ApiService implements ReportApiService {
@@ -193,6 +197,13 @@ class BackendReportApiService extends ApiService implements ReportApiService {
   }
 
   @override
+  Future<PriorityConfirmation> acceptPriority(String reportId) => _confirmPriority(reportId, const {'action':'ACCEPT','confirmedLevel':null,'reason':null});
+  @override
+  Future<PriorityConfirmation> overridePriority(String reportId,String confirmedLevel,String reason) => _confirmPriority(reportId, {'action':'OVERRIDE','confirmedLevel':confirmedLevel,'reason':reason});
+  Future<PriorityConfirmation> _confirmPriority(String id,Map<String,dynamic> body) async { final response=await _client.put(_uri('/api/reports/$id/priority-confirmation'),headers:await _headers(),body:jsonEncode(body));_ensureSuccess(response);return PriorityConfirmation.fromJson(_decodeMap(response.body)); }
+  @override
+  Future<List<PriorityConfirmation>> getPriorityConfirmations(String id) async { final response=await _client.get(_uri('/api/reports/$id/priority-confirmations'),headers:await _headers());_ensureSuccess(response);final decoded=jsonDecode(response.body);if(decoded is! List)throw const ReportApiException('Expected a JSON array response.');return decoded.map((e)=>PriorityConfirmation.fromJson(e as Map<String,dynamic>)).toList(growable:false); }
+  @override
   Future<Report> fixReport(String id) async {
     final response = await _client.patch(
       _uri('/api/reports/$id/fix'),
@@ -308,6 +319,11 @@ class MockReportApiService extends ApiService implements ReportApiService {
 
   final List<Report> _reports;
   final Set<String> _upvotedReportIds = <String>{};
+  final Map<String,List<PriorityConfirmation>> _confirmations={};
+  @override Future<PriorityConfirmation> acceptPriority(String id) async => _addConfirmation(id,'ACCEPTED','HIGH',null);
+  @override Future<PriorityConfirmation> overridePriority(String id,String level,String reason) async => _addConfirmation(id,'OVERRIDDEN',level,reason.trim());
+  @override Future<List<PriorityConfirmation>> getPriorityConfirmations(String id) async => List.unmodifiable(_confirmations[id]??const []);
+  PriorityConfirmation _addConfirmation(String id,String status,String level,String? reason){final c=PriorityConfirmation(reportId:id,systemPriorityScore:0,systemPriorityLevel:'LOW',confirmedPriorityLevel:level,confirmationStatus:status,confirmedAt:DateTime.now(),overrideReason:reason);_confirmations.putIfAbsent(id,()=>[]).insert(0,c);return c;}
 
   @override
   Future<String> uploadBeforePhoto({

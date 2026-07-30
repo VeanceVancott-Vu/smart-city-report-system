@@ -36,7 +36,7 @@ public class PriorityPredictionPersistenceService {
             predictionRepository.save(new ReportPriorityPrediction(
                     report, prediction.priorityScore(), prediction.priorityLevel(), prediction.confidence(),
                     prediction.modelVersion(), PrioritySource.RULE_BASED, json(prediction.componentScores()),
-                    json(prediction.reasons()), json(Map.of()), false, calculatedAt
+                    json(prediction.reasons()), json(prediction.featureSnapshot()), false, calculatedAt
             ));
         });
     }

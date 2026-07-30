@@ -4,12 +4,16 @@ import com.smartcity.reports.issue.IssueCategory;
 import com.smartcity.reports.report.application.ReportService;
 import com.smartcity.reports.priority.api.PriorityPredictionHistoryResponse;
 import com.smartcity.reports.priority.application.PriorityHistoryService;
+import com.smartcity.reports.priority.application.PriorityConfirmationService;
+import com.smartcity.reports.priority.api.PriorityConfirmationRequest;
+import com.smartcity.reports.priority.api.PriorityConfirmationResponse;
 import com.smartcity.reports.report.domain.ReportStatus;
 import com.smartcity.reports.user.domain.User;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import org.springframework.http.MediaType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
@@ -36,11 +40,14 @@ public class ReportController {
 
     private final ReportService reportService;
     private final PriorityHistoryService priorityHistoryService;
+    private PriorityConfirmationService priorityConfirmationService;
 
     public ReportController(ReportService reportService, PriorityHistoryService priorityHistoryService) {
         this.reportService = reportService;
         this.priorityHistoryService = priorityHistoryService;
     }
+    @Autowired(required = false)
+    void setPriorityConfirmationService(PriorityConfirmationService priorityConfirmationService) { this.priorityConfirmationService = priorityConfirmationService; }
 
     @PostMapping
     public ResponseEntity<ReportResponse> createReport(
@@ -95,6 +102,10 @@ public class ReportController {
     ) {
         return reportService.getReport(id, currentUser);
     }
+    @PutMapping("/{reportId}/priority-confirmation")
+    public PriorityConfirmationResponse confirmPriority(@PathVariable UUID reportId,@RequestBody PriorityConfirmationRequest request,@AuthenticationPrincipal User currentUser){return priorityConfirmationService.confirm(reportId,request,currentUser);}
+    @GetMapping("/{reportId}/priority-confirmations")
+    public List<PriorityConfirmationResponse> priorityConfirmations(@PathVariable UUID reportId,@AuthenticationPrincipal User currentUser){return priorityConfirmationService.getHistory(reportId,currentUser);}
 
     @GetMapping("/{id}/priority-history")
     public List<PriorityPredictionHistoryResponse> getPriorityHistory(

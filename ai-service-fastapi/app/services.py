@@ -155,7 +155,7 @@ def calculate_priority_scores(
 ) -> PriorityBatchResponse:
     """Score reports with a small deterministic model that needs no ML weights."""
     results = [
-        _score_priority(report, request.reports)
+        _score_priority(report)
         for report in request.reports
     ]
     return PriorityBatchResponse(
@@ -166,7 +166,6 @@ def calculate_priority_scores(
 
 def _score_priority(
     report: PriorityReportItem,
-    all_reports: list[PriorityReportItem],
 ) -> PriorityScoreResult:
     if report.status.upper() in _CLOSED_STATUSES:
         return PriorityScoreResult(
@@ -183,7 +182,7 @@ def _score_priority(
         )
 
     upvote_score = min(45, round(15 * log2(report.upvote_count + 1)))
-    nearby_count = _nearby_report_count(report, all_reports)
+    nearby_count = report.nearby_report_count_300m or 0
     text = _normalise_text(
         " ".join(
             part
@@ -229,34 +228,6 @@ def _score_priority(
     )
 
 
-def _nearby_report_count(
-    report: PriorityReportItem,
-    all_reports: list[PriorityReportItem],
-) -> int:
-    return sum(
-        1
-        for other in all_reports
-        if other.report_id != report.report_id
-        and other.status.upper() not in _CLOSED_STATUSES
-        and _distance_meters(report, other) <= _NEARBY_REPORT_RADIUS_METERS
-    )
-
-
-def _distance_meters(
-    first: PriorityReportItem,
-    second: PriorityReportItem,
-) -> float:
-    first_latitude = radians(first.latitude)
-    second_latitude = radians(second.latitude)
-    latitude_delta = second_latitude - first_latitude
-    longitude_delta = radians(second.longitude - first.longitude)
-    haversine = (
-        sin(latitude_delta / 2) ** 2
-        + cos(first_latitude)
-        * cos(second_latitude)
-        * sin(longitude_delta / 2) ** 2
-    )
-    return 2 * _EARTH_RADIUS_METERS * asin(sqrt(haversine))
 
 
 def _normalise_text(value: str) -> str:

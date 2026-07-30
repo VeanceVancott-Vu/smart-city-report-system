@@ -65,6 +65,12 @@ class PriorityReportItem(CamelModel):
     address_text: str | None = Field(default=None, alias="addressText")
     upvote_count: int = Field(default=0, alias="upvoteCount", ge=0)
     created_at: datetime | None = Field(default=None, alias="createdAt")
+    nearby_report_count_300m: int = Field(default=0, alias="nearbyReportCount300m", ge=0)
+    same_category_report_count_300m: int = Field(default=0, alias="sameCategoryReportCount300m", ge=0)
+    active_report_count_300m: int = Field(default=0, alias="activeReportCount300m", ge=0)
+    nearby_report_count_500m: int = Field(default=0, alias="nearbyReportCount500m", ge=0)
+    reports_last_7_days_500m: int = Field(default=0, alias="reportsLast7Days500m", ge=0)
+    spatial_features_available: bool = Field(default=False, alias="spatialFeaturesAvailable")
 
 
 class PriorityBatchRequest(CamelModel):

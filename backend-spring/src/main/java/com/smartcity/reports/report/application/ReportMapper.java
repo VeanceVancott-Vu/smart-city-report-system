@@ -40,7 +40,11 @@ public class ReportMapper {
                 report.getPriorityModelVersion(),
                 report.getPrioritySource(),
                 report.getPriorityCalculatedAt(),
-                report.isPriorityRequiresReview()
+                report.isPriorityRequiresReview(),
+                report.getPriorityConfirmationStatus(), report.getConfirmedPriorityLevel(),
+                report.getPriorityConfirmedBy() == null ? null : report.getPriorityConfirmedBy().getId(),
+                report.getPriorityConfirmedBy() == null ? null : report.getPriorityConfirmedBy().getFullName(),
+                report.getPriorityConfirmedAt(), report.getPriorityOverrideReason()
         );
     }
 

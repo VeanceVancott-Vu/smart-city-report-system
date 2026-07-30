@@ -1,0 +1,1 @@
+package com.smartcity.reports.priority.api; import com.smartcity.reports.priority.domain.*; public record PriorityConfirmationRequest(PriorityConfirmationAction action, PriorityLevel confirmedLevel, String reason) {}

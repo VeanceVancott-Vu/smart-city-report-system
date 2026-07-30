@@ -2,6 +2,7 @@ package com.smartcity.reports.priority.domain;
 
 import com.smartcity.reports.report.domain.Report;
 import jakarta.persistence.Column;
+import org.hibernate.annotations.JdbcTypeCode;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -15,6 +16,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
+import java.sql.Types;
 import java.util.UUID;
 
 @Entity
@@ -35,7 +37,8 @@ public class ReportPriorityPrediction {
     @Column(name = "priority_level", nullable = false)
     private PriorityLevel priorityLevel;
 
-    @Column(name = "priority_confidence")
+    @JdbcTypeCode(Types.NUMERIC)
+    @Column(name = "priority_confidence", precision = 5, scale = 4)
     private Double priorityConfidence;
 
     @Column(name = "model_version", nullable = false)

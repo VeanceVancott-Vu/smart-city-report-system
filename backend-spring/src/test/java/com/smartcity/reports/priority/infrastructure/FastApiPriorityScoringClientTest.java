@@ -2,6 +2,7 @@ package com.smartcity.reports.priority.infrastructure;
 
 import com.smartcity.reports.issue.IssueCategory;
 import com.smartcity.reports.priority.config.PriorityAiProperties;
+import com.smartcity.reports.priority.application.PrioritySpatialFeatureService;
 import com.smartcity.reports.report.domain.Report;
 import com.smartcity.reports.user.domain.User;
 import com.smartcity.reports.user.domain.UserRole;
@@ -29,7 +30,8 @@ class FastApiPriorityScoringClientTest {
     void springConstructorIsExplicitlyAutowired() throws NoSuchMethodException {
         var constructor = FastApiPriorityScoringClient.class.getConstructor(
                 RestClient.Builder.class,
-                PriorityAiProperties.class
+                PriorityAiProperties.class,
+                PrioritySpatialFeatureService.class
         );
 
         assertThat(constructor.isAnnotationPresent(Autowired.class)).isTrue();

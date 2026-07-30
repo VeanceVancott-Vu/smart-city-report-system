@@ -1,6 +1,8 @@
 package com.smartcity.reports.priority.infrastructure;
 
 import com.smartcity.reports.priority.application.PriorityScoringClient;
+import com.smartcity.reports.priority.application.PrioritySpatialFeatureService;
+import com.smartcity.reports.priority.application.PrioritySpatialFeatures;
 import com.smartcity.reports.priority.config.PriorityAiProperties;
 import com.smartcity.reports.priority.domain.PriorityLevel;
 import com.smartcity.reports.report.domain.Report;
@@ -13,9 +15,13 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
@@ -25,18 +31,29 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
 
     private final RestClient restClient;
     private final boolean enabled;
+    private final PrioritySpatialFeatureService spatialFeatureService;
 
     @Autowired
     public FastApiPriorityScoringClient(
             RestClient.Builder restClientBuilder,
-            PriorityAiProperties properties
+            PriorityAiProperties properties,
+            PrioritySpatialFeatureService spatialFeatureService
     ) {
-        this(createRestClient(restClientBuilder, properties), properties.enabled());
+        this(createRestClient(restClientBuilder, properties), properties.enabled(), spatialFeatureService);
     }
 
     FastApiPriorityScoringClient(RestClient restClient, boolean enabled) {
+        this(restClient, enabled, null);
+    }
+
+    FastApiPriorityScoringClient(
+            RestClient restClient,
+            boolean enabled,
+            PrioritySpatialFeatureService spatialFeatureService
+    ) {
         this.restClient = restClient;
         this.enabled = enabled;
+        this.spatialFeatureService = spatialFeatureService;
     }
 
     @Override
@@ -45,9 +62,10 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
             return List.of();
         }
 
-        PriorityBatchRequest request = new PriorityBatchRequest(
-                reports.stream().map(PriorityReportRequest::from).toList()
-        );
+        List<PriorityReportRequest> reportRequests = reports.stream()
+                .map(report -> PriorityReportRequest.from(report, featuresFor(report.getId())))
+                .toList();
+        PriorityBatchRequest request = new PriorityBatchRequest(reportRequests);
 
         try {
             PriorityBatchResponse response = restClient.post()
@@ -55,12 +73,22 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
                     .body(request)
                     .retrieve()
                     .body(PriorityBatchResponse.class);
-            return validScores(response, reports);
+            return validScores(response, request);
         } catch (RestClientException exception) {
-            LOGGER.warn("Priority AI service is unavailable; keeping stored report scores: {}",
-                    exception.getMessage());
+            LOGGER.warn(
+                    "Priority AI service is unavailable; keeping stored report scores: {}",
+                    exception.getMessage()
+            );
             return List.of();
         }
+    }
+
+    private PrioritySpatialFeatures featuresFor(UUID reportId) {
+        if (spatialFeatureService == null) {
+            return PrioritySpatialFeatures.unavailable();
+        }
+        PrioritySpatialFeatures features = spatialFeatureService.featuresFor(reportId);
+        return features == null ? PrioritySpatialFeatures.unavailable() : features;
     }
 
     private static RestClient createRestClient(
@@ -78,39 +106,56 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
 
     private static List<PriorityPrediction> validScores(
             PriorityBatchResponse response,
-            List<Report> reports
+            PriorityBatchRequest request
     ) {
-        if (response == null || response.results() == null) {
+        if (response == null
+                || response.results() == null
+                || response.modelVersion() == null
+                || response.modelVersion().isBlank()) {
             return List.of();
         }
 
-        Set<UUID> requestedIds = reports.stream()
-                .map(Report::getId)
-                .collect(Collectors.toSet());
-        java.util.Map<UUID, PriorityPrediction> predictions = new java.util.LinkedHashMap<>();
+        Map<UUID, PriorityReportRequest> requestedReports = request.reports().stream()
+                .collect(Collectors.toMap(
+                        PriorityReportRequest::reportId,
+                        Function.identity(),
+                        (first, ignored) -> first,
+                        LinkedHashMap::new
+                ));
+        Set<UUID> requestedIds = requestedReports.keySet();
+        Map<UUID, PriorityPrediction> predictions = new LinkedHashMap<>();
+
         for (PriorityScoreResult result : response.results()) {
             if (result == null
                     || result.reportId() == null
                     || result.priorityScore() == null
                     || result.priorityLevel() == null
-                    || response.modelVersion() == null || response.modelVersion().isBlank()
                     || !requestedIds.contains(result.reportId())) {
                 continue;
             }
+
             try {
                 int score = result.priorityScore();
-                if (score < 0 || score > 100) continue;
+                if (score < 0 || score > 100) {
+                    continue;
+                }
+
+                PriorityReportRequest sourceRequest = requestedReports.get(result.reportId());
                 predictions.put(result.reportId(), new PriorityPrediction(
-                        result.reportId(), score,
-                        PriorityLevel.valueOf(result.priorityLevel().toUpperCase(java.util.Locale.ROOT)),
-                        result.confidence(), response.modelVersion(),
-                        result.components() == null ? java.util.Map.of() : result.components().toMap(),
-                        result.reasons() == null ? List.of() : List.copyOf(result.reasons())
+                        result.reportId(),
+                        score,
+                        PriorityLevel.valueOf(result.priorityLevel().toUpperCase(Locale.ROOT)),
+                        result.confidence(),
+                        response.modelVersion(),
+                        result.components() == null ? Map.of() : result.components().toMap(),
+                        result.reasons() == null ? List.of() : List.copyOf(result.reasons()),
+                        sourceRequest == null ? Map.of() : sourceRequest.toFeatureSnapshot()
                 ));
             } catch (IllegalArgumentException ignored) {
                 // Ignore malformed enum values from the external service.
             }
         }
+
         return List.copyOf(predictions.values());
     }
 
@@ -134,9 +179,15 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
             double longitude,
             String addressText,
             int upvoteCount,
-            Instant createdAt
+            Instant createdAt,
+            int nearbyReportCount300m,
+            int sameCategoryReportCount300m,
+            int activeReportCount300m,
+            int nearbyReportCount500m,
+            int reportsLast7Days500m,
+            boolean spatialFeaturesAvailable
     ) {
-        private static PriorityReportRequest from(Report report) {
+        private static PriorityReportRequest from(Report report, PrioritySpatialFeatures features) {
             return new PriorityReportRequest(
                     report.getId(),
                     report.getTitle(),
@@ -147,8 +198,25 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
                     report.getLongitude(),
                     report.getAddressText(),
                     report.getUpvoteCount(),
-                    report.getCreatedAt()
+                    report.getCreatedAt(),
+                    features.nearbyReportCount300m(),
+                    features.sameCategoryReportCount300m(),
+                    features.activeReportCount300m(),
+                    features.nearbyReportCount500m(),
+                    features.reportsLast7Days500m(),
+                    features.spatialFeaturesAvailable()
             );
+        }
+
+        private Map<String, Object> toFeatureSnapshot() {
+            Map<String, Object> snapshot = new LinkedHashMap<>();
+            snapshot.put("nearbyReportCount300m", nearbyReportCount300m);
+            snapshot.put("sameCategoryReportCount300m", sameCategoryReportCount300m);
+            snapshot.put("activeReportCount300m", activeReportCount300m);
+            snapshot.put("nearbyReportCount500m", nearbyReportCount500m);
+            snapshot.put("reportsLast7Days500m", reportsLast7Days500m);
+            snapshot.put("spatialFeaturesAvailable", spatialFeaturesAvailable);
+            return Map.copyOf(snapshot);
         }
     }
 
@@ -168,13 +236,23 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
     ) {
     }
 
-    private record PriorityComponents(Integer upvoteScore, Integer crowdScore, Integer urgencyScore) {
-        java.util.Map<String, Integer> toMap() {
-            java.util.Map<String, Integer> result = new java.util.LinkedHashMap<>();
-            if (upvoteScore != null) result.put("upvoteScore", upvoteScore);
-            if (crowdScore != null) result.put("crowdScore", crowdScore);
-            if (urgencyScore != null) result.put("urgencyScore", urgencyScore);
-            return java.util.Map.copyOf(result);
+    private record PriorityComponents(
+            Integer upvoteScore,
+            Integer crowdScore,
+            Integer urgencyScore
+    ) {
+        private Map<String, Integer> toMap() {
+            Map<String, Integer> result = new LinkedHashMap<>();
+            if (upvoteScore != null) {
+                result.put("upvoteScore", upvoteScore);
+            }
+            if (crowdScore != null) {
+                result.put("crowdScore", crowdScore);
+            }
+            if (urgencyScore != null) {
+                result.put("urgencyScore", urgencyScore);
+            }
+            return Map.copyOf(result);
         }
     }
 }
