@@ -173,6 +173,7 @@ def _score_priority(
             report_id=report.report_id,
             priority_score=0,
             priority_level="low",
+            confidence=1.0,
             components=PriorityScoreComponents(
                 upvote_score=0,
                 crowd_score=0,
@@ -218,6 +219,7 @@ def _score_priority(
         report_id=report.report_id,
         priority_score=priority_score,
         priority_level=_priority_level(priority_score),
+        confidence=1.0,
         components=PriorityScoreComponents(
             upvote_score=upvote_score,
             crowd_score=crowd_score,

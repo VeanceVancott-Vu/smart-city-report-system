@@ -3,7 +3,7 @@ package com.smartcity.reports.report.application;
 import com.smartcity.reports.common.ResourceNotFoundException;
 import com.smartcity.reports.files.application.FileReferenceCleanupService;
 import com.smartcity.reports.issue.IssueCategory;
-import com.smartcity.reports.priority.application.PriorityScoringClient;
+import com.smartcity.reports.priority.application.PriorityScoringRequestedEvent;
 import com.smartcity.reports.report.api.CreateReportRequest;
 import com.smartcity.reports.report.api.ReportListResponse;
 import com.smartcity.reports.report.api.ReportMapPinResponse;
@@ -27,11 +27,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -39,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -58,7 +59,7 @@ class ReportServiceTest {
     private TaskRepository taskRepository;
 
     @Mock
-    private PriorityScoringClient priorityScoringClient;
+    private ApplicationEventPublisher eventPublisher;
 
     private final ReportMapper reportMapper = new ReportMapper();
 
@@ -73,7 +74,7 @@ class ReportServiceTest {
                 fileReferenceCleanupService,
                 taskRepository,
                 null,
-                priorityScoringClient
+                eventPublisher
         );
     }
 
@@ -110,6 +111,9 @@ class ReportServiceTest {
         assertThat(reportCaptor.getValue().getAddressText()).isEqualTo("Near the park");
         assertThat(response.status()).isEqualTo(ReportStatus.SUBMITTED);
         assertThat(response.createdBy().id()).isEqualTo(user.getId());
+        ArgumentCaptor<PriorityScoringRequestedEvent> eventCaptor = ArgumentCaptor.forClass(PriorityScoringRequestedEvent.class);
+        verify(eventPublisher).publishEvent(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().reportId()).isEqualTo(response.id());
     }
 
     @Test
@@ -130,7 +134,7 @@ class ReportServiceTest {
     }
 
     @Test
-    void overseerReportListRefreshesAndSortsAiPriorities() {
+    void overseerReportListSortsStoredPrioritiesWithoutScoring() {
         User creator = user(UserRole.CITIZEN);
         Report lowerPriority = reportFor(creator);
         lowerPriority.setId(UUID.randomUUID());
@@ -140,15 +144,13 @@ class ReportServiceTest {
         higherPriority.setId(UUID.randomUUID());
         higherPriority.setCreatedAt(Instant.parse("2026-06-08T05:00:00Z"));
         higherPriority.setUpdatedAt(Instant.parse("2026-06-08T05:00:00Z"));
+        lowerPriority.updatePriorityScore(28);
+        higherPriority.updatePriorityScore(91);
 
         when(reportRepository.findAll(
                 org.mockito.ArgumentMatchers.<Specification<Report>>any(),
                 any(Sort.class)
         )).thenReturn(List.of(lowerPriority, higherPriority));
-        when(priorityScoringClient.calculatePriorities(any())).thenReturn(Map.of(
-                lowerPriority.getId(), 28,
-                higherPriority.getId(), 91
-        ));
 
         ReportListResponse response = reportService.getReports(
                 user(UserRole.OVERSEER),
@@ -163,11 +165,11 @@ class ReportServiceTest {
         assertThat(response.reports())
                 .extracting(ReportResponse::priorityScore)
                 .containsExactly(91, 28);
-        verify(priorityScoringClient).calculatePriorities(any());
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
-    void citizenReportListDoesNotCallPriorityAi() {
+    void citizenReportListDoesNotTriggerPriorityRecalculation() {
         when(reportRepository.findAll(
                 org.mockito.ArgumentMatchers.<Specification<Report>>any(),
                 any(Sort.class)
@@ -175,7 +177,7 @@ class ReportServiceTest {
 
         reportService.getReports(user(UserRole.CITIZEN), false, null, null);
 
-        verify(priorityScoringClient, never()).calculatePriorities(any());
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
@@ -210,6 +212,7 @@ class ReportServiceTest {
         );
 
         assertThat(response.beforePhotoUrl()).isEqualTo("/uploads/report-before/replacement.png");
+        verify(eventPublisher).publishEvent(new PriorityScoringRequestedEvent(reportId));
     }
 
     @Test
@@ -385,6 +388,7 @@ class ReportServiceTest {
         ReportUpvoteResponse response = reportService.upvoteReport(reportId, currentUser);
 
         verify(reportUpvoteRepository).insertIfAbsent(reportId, currentUser.getId());
+        verify(eventPublisher).publishEvent(new PriorityScoringRequestedEvent(reportId));
         assertThat(response.upvoteCount()).isEqualTo(1);
         assertThat(response.priorityScore()).isEqualTo(64);
         assertThat(response.hasUpvoted()).isTrue();
@@ -407,6 +411,7 @@ class ReportServiceTest {
         ReportUpvoteResponse response = reportService.upvoteReport(reportId, currentUser);
 
         verify(reportUpvoteRepository, never()).save(any(ReportUpvote.class));
+        verifyNoInteractions(eventPublisher);
         assertThat(response.upvoteCount()).isEqualTo(2);
         assertThat(response.priorityScore()).isEqualTo(52);
         assertThat(response.hasUpvoted()).isTrue();

@@ -5,7 +5,7 @@ import com.smartcity.reports.files.api.FileUploadResponse;
 import com.smartcity.reports.files.application.FileReferenceCleanupService;
 import com.smartcity.reports.files.application.FileStorageService;
 import com.smartcity.reports.issue.IssueCategory;
-import com.smartcity.reports.priority.application.PriorityScoringClient;
+import com.smartcity.reports.priority.application.PriorityScoringRequestedEvent;
 import com.smartcity.reports.report.api.CreateReportRequest;
 import com.smartcity.reports.report.api.ReportListResponse;
 import com.smartcity.reports.report.api.ReportMapPinResponse;
@@ -26,14 +26,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -46,7 +45,7 @@ public class ReportService {
     private final FileReferenceCleanupService fileReferenceCleanupService;
     private final TaskRepository taskRepository;
     private final FileStorageService fileStorageService;
-    private final PriorityScoringClient priorityScoringClient;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ReportService(
             ReportRepository reportRepository,
@@ -92,7 +91,7 @@ public class ReportService {
             FileReferenceCleanupService fileReferenceCleanupService,
             TaskRepository taskRepository,
             FileStorageService fileStorageService,
-            PriorityScoringClient priorityScoringClient
+            ApplicationEventPublisher eventPublisher
     ) {
         this.reportRepository = reportRepository;
         this.reportUpvoteRepository = reportUpvoteRepository;
@@ -100,7 +99,7 @@ public class ReportService {
         this.fileReferenceCleanupService = fileReferenceCleanupService;
         this.taskRepository = taskRepository;
         this.fileStorageService = fileStorageService;
-        this.priorityScoringClient = priorityScoringClient;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -122,7 +121,9 @@ public class ReportService {
                 currentUser
         );
 
-        return toResponse(reportRepository.save(report));
+        Report savedReport = reportRepository.save(report);
+        publishPriorityRecalculation(savedReport.getId());
+        return toResponse(savedReport);
     }
 
     @Transactional
@@ -137,12 +138,11 @@ public class ReportService {
         List<Report> reports = new ArrayList<>(reportRepository
                 .findAll(filters, Sort.by(Sort.Direction.DESC, "createdAt")));
         if (currentUser.getRole() == UserRole.OVERSEER) {
-            refreshPriorityScores(reports);
-            reports.sort(Comparator.comparingInt(Report::getPriorityScore)
+            reports.sort(java.util.Comparator.comparingInt(Report::getPriorityScore)
                     .reversed()
                     .thenComparing(
                             Report::getCreatedAt,
-                            Comparator.nullsLast(Comparator.reverseOrder())
+                            java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())
                     ));
         }
         List<ReportResponse> responses = reports
@@ -181,6 +181,7 @@ public class ReportService {
             reportRepository.flush();
             fileReferenceCleanupService.deleteIfUnused(previousBeforePhotoUrl, report.getId());
         }
+        publishPriorityRecalculation(report.getId());
         return toResponse(report);
     }
 
@@ -272,7 +273,10 @@ public class ReportService {
             throw new IllegalArgumentException("Creators cannot upvote their own reports");
         }
 
-        reportUpvoteRepository.insertIfAbsent(id, currentUser.getId());
+        int inserted = reportUpvoteRepository.insertIfAbsent(id, currentUser.getId());
+        if (inserted == 1) {
+            publishPriorityRecalculation(report.getId());
+        }
         return syncUpvoteSummary(report, true);
     }
 
@@ -351,20 +355,10 @@ public class ReportService {
         return reportMapper.toUpvoteResponse(report, hasUpvoted);
     }
 
-    private void refreshPriorityScores(List<Report> reports) {
-        if (priorityScoringClient == null || reports.isEmpty()) {
-            return;
+    private void publishPriorityRecalculation(UUID reportId) {
+        if (eventPublisher != null && reportId != null) {
+            eventPublisher.publishEvent(new PriorityScoringRequestedEvent(reportId));
         }
-
-        Map<UUID, Integer> calculatedScores = priorityScoringClient.calculatePriorities(
-                List.copyOf(reports)
-        );
-        reports.forEach(report -> {
-            Integer calculatedScore = calculatedScores.get(report.getId());
-            if (calculatedScore != null) {
-                report.updatePriorityScore(calculatedScore);
-            }
-        });
     }
 
     private void ensureCanReceiveUpvote(Report report) {

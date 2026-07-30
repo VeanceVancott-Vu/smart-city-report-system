@@ -2,6 +2,8 @@ package com.smartcity.reports.report.api;
 
 import com.smartcity.reports.issue.IssueCategory;
 import com.smartcity.reports.report.application.ReportService;
+import com.smartcity.reports.priority.api.PriorityPredictionHistoryResponse;
+import com.smartcity.reports.priority.application.PriorityHistoryService;
 import com.smartcity.reports.report.domain.ReportStatus;
 import com.smartcity.reports.user.domain.User;
 import jakarta.validation.Valid;
@@ -33,9 +35,11 @@ import java.util.UUID;
 public class ReportController {
 
     private final ReportService reportService;
+    private final PriorityHistoryService priorityHistoryService;
 
-    public ReportController(ReportService reportService) {
+    public ReportController(ReportService reportService, PriorityHistoryService priorityHistoryService) {
         this.reportService = reportService;
+        this.priorityHistoryService = priorityHistoryService;
     }
 
     @PostMapping
@@ -90,6 +94,14 @@ public class ReportController {
             @AuthenticationPrincipal User currentUser
     ) {
         return reportService.getReport(id, currentUser);
+    }
+
+    @GetMapping("/{id}/priority-history")
+    public List<PriorityPredictionHistoryResponse> getPriorityHistory(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User currentUser
+    ) {
+        return priorityHistoryService.getHistory(id, currentUser);
     }
 
     @PutMapping("/{id}")

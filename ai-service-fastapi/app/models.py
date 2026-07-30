@@ -84,6 +84,7 @@ class PriorityScoreResult(CamelModel):
         ...,
         alias="priorityLevel",
     )
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     components: PriorityScoreComponents
     reasons: list[str]
 

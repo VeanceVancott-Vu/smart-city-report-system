@@ -2,6 +2,7 @@ package com.smartcity.reports.priority.infrastructure;
 
 import com.smartcity.reports.priority.application.PriorityScoringClient;
 import com.smartcity.reports.priority.config.PriorityAiProperties;
+import com.smartcity.reports.priority.domain.PriorityLevel;
 import com.smartcity.reports.report.domain.Report;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,9 +13,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -41,9 +40,9 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
     }
 
     @Override
-    public Map<UUID, Integer> calculatePriorities(List<Report> reports) {
+    public List<PriorityPrediction> calculatePriorities(List<Report> reports) {
         if (!enabled || reports.isEmpty()) {
-            return Map.of();
+            return List.of();
         }
 
         PriorityBatchRequest request = new PriorityBatchRequest(
@@ -60,7 +59,7 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
         } catch (RestClientException exception) {
             LOGGER.warn("Priority AI service is unavailable; keeping stored report scores: {}",
                     exception.getMessage());
-            return Map.of();
+            return List.of();
         }
     }
 
@@ -77,28 +76,42 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
                 .build();
     }
 
-    private static Map<UUID, Integer> validScores(
+    private static List<PriorityPrediction> validScores(
             PriorityBatchResponse response,
             List<Report> reports
     ) {
         if (response == null || response.results() == null) {
-            return Map.of();
+            return List.of();
         }
 
         Set<UUID> requestedIds = reports.stream()
                 .map(Report::getId)
                 .collect(Collectors.toSet());
-        Map<UUID, Integer> scores = new LinkedHashMap<>();
+        java.util.Map<UUID, PriorityPrediction> predictions = new java.util.LinkedHashMap<>();
         for (PriorityScoreResult result : response.results()) {
             if (result == null
                     || result.reportId() == null
                     || result.priorityScore() == null
+                    || result.priorityLevel() == null
+                    || response.modelVersion() == null || response.modelVersion().isBlank()
                     || !requestedIds.contains(result.reportId())) {
                 continue;
             }
-            scores.put(result.reportId(), Math.max(0, Math.min(result.priorityScore(), 100)));
+            try {
+                int score = result.priorityScore();
+                if (score < 0 || score > 100) continue;
+                predictions.put(result.reportId(), new PriorityPrediction(
+                        result.reportId(), score,
+                        PriorityLevel.valueOf(result.priorityLevel().toUpperCase(java.util.Locale.ROOT)),
+                        result.confidence(), response.modelVersion(),
+                        result.components() == null ? java.util.Map.of() : result.components().toMap(),
+                        result.reasons() == null ? List.of() : List.copyOf(result.reasons())
+                ));
+            } catch (IllegalArgumentException ignored) {
+                // Ignore malformed enum values from the external service.
+            }
         }
-        return Map.copyOf(scores);
+        return List.copyOf(predictions.values());
     }
 
     private static String stripTrailingSlash(String value) {
@@ -147,7 +160,21 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
 
     private record PriorityScoreResult(
             UUID reportId,
-            Integer priorityScore
+            Integer priorityScore,
+            String priorityLevel,
+            Double confidence,
+            PriorityComponents components,
+            List<String> reasons
     ) {
+    }
+
+    private record PriorityComponents(Integer upvoteScore, Integer crowdScore, Integer urgencyScore) {
+        java.util.Map<String, Integer> toMap() {
+            java.util.Map<String, Integer> result = new java.util.LinkedHashMap<>();
+            if (upvoteScore != null) result.put("upvoteScore", upvoteScore);
+            if (crowdScore != null) result.put("crowdScore", crowdScore);
+            if (urgencyScore != null) result.put("urgencyScore", urgencyScore);
+            return java.util.Map.copyOf(result);
+        }
     }
 }

@@ -121,6 +121,7 @@ def test_priorities_combines_upvotes_crowd_and_urgency() -> None:
     assert body["modelVersion"] == "priority-lite-v1"
     assert urgent["priorityScore"] > nearby["priorityScore"]
     assert urgent["priorityLevel"] == "critical"
+    assert urgent["confidence"] == 1.0
     assert urgent["components"]["upvoteScore"] == 45
     assert urgent["components"]["crowdScore"] > 0
     assert urgent["components"]["urgencyScore"] > 15

@@ -3,6 +3,8 @@ package com.smartcity.reports.report.api;
 import com.smartcity.reports.issue.IssueCategory;
 import com.smartcity.reports.user.api.UserSummaryResponse;
 import com.smartcity.reports.report.domain.ReportStatus;
+import com.smartcity.reports.priority.domain.PriorityLevel;
+import com.smartcity.reports.priority.domain.PrioritySource;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -24,7 +26,13 @@ public record ReportResponse(
         Instant createdAt,
         Instant updatedAt,
         UserSummaryResponse createdBy,
-        UserSummaryResponse assignedStaff
+        UserSummaryResponse assignedStaff,
+        PriorityLevel priorityLevel,
+        Double priorityConfidence,
+        String priorityModelVersion,
+        PrioritySource prioritySource,
+        Instant priorityCalculatedAt,
+        boolean priorityRequiresReview
 ) {
 
     public ReportResponse(
@@ -62,7 +70,7 @@ public record ReportResponse(
                 createdAt,
                 updatedAt,
                 createdBy,
-                null
+                null, null, null, null, null, null, false
         );
     }
 
@@ -100,7 +108,7 @@ public record ReportResponse(
                 createdAt,
                 updatedAt,
                 createdBy,
-                null
+                null, null, null, null, null, null, false
         );
     }
 }

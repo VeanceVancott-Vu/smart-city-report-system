@@ -5,6 +5,7 @@ import com.smartcity.reports.user.api.UserSummaryResponse;
 import com.smartcity.reports.common.ApiExceptionHandler;
 import com.smartcity.reports.issue.IssueCategory;
 import com.smartcity.reports.report.application.ReportService;
+import com.smartcity.reports.priority.application.PriorityHistoryService;
 import com.smartcity.reports.report.domain.ReportStatus;
 import com.smartcity.reports.security.JwtAuthenticationFilter;
 import com.smartcity.reports.user.domain.User;
@@ -54,6 +55,9 @@ class ReportControllerTest {
     private ReportService reportService;
 
     @MockBean
+    private PriorityHistoryService priorityHistoryService;
+
+    @MockBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Test
@@ -85,6 +89,17 @@ class ReportControllerTest {
                 .andExpect(jsonPath("$.addressText").value("Near the park"))
                 .andExpect(jsonPath("$.upvoteCount").value(0))
                 .andExpect(jsonPath("$.priorityScore").value(0));
+    }
+
+    @Test
+    void priorityHistoryReturnsForbiddenWhenServiceRejectsNonOverseer() throws Exception {
+        UUID reportId = UUID.randomUUID();
+        when(priorityHistoryService.getHistory(eq(reportId), nullable(User.class)))
+                .thenThrow(new AccessDeniedException("Only overseers can view priority history"));
+
+        mockMvc.perform(get("/api/reports/{id}/priority-history", reportId)
+                        .with(authentication(authenticationToken(user(UserRole.CITIZEN)))))
+                .andExpect(status().isForbidden());
     }
 
     @Test

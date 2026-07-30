@@ -34,7 +34,13 @@ public class ReportMapper {
                 report.getCreatedAt(),
                 report.getUpdatedAt(),
                 toUserSummary(creator),
-                toUserSummary(assignedStaff)
+                toUserSummary(assignedStaff),
+                report.getPriorityLevel(),
+                report.getPriorityConfidence(),
+                report.getPriorityModelVersion(),
+                report.getPrioritySource(),
+                report.getPriorityCalculatedAt(),
+                report.isPriorityRequiresReview()
         );
     }
 

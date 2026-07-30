@@ -13,7 +13,6 @@ import org.springframework.web.client.RestClient;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -73,9 +72,14 @@ class FastApiPriorityScoringClientTest {
                         MediaType.APPLICATION_JSON
                 ));
 
-        Map<UUID, Integer> scores = client.calculatePriorities(List.of(report));
+        var scores = client.calculatePriorities(List.of(report));
 
-        assertThat(scores).containsEntry(report.getId(), 84);
+        assertThat(scores).singleElement().satisfies(prediction -> {
+            assertThat(prediction.reportId()).isEqualTo(report.getId());
+            assertThat(prediction.priorityScore()).isEqualTo(84);
+            assertThat(prediction.priorityLevel().name()).isEqualTo("CRITICAL");
+            assertThat(prediction.componentScores()).containsEntry("urgencyScore", 30);
+        });
         server.verify();
     }
 
@@ -90,7 +94,7 @@ class FastApiPriorityScoringClientTest {
         server.expect(once(), requestTo("http://priority.test/ai/priorities"))
                 .andRespond(withServerError());
 
-        Map<UUID, Integer> scores = client.calculatePriorities(List.of(report()));
+        var scores = client.calculatePriorities(List.of(report()));
 
         assertThat(scores).isEmpty();
         server.verify();

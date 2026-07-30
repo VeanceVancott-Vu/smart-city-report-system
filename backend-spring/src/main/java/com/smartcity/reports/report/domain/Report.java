@@ -1,6 +1,8 @@
 package com.smartcity.reports.report.domain;
 
 import com.smartcity.reports.issue.IssueCategory;
+import com.smartcity.reports.priority.domain.PriorityLevel;
+import com.smartcity.reports.priority.domain.PrioritySource;
 import com.smartcity.reports.user.domain.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -65,6 +67,26 @@ public class Report {
 
     @Column(name = "priority_score", nullable = false)
     private int priorityScore;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "priority_level", nullable = false)
+    private PriorityLevel priorityLevel = PriorityLevel.LOW;
+
+    @Column(name = "priority_confidence")
+    private Double priorityConfidence;
+
+    @Column(name = "priority_model_version")
+    private String priorityModelVersion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "priority_source", nullable = false)
+    private PrioritySource prioritySource = PrioritySource.BACKFILL;
+
+    @Column(name = "priority_calculated_at")
+    private Instant priorityCalculatedAt;
+
+    @Column(name = "priority_requires_review", nullable = false)
+    private boolean priorityRequiresReview;
 
     @Column(name = "linked_task_id")
     private UUID linkedTaskId;
@@ -196,6 +218,18 @@ public class Report {
         this.priorityScore = Math.max(0, Math.min(priorityScore, 100));
     }
 
+    public void updatePriorityMetadata(int score, PriorityLevel level, Double confidence,
+                                       String modelVersion, PrioritySource source,
+                                       Instant calculatedAt, boolean requiresReview) {
+        updatePriorityScore(score);
+        this.priorityLevel = level;
+        this.priorityConfidence = confidence;
+        this.priorityModelVersion = modelVersion;
+        this.prioritySource = source;
+        this.priorityCalculatedAt = calculatedAt;
+        this.priorityRequiresReview = requiresReview;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -251,6 +285,12 @@ public class Report {
     public int getPriorityScore() {
         return priorityScore;
     }
+    public PriorityLevel getPriorityLevel() { return priorityLevel; }
+    public Double getPriorityConfidence() { return priorityConfidence; }
+    public String getPriorityModelVersion() { return priorityModelVersion; }
+    public PrioritySource getPrioritySource() { return prioritySource; }
+    public Instant getPriorityCalculatedAt() { return priorityCalculatedAt; }
+    public boolean isPriorityRequiresReview() { return priorityRequiresReview; }
 
     public UUID getLinkedTaskId() {
         return linkedTaskId;
