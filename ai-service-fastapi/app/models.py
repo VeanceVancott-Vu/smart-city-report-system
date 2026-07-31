@@ -81,6 +81,7 @@ class PriorityScoreComponents(CamelModel):
     upvote_score: int = Field(..., alias="upvoteScore", ge=0, le=45)
     crowd_score: int = Field(..., alias="crowdScore", ge=0, le=25)
     urgency_score: int = Field(..., alias="urgencyScore", ge=0, le=30)
+    age_score: int = Field(..., alias="ageScore", ge=0, le=12)
 
 
 class PriorityScoreResult(CamelModel):

@@ -14,7 +14,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -179,7 +178,7 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
             double longitude,
             String addressText,
             int upvoteCount,
-            Instant createdAt,
+            String createdAt,
             int nearbyReportCount300m,
             int sameCategoryReportCount300m,
             int activeReportCount300m,
@@ -198,7 +197,7 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
                     report.getLongitude(),
                     report.getAddressText(),
                     report.getUpvoteCount(),
-                    report.getCreatedAt(),
+                    report.getCreatedAt() == null ? null : report.getCreatedAt().toString(),
                     features.nearbyReportCount300m(),
                     features.sameCategoryReportCount300m(),
                     features.activeReportCount300m(),
@@ -239,7 +238,8 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
     private record PriorityComponents(
             Integer upvoteScore,
             Integer crowdScore,
-            Integer urgencyScore
+            Integer urgencyScore,
+            Integer ageScore
     ) {
         private Map<String, Integer> toMap() {
             Map<String, Integer> result = new LinkedHashMap<>();
@@ -251,6 +251,9 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
             }
             if (urgencyScore != null) {
                 result.put("urgencyScore", urgencyScore);
+            }
+            if (ageScore != null) {
+                result.put("ageScore", ageScore);
             }
             return Map.copyOf(result);
         }

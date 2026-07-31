@@ -30,18 +30,26 @@ verification.
 
 ## Priority model
 
-`POST /ai/priorities` uses the CPU-only `priority-lite-v1` model. It has no
+`POST /ai/priorities` uses the CPU-only `priority-lite-v2` rule model. It has no
 downloaded weights, GPU requirement, or paid API dependency. A batch is scored
-from three explainable components:
+from four explainable components:
 
 - upvotes: 0-45 points with logarithmic scaling;
 - crowded location: 0-25 points from nearby report density and crowded-place
   language in the report/address;
 - urgency: 0-30 points from the issue category and urgent hazard language.
+- report age: 0-12 points from `createdAt` using the following UTC bands:
+  less than 24 hours = 0, 24-72 hours = 4, 72-168 hours = 8, and at least
+  168 hours = 12.
 
 The endpoint returns a 0-100 score, a priority level, component scores, and
 short reasons. Fixed and cancelled reports return zero. Spring Boot remains the
 system of record and decides when to persist returned scores.
+
+The service captures one UTC scoring time for the entire batch. Missing or
+future `createdAt` values contribute zero age points. The applied `ageScore`
+uses only the remaining headroom below 100, so returned components always add
+up to the final score.
 
 ## Local Setup
 
@@ -102,7 +110,8 @@ Calculate priorities by posting a batch to `POST /ai/priorities`:
       "latitude": 10.7769,
       "longitude": 106.7009,
       "addressText": "City school",
-      "upvoteCount": 4
+      "upvoteCount": 4,
+      "createdAt": "2026-07-20T08:00:00Z"
     }
   ]
 }

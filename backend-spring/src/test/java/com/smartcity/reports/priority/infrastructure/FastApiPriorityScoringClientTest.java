@@ -52,19 +52,21 @@ class FastApiPriorityScoringClientTest {
                 .andExpect(jsonPath("$.reports[0].reportId").value(report.getId().toString()))
                 .andExpect(jsonPath("$.reports[0].category").value("WATER_LEAK"))
                 .andExpect(jsonPath("$.reports[0].upvoteCount").value(3))
+                .andExpect(jsonPath("$.reports[0].createdAt").value("2026-07-23T04:00:00Z"))
                 .andRespond(withSuccess(
                         """
                         {
-                          "modelVersion": "priority-lite-v1",
+                          "modelVersion": "priority-lite-v2",
                           "results": [
                             {
                               "reportId": "%s",
-                              "priorityScore": 84,
+                              "priorityScore": 96,
                               "priorityLevel": "critical",
                               "components": {
                                 "upvoteScore": 30,
                                 "crowdScore": 24,
-                                "urgencyScore": 30
+                                "urgencyScore": 30,
+                                "ageScore": 12
                               },
                               "reasons": ["High urgency"]
                             }
@@ -78,9 +80,10 @@ class FastApiPriorityScoringClientTest {
 
         assertThat(scores).singleElement().satisfies(prediction -> {
             assertThat(prediction.reportId()).isEqualTo(report.getId());
-            assertThat(prediction.priorityScore()).isEqualTo(84);
+            assertThat(prediction.priorityScore()).isEqualTo(96);
             assertThat(prediction.priorityLevel().name()).isEqualTo("CRITICAL");
             assertThat(prediction.componentScores()).containsEntry("urgencyScore", 30);
+            assertThat(prediction.componentScores()).containsEntry("ageScore", 12);
         });
         server.verify();
     }

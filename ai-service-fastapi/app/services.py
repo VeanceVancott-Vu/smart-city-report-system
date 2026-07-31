@@ -1,4 +1,5 @@
 from collections import Counter
+from datetime import datetime, timezone
 from math import asin, cos, log2, radians, sin, sqrt
 import unicodedata
 
@@ -16,7 +17,7 @@ from app.models import (
     VerifyBeforeAfterResponse,
 )
 
-PRIORITY_MODEL_VERSION = "priority-lite-v1"
+PRIORITY_MODEL_VERSION = "priority-lite-v2"
 _EARTH_RADIUS_METERS = 6_371_000
 _NEARBY_REPORT_RADIUS_METERS = 300
 _CLOSED_STATUSES = {"FIXED", "CANCELLED", "CLOSED"}
@@ -152,10 +153,13 @@ def _top_categories(category_counts: Counter[str], fallback: list[str]) -> list[
 
 def calculate_priority_scores(
     request: PriorityBatchRequest,
+    *,
+    scored_at: datetime | None = None,
 ) -> PriorityBatchResponse:
     """Score reports with a small deterministic model that needs no ML weights."""
+    scoring_time = _as_utc(scored_at or datetime.now(timezone.utc))
     results = [
-        _score_priority(report)
+        _score_priority(report, scoring_time)
         for report in request.reports
     ]
     return PriorityBatchResponse(
@@ -166,6 +170,7 @@ def calculate_priority_scores(
 
 def _score_priority(
     report: PriorityReportItem,
+    scored_at: datetime,
 ) -> PriorityScoreResult:
     if report.status.upper() in _CLOSED_STATUSES:
         return PriorityScoreResult(
@@ -177,6 +182,7 @@ def _score_priority(
                 upvote_score=0,
                 crowd_score=0,
                 urgency_score=0,
+                age_score=0,
             ),
             reasons=["Report is already closed or cancelled."],
         )
@@ -200,7 +206,11 @@ def _score_priority(
     elif _contains_any(text, _MEDIUM_URGENCY_TERMS):
         urgency_score = min(30, urgency_score + 9)
 
-    priority_score = min(100, upvote_score + crowd_score + urgency_score)
+    base_score = min(100, upvote_score + crowd_score + urgency_score)
+    report_age_hours = _report_age_hours(report.created_at, scored_at)
+    eligible_age_score = _eligible_age_score(report_age_hours)
+    age_score = min(eligible_age_score, 100 - base_score)
+    priority_score = base_score + age_score
     reasons = [
         f"{report.upvote_count} upvote(s) contributed {upvote_score} points.",
         (
@@ -211,6 +221,12 @@ def _score_priority(
         (
             f"Category and urgency language contributed "
             f"{urgency_score} points."
+        ),
+        _age_reason(
+            report.created_at,
+            report_age_hours,
+            eligible_age_score,
+            age_score,
         ),
     ]
 
@@ -223,11 +239,56 @@ def _score_priority(
             upvote_score=upvote_score,
             crowd_score=crowd_score,
             urgency_score=urgency_score,
+            age_score=age_score,
         ),
         reasons=reasons,
     )
 
 
+def _as_utc(value: datetime) -> datetime:
+    if value.tzinfo is None or value.utcoffset() is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def _report_age_hours(
+    created_at: datetime | None,
+    scored_at: datetime,
+) -> float | None:
+    if created_at is None:
+        return None
+    elapsed_seconds = (_as_utc(scored_at) - _as_utc(created_at)).total_seconds()
+    return max(0.0, elapsed_seconds / 3_600)
+
+
+def _eligible_age_score(report_age_hours: float | None) -> int:
+    if report_age_hours is None or report_age_hours < 24:
+        return 0
+    if report_age_hours < 72:
+        return 4
+    if report_age_hours < 168:
+        return 8
+    return 12
+
+
+def _age_reason(
+    created_at: datetime | None,
+    report_age_hours: float | None,
+    eligible_age_score: int,
+    applied_age_score: int,
+) -> str:
+    if created_at is None or report_age_hours is None:
+        return "Report age was unavailable and contributed 0 points."
+    if eligible_age_score == applied_age_score:
+        return (
+            f"Report age of {report_age_hours:.1f} hour(s) contributed "
+            f"{applied_age_score} points."
+        )
+    return (
+        f"Report age of {report_age_hours:.1f} hour(s) was eligible for "
+        f"{eligible_age_score} points; {applied_age_score} were applied "
+        "because the final score is capped at 100."
+    )
 
 
 def _normalise_text(value: str) -> str:

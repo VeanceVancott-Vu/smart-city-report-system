@@ -1,174 +1,191 @@
-# KẾ HOẠCH TRIỂN KHAI MACHINE LEARNING ĐÁNH GIÁ MỨC ĐỘ ƯU TIÊN REPORT
+# Machine Learning–Based Report Priority Scoring: Implementation Roadmap
 
-## 1\. Tổng quan
+> **Roadmap scope:** This document describes a staged path from the current
+> rule-based priority service to a future machine learning (ML) capability. The
+> current system must remain rule-based until the data, validation, safety, and
+> operational gates in this roadmap have been completed. This document does not
+> claim that a trained ML model is currently deployed.
 
-### 1.1. Mục tiêu
+## Implementation Status (as of 2026-07-31)
 
-Nâng cấp chức năng đánh giá mức độ ưu tiên hiện tại từ hệ thống chấm điểm theo luật cố định `priority-lite-v1` thành hệ thống Machine Learning có khả năng:
+The status below is based on source-code inspection and targeted verification
+on 2026-07-31. The complete FastAPI suite passed (30 tests), and the targeted
+Spring priority-scoring suite passed (13 tests).
 
-* Tự động dự đoán mức độ ưu tiên của report.
-* Trả về `priorityScore` từ 0 đến 100.
-* Phân loại report thành các mức:
+| Area | Status | Evidence-based summary |
+|---|---|---|
+| Current scoring engine | Rule-based | FastAPI runs `priority-lite-v2`; no trained ML model, training pipeline, or ML inference artifact exists. |
+| Phase 1 / Work Package 1 | Complete, with follow-ups | Scoring has been removed from dashboard reads, centralized, triggered by primary business events, and scheduled. Recalculation triggers are still missing when an upvote is removed or a report moves to a terminal status. |
+| Phase 2 / Work Package 2 | Substantially complete | Priority metadata, response details, and prediction history/audit storage are present. Future ML-only probability and feature-version fields are not yet present. |
+| Phase 3 | Mostly complete | Database-derived spatial features, bounded batching, and Step 10 report-age scoring are present. Batch enrichment still executes one spatial query per report. |
+| Phase 4 | Partial | Timeouts and retention of a previously stored score exist. The priority endpoint has no internal API-key protection, retries are not implemented, and Spring has no local rule fallback for a newly created report with no stored score. |
+| Phase 5 / Work Package 4 | Complete | Overseer confirmation, override data, authorization, and the related workflow are implemented. |
+| Phase 6 / Work Package 5 | Groundwork only | A JSON feature snapshot is stored. The dedicated Step 16 snapshot table, independent feature builder, dataset export, and dataset validation pipeline are not implemented. |
+| Phases 7–20 | Not started | Dataset collection, model training/evaluation, ML inference, shadow mode, hybrid production, ML monitoring, and retraining remain future work. |
 
-  * `LOW`
-  * `MEDIUM`
-  * `HIGH`
-  * `CRITICAL`
-* Trả về độ tin cậy của dự đoán.
-* Giải thích các yếu tố chính ảnh hưởng đến kết quả.
-* Cho phép Overseer xác nhận hoặc điều chỉnh kết quả.
-* Thu thập dữ liệu xác nhận để huấn luyện lại mô hình.
-* Giữ rule-based làm baseline, fallback và lớp bảo vệ an toàn.
+**Current position:** Phase 5, Step 15 is the furthest completed formal
+milestone. Phase 6, Step 16 is next. Steps 11–12 and the missing recalculation
+triggers remain in the backlog.
 
-### 1.2. Kiến trúc hiện tại
+---
+
+## 1. Overview
+
+### 1.1 Objective
+
+The long-term objective is to evolve the existing fixed-rule
+`priority-lite-v2` scoring engine into a future ML-assisted priority system
+that can:
+
+- Predict a report's operational priority automatically.
+- Return a `priorityScore` in the range 0–100.
+- Classify a report into one of four ordered levels:
+  - `LOW`
+  - `MEDIUM`
+  - `HIGH`
+  - `CRITICAL`
+- Return calibrated prediction confidence.
+- Explain the primary factors that influenced a result.
+- Allow an Overseer to accept or override a result.
+- Retain confirmed outcomes as ground-truth labels for later retraining.
+- Keep rule-based scoring as the baseline, fallback mechanism, and safety layer.
+
+### 1.2 Current Architecture
 
 ```text
 Flutter Web/Mobile
-        ↓
-Spring Boot Backend
-        ↓
-PostgreSQL + PostGIS
-        ↓
-FastAPI AI Service
-        ↓
-priority-lite-v1
+        |
+        v
+Spring Boot Backend --------------------+
+        |                                |
+        v                                v
+PostgreSQL + PostGIS          FastAPI Priority Service
+                              (priority-lite-v2 rules only)
 ```
 
-Hiện tại:
+Current behavior:
 
-* `priorityScore` được lưu trong PostgreSQL.
-* FastAPI tính điểm dựa trên:
+- `priorityScore` is stored in PostgreSQL.
+- FastAPI calculates a rule-based score from upvotes, nearby-report density,
+  crowded-location signals, category, urgent keywords, and report age.
+- Spring Boot is the system of record.
+- Flutter reads and displays stored priority data; it does not calculate it.
+- If FastAPI fails and a stored score exists, the backend retains that score.
+- The current score is **not** produced by machine learning.
 
-  * Upvote.
-  * Mật độ report lân cận.
-  * Tín hiệu địa điểm đông người.
-  * Category.
-  * Từ khóa khẩn cấp trong title, description và address.
-* Spring Boot là system of record.
-* Flutter chỉ đọc và hiển thị điểm.
-* Khi FastAPI lỗi, backend giữ điểm cũ.
-* Điểm hiện tại chưa phải Machine Learning.
-
-### 1.3. Kiến trúc mục tiêu
+### 1.3 Future Target Architecture
 
 ```text
 Flutter Web/Mobile
-        ↓
-Spring Boot Backend
-        ↓
-Priority Feature Builder
-        ↓
-PostgreSQL + PostGIS
-        ↓
-FastAPI ML Service
-        ↓
-Machine Learning Model
-        ↓
-Safety Rules + Fallback
-        ↓
-Lưu Prediction + Audit + Human Confirmation
+        |
+        v
+Spring Boot Backend (system of record)
+        |
+        +--> PriorityFeatureBuilder --> PostgreSQL + PostGIS feature queries
+        |              |
+        |              v
+        |      FastAPI ML Scoring Service --> Versioned ML Model
+        |              |
+        +<-------------+
+        |
+        v
+Safety Rules + Confidence Policy + Fallback
+        |
+        v
+Stored Result + Prediction History + Human Confirmation
 ```
 
-\---
+This target is a future roadmap. Spring Boot remains responsible for business
+state and the final decision; FastAPI must not write business records directly.
 
-# 2\. Nguyên tắc triển khai
+---
 
-## 2.1. Không thay Machine Learning ngay lập tức
+## 2. Implementation Principles
 
-Machine Learning chỉ có giá trị khi có:
+### 2.1 Do Not Replace the Rule Engine Prematurely
 
-* Dữ liệu lịch sử đủ lớn.
-* Nhãn do Overseer xác nhận.
-* Feature ổn định.
-* Cơ chế audit.
-* Quy trình đánh giá.
-* Cơ chế fallback.
+Machine learning becomes useful only when the project has:
 
-Nếu huấn luyện từ `priorityScore` hiện tại, mô hình chỉ học lại luật cũ.
+- Sufficient historical data.
+- Labels confirmed by an Overseer.
+- Stable and versioned features.
+- An audit trail.
+- A repeatable evaluation process.
+- A reliable fallback mechanism.
 
-## 2.2. Spring Boot tiếp tục là system of record
+Training directly on the current `priorityScore` would merely teach a model to
+reproduce the existing rules.
 
-Spring Boot chịu trách nhiệm:
+### 2.2 Spring Boot Remains the System of Record
 
-* Lưu report.
-* Xây dựng dữ liệu nghiệp vụ.
-* Tính feature PostGIS.
-* Gọi FastAPI.
-* Áp dụng safety rules.
-* Lưu kết quả.
-* Kiểm soát quyền override.
-* Quyết định kết quả cuối cùng.
+Spring Boot is responsible for persisting reports, building business-domain
+inputs, calculating PostGIS features, calling FastAPI, applying safety rules,
+storing results and history, enforcing override permissions, and determining
+the final operational priority. FastAPI must not directly modify business data.
 
-FastAPI không nên trực tiếp sửa dữ liệu nghiệp vụ.
+### 2.3 Scoring Must Not Break Core Workflows
 
-## 2.3. Machine Learning không được làm hỏng luồng chính
+If the priority service fails:
 
-Nếu AI lỗi:
+- Citizens must still be able to create reports.
+- Upvotes must still work.
+- Dashboards must still load.
+- The backend must retain the latest valid score or apply a local rule fallback.
+- The system must record diagnostic information for later investigation.
 
-* Citizen vẫn tạo được report.
-* Upvote vẫn hoạt động.
-* Dashboard vẫn mở được.
-* Backend dùng điểm cũ hoặc rule fallback.
-* Hệ thống ghi log lỗi để xử lý sau.
+### 2.4 Keep a Human in the Loop
 
-## 2.4. Luôn giữ human-in-the-loop
+For a `CRITICAL` report or a low-confidence prediction, an Overseer must review
+the result. The system must not make a fully autonomous final decision.
 
-Đối với report `CRITICAL` hoặc dự đoán có confidence thấp:
+---
 
-* Overseer phải xác nhận.
-* Hệ thống không tự động đưa ra quyết định cuối cùng hoàn toàn.
+## 3. Phase 1 — Stabilize the Existing Rule-Based System
 
-\---
+### Objective
 
-# 3\. Giai đoạn 1 – Ổn định hệ thống rule-based hiện tại
+Remove architectural weaknesses from the current rule-based flow before any ML
+work begins.
 
-## Mục tiêu
+### Step 1. Remove Scoring from Dashboard Reads
 
-Loại bỏ các lỗi kiến trúc hiện tại trước khi xây dựng Machine Learning.
+#### Previous behavior
 
-\---
-
-## Bước 1. Loại bỏ việc chấm điểm khi mở Dashboard
-
-### Thực trạng
-
-Hiện tại Spring Boot gọi FastAPI khi Overseer gọi:
+Spring Boot called FastAPI when an Overseer requested:
 
 ```http
 GET /api/reports
 ```
 
-### Hạn chế
+#### Problems
 
-* Dashboard phải chờ FastAPI.
-* Điểm Citizen, Staff và Map có thể cũ.
-* Nếu có hơn 500 report, FastAPI có thể lỗi.
-* Bộ lọc Dashboard có thể làm thay đổi tập dữ liệu chấm điểm.
+- The dashboard had to wait for FastAPI.
+- Citizen, Staff, and map views could display inconsistent scores.
+- Sending more than 500 reports could fail.
+- Dashboard filters could change the population used to calculate density.
 
-### Cách triển khai
+#### Target behavior
 
-Không gọi FastAPI trong API lấy danh sách.
-
-API danh sách chỉ đọc dữ liệu đã lưu:
+The list endpoint must only read persisted data:
 
 ```text
 GET /api/reports
-→ Query PostgreSQL
-→ ORDER BY priority\_score DESC
-→ Trả response
+    -> Query PostgreSQL
+    -> ORDER BY priority_score DESC
+    -> Return the response
 ```
 
-### Tiêu chí hoàn thành
+#### Completion criteria
 
-* `GET /api/reports` không gọi FastAPI.
-* Dashboard vẫn hiển thị đúng điểm đã lưu.
-* Thời gian mở Dashboard không phụ thuộc AI service.
+- `GET /api/reports` does not call FastAPI.
+- The dashboard displays the latest stored score.
+- Dashboard load time does not depend on the priority service.
 
-\---
+---
 
-## Bước 2. Tạo PriorityScoringService trung tâm
+### Step 2. Create a Central `PriorityScoringService`
 
-### Cấu trúc đề xuất
+#### Proposed structure
 
 ```text
 backend-spring/
@@ -185,10 +202,11 @@ backend-spring/
         ├── PriorityScoringRequest.java
         ├── PriorityScoringResponse.java
         ├── PriorityComponentDto.java
+        ├── PriorityFactorDto.java
         └── PriorityReasonDto.java
 ```
 
-### Interface đề xuất
+#### Proposed interface
 
 ```java
 public interface PriorityScoringService {
@@ -201,187 +219,162 @@ public interface PriorityScoringService {
 }
 ```
 
-### Tiêu chí hoàn thành
+#### Completion criteria
 
-* Toàn bộ logic priority đi qua một service duy nhất.
-* Controller không trực tiếp gọi FastAPI.
-* Service có unit test riêng.
+- All priority logic passes through one application service.
+- Controllers do not call FastAPI directly.
+- The service has focused unit tests.
 
-\---
+---
 
-## Bước 3. Kích hoạt tính lại theo sự kiện nghiệp vụ
+### Step 3. Recalculate in Response to Business Events
 
-### Các sự kiện cần tính lại
+Events that can affect priority include:
 
 ```text
-REPORT\_CREATED
-REPORT\_UPDATED
-REPORT\_UPVOTED
-REPORT\_CATEGORY\_CHANGED
-REPORT\_LOCATION\_CHANGED
-REPORT\_STATUS\_CHANGED
-REPORT\_MERGED
-IMAGE\_ANALYSIS\_COMPLETED
+REPORT_CREATED
+REPORT_UPDATED
+REPORT_UPVOTED
+REPORT_UPVOTE_REMOVED
+REPORT_CATEGORY_CHANGED
+REPORT_LOCATION_CHANGED
+REPORT_STATUS_CHANGED
+REPORT_MERGED                  # Future, if report merging is introduced
+IMAGE_ANALYSIS_COMPLETED       # Future, if image analysis is introduced
 ```
-
-### Luồng đề xuất
 
 ```text
 Business action
-    ↓
-Transaction hoàn tất
-    ↓
-Publish event
-    ↓
-PriorityScoringService.recalculateAsync(reportId)
-    ↓
-FastAPI
-    ↓
-Lưu kết quả
+    -> Transaction commits
+    -> Publish event
+    -> PriorityScoringService.recalculateAsync(reportId)
+    -> FastAPI priority service
+    -> Persist result and history
 ```
 
-### Lưu ý
+Do not call FastAPI before the report transaction has committed.
 
-Không nên gọi FastAPI trước khi transaction lưu report hoàn tất.
+#### Completion criteria
 
-### Tiêu chí hoàn thành
+- Creating a report triggers scoring.
+- Adding or removing an upvote triggers scoring.
+- Editing priority-relevant report data triggers scoring.
+- Opening a dashboard is not required to refresh a score.
 
-* Create report tự động kích hoạt scoring.
-* Upvote tự động kích hoạt scoring.
-* Edit report tự động kích hoạt scoring.
-* Không cần mở Dashboard để cập nhật điểm.
+---
 
-\---
+### Step 4. Add Scheduled Recalculation
 
-## Bước 4. Thêm scheduled job
+Some inputs change over time even when no new business event occurs:
 
-### Mục đích
-
-Một số feature thay đổi theo thời gian dù không có thao tác mới:
-
-* Tuổi report.
-* Report tồn đọng.
-* Số report lân cận.
-* Trạng thái hotspot.
-
-### Ví dụ
+- Report age.
+- Backlog age.
+- Nearby-report counts.
+- Hotspot state.
 
 ```java
-@Scheduled(cron = "0 0 \* \* \* \*")
+@Scheduled(cron = "0 0 * * * *")
 public void recalculateActiveReports() {
-    // Chạy mỗi giờ.
+    // Run once per hour.
 }
 ```
 
-### Chỉ tính lại các trạng thái
+Under the current report-status contract, recalculate only `SUBMITTED` reports.
+Skip terminal report states `FIXED` and `CANCELLED`.
 
-```text
-SUBMITTED
-UNDER\_REVIEW
-ASSIGNED
-IN\_PROGRESS
-```
+Task statuses such as `ASSIGNED` and `IN_PROGRESS` must not be mixed into the
+report-status filter. If more active report states are introduced later, add
+them explicitly to the report-status contract before using them here.
 
-### Bỏ qua
+#### Completion criteria
 
-```text
-FIXED
-CANCELLED
-REJECTED
-CLOSED
-```
+- The job runs on a documented schedule.
+- Work is processed in bounded batches.
+- Closed reports are not recalculated.
+- Logs include the number of processed and failed reports.
 
-### Tiêu chí hoàn thành
+---
 
-* Job chạy định kỳ.
-* Có giới hạn batch.
-* Không tính lại report đã đóng.
-* Có log số lượng report đã xử lý.
+## 4. Phase 2 — Standardize Priority Data and Audit History
 
-\---
+### Objective
 
-# 4\. Giai đoạn 2 – Chuẩn hóa dữ liệu priority và audit
+Persist more than a single `priorityScore` so each result can be explained,
+audited, compared, and eventually used for training.
 
-## Mục tiêu
-
-Không chỉ lưu một con số `priorityScore`, mà phải lưu đủ dữ liệu để:
-
-* Giải thích.
-* Kiểm tra.
-* Huấn luyện.
-* So sánh model.
-* Truy vết lịch sử.
-
-\---
-
-## Bước 5. Mở rộng bảng reports
+### Step 5. Extend the `reports` Table
 
 ```sql
 ALTER TABLE reports
-ADD COLUMN priority\_level VARCHAR(20),
-ADD COLUMN priority\_confidence DOUBLE PRECISION,
-ADD COLUMN priority\_model\_version VARCHAR(100),
-ADD COLUMN priority\_source VARCHAR(30),
-ADD COLUMN priority\_calculated\_at TIMESTAMP,
-ADD COLUMN priority\_requires\_review BOOLEAN DEFAULT FALSE;
+ADD COLUMN priority_level VARCHAR(20),
+ADD COLUMN priority_confidence DOUBLE PRECISION,
+ADD COLUMN priority_model_version VARCHAR(100),
+ADD COLUMN priority_source VARCHAR(30),
+ADD COLUMN priority_calculated_at TIMESTAMP,
+ADD COLUMN priority_requires_review BOOLEAN DEFAULT FALSE;
 ```
 
-### Giá trị priority\_source
+Allowed `priority_source` values:
 
 ```text
 RULE
-MACHINE\_LEARNING
-RULE\_FALLBACK
+MACHINE_LEARNING
+RULE_FALLBACK
 MANUAL
 HYBRID
 ```
 
-### Tiêu chí hoàn thành
+`MACHINE_LEARNING` and `HYBRID` are reserved for future phases and must not be
+written while a `priority-lite` rule engine is active.
 
-* Report lưu được score, level, confidence và model version.
-* Flutter không bị thay đổi contract cũ nếu chưa cần.
-* Dữ liệu cũ có default hợp lệ.
+#### Completion criteria
 
-\---
+- A report stores score, level, confidence, source, and model/rule version.
+- Existing Flutter contracts remain backward compatible unless intentionally versioned.
+- Existing rows receive valid defaults or a documented migration value.
 
-## Bước 6. Tạo bảng lịch sử prediction
+---
+
+### Step 6. Create Canonical Prediction History
+
+Use one canonical history table rather than adding an overlapping prediction-log
+table during the monitoring phase:
 
 ```sql
-CREATE TABLE report\_priority\_predictions (
+CREATE TABLE report_priority_predictions (
     id BIGSERIAL PRIMARY KEY,
-    report\_id BIGINT NOT NULL,
-
-    score DOUBLE PRECISION NOT NULL,
-    priority\_level VARCHAR(20) NOT NULL,
+    report_id BIGINT NOT NULL,
+    predicted_score DOUBLE PRECISION NOT NULL,
+    predicted_level VARCHAR(20) NOT NULL,
     confidence DOUBLE PRECISION,
-
-    model\_version VARCHAR(100) NOT NULL,
-    scoring\_source VARCHAR(30) NOT NULL,
-
-    component\_scores JSONB,
+    probabilities JSONB,
+    model_version VARCHAR(100) NOT NULL,
+    feature_version VARCHAR(100),
+    scoring_source VARCHAR(30) NOT NULL,
+    component_scores JSONB,
     reasons JSONB,
-    feature\_snapshot JSONB,
-
-    requires\_manual\_review BOOLEAN DEFAULT FALSE,
-    created\_at TIMESTAMP DEFAULT CURRENT\_TIMESTAMP
+    top_factors JSONB,
+    feature_snapshot JSONB,
+    requires_manual_review BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
-### Ví dụ component\_scores
+Example `component_scores`:
 
 ```json
 {
   "upvoteScore": 28,
-  "densityScore": 17,
-  "categoryTextScore": 24,
+  "crowdScore": 17,
+  "urgencyScore": 24,
   "ageScore": 7
 }
 ```
 
-### Ví dụ reasons
+Example `reasons`:
 
 ```json
-\[
+[
   "Report has 18 confirmations",
   "High density of nearby reports",
   "High-risk category",
@@ -389,71 +382,57 @@ CREATE TABLE report\_priority\_predictions (
 ]
 ```
 
-### Tiêu chí hoàn thành
+#### Completion criteria
 
-* Mỗi lần scoring tạo một prediction log.
-* Không ghi đè lịch sử.
-* Có thể xem prediction cũ.
+- Every valid scoring result appends one history row.
+- Historical predictions are immutable.
+- Authorized users can inspect earlier predictions.
+- Monitoring reuses this history instead of duplicating it.
 
-\---
+---
 
-## Bước 7. Lưu toàn bộ response từ FastAPI
+### Step 7. Persist the Complete FastAPI Response
 
-### DTO đề xuất
+Use one response vocabulary for rule-based and future ML scoring. ML-only fields
+may be `null` or empty while the rule engine is active.
 
 ```java
 public record PriorityScoringResponse(
-    double score,
-    String level,
+    long reportId,
+    double priorityScore,
+    String priorityLevel,
     Double confidence,
+    Map<String, Double> probabilities,
     String modelVersion,
+    String featureVersion,
+    String scoringSource,
     Map<String, Double> components,
     List<String> reasons,
+    List<PriorityFactorDto> topFactors,
     boolean requiresManualReview
 ) {}
 ```
 
-### Tiêu chí hoàn thành
+Spring Boot persists all applicable fields: `priorityScore`, `priorityLevel`,
+`confidence`, `probabilities`, `modelVersion`, `featureVersion`, `scoringSource`,
+`components`, `reasons`, `topFactors`, and `requiresManualReview`.
 
-Spring lưu đầy đủ:
+---
 
-* `score`
-* `level`
-* `confidence`
-* `modelVersion`
-* `components`
-* `reasons`
-* `requiresManualReview`
+## 5. Phase 3 — Correct and Stabilize Feature Logic
 
-\---
+### Objective
 
-# 5\. Giai đoạn 3 – Sửa logic feature hiện tại
+Ensure the same report produces stable inputs regardless of dashboard filters or
+batch composition.
 
-## Mục tiêu
+### Step 8. Stop Calculating Density from the FastAPI Batch
 
-Đảm bảo cùng một report có feature ổn định, không phụ thuộc vào batch hoặc filter Dashboard.
+The rule service previously calculated density from whatever report list it
+received. A category/status filter or a 500-row truncation could therefore change
+the same report's score.
 
-\---
-
-## Bước 8. Không tính mật độ từ batch FastAPI
-
-### Thực trạng
-
-FastAPI tính mật độ dựa vào danh sách report nhận được.
-
-### Hậu quả
-
-Cùng một report có thể nhận điểm khác nhau khi:
-
-* Dashboard lọc category.
-* Dashboard lọc status.
-* Batch bị cắt ở 500 report.
-
-### Cách sửa
-
-Spring dùng PostGIS tính feature trên dữ liệu trong database.
-
-### Feature đề xuất
+Spring Boot should calculate spatial inputs against the database with PostGIS:
 
 ```text
 nearbyReportCount300m
@@ -463,177 +442,177 @@ confirmedReportCount300m
 reportsLast7Days500m
 ```
 
-### Query minh họa
+Illustrative query:
 
 ```sql
-SELECT COUNT(\*)
+SELECT COUNT(*)
 FROM reports nearby
 WHERE nearby.id <> :reportId
   AND nearby.status NOT IN ('FIXED', 'CANCELLED')
-  AND ST\_DWithin(
-      nearby.location,
-      :reportLocation,
-      300
-  );
+  AND ST_DWithin(nearby.location, :reportLocation, 300);
 ```
 
-### Tiêu chí hoàn thành
+Confirm the PostGIS column type and coordinate reference system so that `300`
+means 300 metres rather than 300 coordinate units.
 
-* Filter Dashboard không ảnh hưởng điểm.
-* FastAPI nhận feature đã tính sẵn.
-* Có test report trong và ngoài bán kính.
+#### Completion criteria
 
-\---
+- Dashboard filters do not affect priority.
+- FastAPI receives precomputed spatial features.
+- Spatial tests cover reports inside, outside, and on the radius boundary.
 
-## Bước 9. Loại bỏ giới hạn 500 report khỏi luồng chính
+---
 
-### Cách triển khai
+### Step 9. Remove the 500-Report Limit from the Main Flow
 
-Endpoint cho từng report:
+Use the canonical single-report endpoint for event-driven scoring:
 
 ```http
 POST /internal/v1/priority/score
 ```
 
-Batch endpoint chỉ dùng cho scheduled job:
+Use a batch endpoint only for scheduled work:
 
 ```http
 POST /internal/v1/priority/score-batch
 ```
 
-### Batch size đề xuất
+Recommended batch size:
 
 ```text
-50–100 report/lần
+50–100 reports per request
 ```
 
-### Tiêu chí hoàn thành
+#### Completion criteria
 
-* Không gửi toàn bộ Dashboard lên FastAPI.
-* Batch được chia nhỏ.
-* Dashboard không lỗi khi có trên 500 report.
+- The dashboard dataset is never sent to FastAPI for scoring.
+- Scheduled batches are bounded and independently retryable.
+- More than 500 stored reports does not prevent dashboard access.
 
-\---
+---
 
-## Bước 10. Sử dụng createdAt
+### Step 10. Use `createdAt`
 
-### Feature
+**Repository status (2026-07-31): Complete.** The implementation is versioned
+as `priority-lite-v2`.
+
+The service creates the temporal feature:
 
 ```text
 reportAgeHours
 ```
 
-### Công thức rule tạm thời
+The implemented UTC rule is:
 
 ```text
-Dưới 24 giờ       +0
-1–3 ngày          +4
-3–7 ngày          +8
-Trên 7 ngày      +12
+age < 24 hours          +0
+24 <= age < 72 hours    +4
+72 <= age < 168 hours   +8
+age >= 168 hours        +12
 ```
 
-Hoặc:
+One UTC reference time is captured for the entire batch. Missing or future
+timestamps contribute zero. Timezone-naive values are treated as UTC for
+backward compatibility. The applied `ageScore` uses only the remaining
+headroom below 100, so component scores continue to sum to the final score.
 
-```python
-age\_score = min(
-    12,
-    math.log1p(report\_age\_hours) \* 2
-)
-```
+#### Completion criteria
 
-### Tiêu chí hoàn thành
+- `createdAt` contributes to `reportAgeHours` and scoring.
+- Older unresolved reports can gain priority.
+- The age weight is capped so it cannot dominate safety-related inputs.
 
-* `createdAt` được dùng.
-* Report cũ có thể tăng điểm.
-* Weight tuổi report không quá lớn.
+---
 
-\---
+## 6. Phase 4 — Security and Fault Tolerance
 
-# 6\. Giai đoạn 4 – Bảo mật và khả năng chịu lỗi
+### Step 11. Protect the Internal FastAPI Endpoint
 
-## Bước 11. Bảo vệ internal FastAPI API
-
-### Header
+Send a service credential on internal requests:
 
 ```http
 X-Internal-API-Key: <secret>
 ```
 
-### Biến môi trường
+Configure it through an environment variable:
 
 ```env
-PRIORITY\_INTERNAL\_API\_KEY=...
+PRIORITY_INTERNAL_API_KEY=...
 ```
 
-### FastAPI
+FastAPI verification example:
 
 ```python
-def verify\_internal\_api\_key(
-    x\_internal\_api\_key: str = Header(...)
+def verify_internal_api_key(
+    x_internal_api_key: str = Header(...)
 ) -> None:
-    if x\_internal\_api\_key != settings.internal\_api\_key:
-        raise HTTPException(status\_code=401)
+    if not secrets.compare_digest(
+        x_internal_api_key,
+        settings.internal_api_key,
+    ):
+        raise HTTPException(status_code=401)
 ```
 
-### Tiêu chí hoàn thành
+#### Completion criteria
 
-* Không hard-code key.
-* Request thiếu hoặc sai key bị từ chối.
-* Test 401 và request hợp lệ.
+- The key is never hard-coded or logged.
+- Missing or incorrect credentials are rejected.
+- Tests cover `401` and an authenticated request.
 
-\---
+---
 
-## Bước 12. Timeout, retry và fallback
+### Step 12. Add Timeouts, Bounded Retry, and Fallback
 
-### Cấu hình đề xuất
+Recommended starting values:
 
 ```text
-Connection timeout: 2–3 giây
-Read timeout: 3–5 giây
-Retry: tối đa 1–2 lần
+Connection timeout: 2–3 seconds
+Read timeout:       3–5 seconds
+Retry:              at most 1–2 attempts for transient failures
 ```
 
-### Fallback
+Fallback policy:
 
 ```text
-Nếu đã có score:
-→ Giữ score gần nhất.
+If a valid stored score exists:
+    retain the latest valid score.
 
-Nếu chưa có score:
-→ Tính bằng rule fallback trong Spring.
-
-Ghi:
-priority\_source = RULE\_FALLBACK
+If no score exists:
+    calculate a local Spring rule fallback and store
+    priority_source = RULE_FALLBACK.
 ```
 
-### Tiêu chí hoàn thành
+Retries must use backoff, apply only to safe/idempotent scoring calls, and never
+run indefinitely.
 
-* AI lỗi không làm create/upvote lỗi.
-* Không retry vô hạn.
-* Có log fallback.
+#### Completion criteria
 
-\---
+- Priority-service failure does not fail report creation or upvoting.
+- Retry behavior is bounded and observable.
+- A newly created report can receive a Spring fallback score.
+- Logs identify fallback use without exposing secrets or sensitive report text.
 
-# 7\. Giai đoạn 5 – Tạo nhãn thật cho Machine Learning
+---
 
-## Mục tiêu
+## 7. Phase 5 — Create Ground-Truth Labels
 
-Tạo ground truth do Overseer hoặc quy trình vận hành xác nhận.
+### Objective
 
-\---
+Create reliable labels confirmed by the operational process and the `OVERSEER`
+role. These labels, not the current rule score, become the future ML target.
 
-## Bước 13. Thêm trường nhãn
+### Step 13. Add Confirmation Fields
 
 ```sql
 ALTER TABLE reports
-ADD COLUMN confirmed\_priority\_level VARCHAR(20),
-ADD COLUMN priority\_confirmed\_by BIGINT,
-ADD COLUMN priority\_confirmed\_at TIMESTAMP,
-ADD COLUMN priority\_override\_reason TEXT,
-ADD COLUMN priority\_confirmation\_status VARCHAR(20);
+ADD COLUMN confirmed_priority_level VARCHAR(20),
+ADD COLUMN priority_confirmed_by BIGINT,
+ADD COLUMN priority_confirmed_at TIMESTAMP,
+ADD COLUMN priority_override_reason TEXT,
+ADD COLUMN priority_confirmation_status VARCHAR(20);
 ```
 
-### confirmation\_status
+Allowed confirmation states:
 
 ```text
 UNREVIEWED
@@ -641,15 +620,18 @@ ACCEPTED
 OVERRIDDEN
 ```
 
-\---
+Add foreign keys, enum/check constraints, and audit timestamps in the actual
+migration as supported by the existing schema conventions.
 
-## Bước 14. Tạo API xác nhận
+---
+
+### Step 14. Create the Confirmation API
 
 ```http
 PUT /api/reports/{reportId}/priority/confirmation
 ```
 
-### Request
+Example request:
 
 ```json
 {
@@ -658,20 +640,21 @@ PUT /api/reports/{reportId}/priority/confirmation
 }
 ```
 
-### Quy tắc
+Rules:
 
-* Chỉ Overseer/Admin được xác nhận.
-* Citizen và Staff không được override.
-* Lý do bắt buộc nếu mức xác nhận khác mức hệ thống.
+- Only a user with the `OVERSEER` role may confirm or override priority.
+- `CITIZEN` and `STAFF` users may not override it.
+- A reason is mandatory when the confirmed level differs from the system level.
+- The API records the actor, timestamp, previous value, new value, and reason.
 
-\---
+---
 
-## Bước 15. Thiết kế giao diện Overseer
+### Step 15. Build the Overseer Review Interface
 
-Hiển thị:
+Example presentation:
 
 ```text
-System priority: HIGH – 74/100
+System priority: HIGH — 74/100
 Confidence: 67%
 
 Reasons:
@@ -680,97 +663,87 @@ Reasons:
 - Near a crowded area
 
 Confirmed priority:
-\[LOW] \[MEDIUM] \[HIGH] \[CRITICAL]
+[LOW] [MEDIUM] [HIGH] [CRITICAL]
 
 Override reason:
-\[................................]
+[................................]
 ```
 
-### Tiêu chí hoàn thành
+#### Completion criteria
 
-* Overseer accept hoặc override được.
-* Lưu người xác nhận và thời gian.
-* Có audit lịch sử.
+- An Overseer can accept or override the result.
+- The confirmer and confirmation time are stored.
+- Confirmation changes have an immutable audit history.
 
-\---
+---
 
-# 8\. Giai đoạn 6 – Feature snapshot
+## 8. Phase 6 — Create Versioned Feature Snapshots
 
-## Mục tiêu
+### Objective
 
-Lưu feature tại đúng thời điểm dự đoán để:
+Store the exact inputs available at prediction time to prevent data leakage,
+reproduce a prediction, train consistently, and compare model versions.
 
-* Tránh data leakage.
-* Tái hiện prediction.
-* Huấn luyện nhất quán.
-* So sánh model.
-
-\---
-
-## Bước 16. Tạo bảng snapshot
+### Step 16. Create the Snapshot Table
 
 ```sql
-CREATE TABLE report\_priority\_feature\_snapshots (
+CREATE TABLE report_priority_feature_snapshots (
     id BIGSERIAL PRIMARY KEY,
-    report\_id BIGINT NOT NULL,
-
+    report_id BIGINT NOT NULL,
     category VARCHAR(100),
-    report\_age\_hours DOUBLE PRECISION,
-
-    upvote\_count INTEGER,
-    upvote\_rate DOUBLE PRECISION,
-
-    nearby\_report\_count\_300m INTEGER,
-    same\_category\_count\_300m INTEGER,
-    open\_report\_count\_300m INTEGER,
-
+    report_age_hours DOUBLE PRECISION,
+    upvote_count INTEGER,
+    upvote_rate DOUBLE PRECISION,
+    nearby_report_count_300m INTEGER,
+    same_category_count_300m INTEGER,
+    open_report_count_300m INTEGER,
     latitude DOUBLE PRECISION,
     longitude DOUBLE PRECISION,
-
-    description\_length INTEGER,
-    urgent\_keyword\_count INTEGER,
-
-    location\_crowd\_signal DOUBLE PRECISION,
-
-    hour\_of\_day INTEGER,
-    day\_of\_week INTEGER,
-    is\_weekend BOOLEAN,
-    is\_rush\_hour BOOLEAN,
-
-    feature\_version VARCHAR(50) NOT NULL,
-    data\_source VARCHAR(30),
-    created\_at TIMESTAMP DEFAULT CURRENT\_TIMESTAMP
+    description_length INTEGER,
+    urgent_keyword_count INTEGER,
+    location_crowd_signal DOUBLE PRECISION,
+    hour_of_day INTEGER,
+    day_of_week INTEGER,
+    is_weekend BOOLEAN,
+    is_rush_hour BOOLEAN,
+    feature_version VARCHAR(50) NOT NULL,
+    data_source VARCHAR(30) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
-### data\_source
+Allowed `data_source` values:
 
 ```text
 REAL
-MANUAL\_SCENARIO
+MANUAL_SCENARIO
 SYNTHETIC
 ```
 
-\---
+Once this table is introduced, link each prediction to its snapshot with a
+foreign key such as `feature_snapshot_id`. Keep only one authoritative immutable
+snapshot representation; do not silently diverge the relational and JSON copies.
 
-## Bước 17. Xây dựng PriorityFeatureBuilder
+---
 
-### Input
+### Step 17. Build `PriorityFeatureBuilder`
+
+Inputs:
 
 ```text
 Report entity
 Upvote data
 PostGIS queries
 Time data
-Text data
-Image analysis result
+Text-derived data
+Image-analysis result  # Future and optional; not part of the CRUD-first scope
 ```
 
-### Output
+Example output:
 
 ```json
 {
-  "category": "MISSING\_MANHOLE\_COVER",
+  "category": "MISSING_MANHOLE_COVER",
   "reportAgeHours": 72,
   "upvoteCount": 14,
   "upvoteRate": 0.19,
@@ -785,50 +758,52 @@ Image analysis result
 }
 ```
 
-### Tiêu chí hoàn thành
+Define every feature precisely. For example, document the time window and
+denominator used by `upvoteRate`, the distance unit used by spatial counts, and
+the source of `locationCrowdSignal`.
 
-* Feature builder độc lập.
-* Có unit test.
-* Feature version được lưu.
-* Snapshot được tạo trước hoặc cùng lúc prediction.
+#### Completion criteria
 
-\---
+- Feature construction is independent from controllers and transport DTOs.
+- Unit tests cover nulls, boundaries, time zones, and spatial edge cases.
+- Every snapshot stores a `featureVersion`.
+- The snapshot is created before or atomically with its prediction.
 
-# 9\. Giai đoạn 7 – Thu thập dataset
+---
 
-## Bước 18. Chạy rule-based làm baseline
+## 9. Phase 7 — Collect a Labeled Dataset (Future ML Roadmap)
 
-Trong thời gian thu thập dữ liệu:
+### Step 18. Keep the Rule Engine as the Baseline
 
-```text
-Rule-based tạo score
-        ↓
-Overseer xác nhận hoặc override
-        ↓
-Feature snapshot được lưu
-        ↓
-Confirmed label được lưu
-```
-
-Không thay rule-based trong giai đoạn này.
-
-\---
-
-## Bước 19. Mục tiêu số lượng dữ liệu
-
-### Demo kỹ thuật
+During data collection:
 
 ```text
-300–500 report
+Rule engine produces score
+    -> Overseer accepts or overrides it
+    -> Feature snapshot is stored
+    -> Confirmed label is stored
 ```
 
-### Tương đối phù hợp
+Do not replace the rule engine during this phase. Store the rule result and the
+human-confirmed result separately so their agreement can be measured.
+
+---
+
+### Step 19. Define Dataset-Size Targets
+
+Technical demonstration target:
 
 ```text
-1.000–3.000 report
+300–500 confirmed reports
 ```
 
-### Mục tiêu phân bố ban đầu
+More useful initial target:
+
+```text
+1,000–3,000 confirmed reports
+```
+
+Illustrative minimum class distribution for a 500-row demonstration dataset:
 
 ```text
 LOW:       100
@@ -837,117 +812,111 @@ HIGH:      150
 CRITICAL:   50
 ```
 
-### Lưu ý
+Data quality matters more than the total row count. The dataset must have
+consistent labels, useful representation in every class, controlled imbalance,
+and no incident duplicates split across training and test data.
 
-Quan trọng hơn tổng số lượng là:
+---
 
-* Có đủ dữ liệu từng lớp.
-* Nhãn nhất quán.
-* Không quá lệch lớp.
-* Không chứa duplicate giữa train và test.
+### Step 20. Handle Simulated Data Honestly
 
-\---
+If real confirmed data is insufficient:
 
-## Bước 20. Dữ liệu mô phỏng
+- Create manually reviewed scenarios.
+- Generate controlled synthetic rows only for development experiments.
+- Mark every row with `data_source`.
+- Keep synthetic rows out of the final production test set.
+- Never present synthetic-data accuracy as real operational accuracy.
 
-Nếu thiếu dữ liệu thật:
+---
 
-* Tạo kịch bản thủ công.
-* Tạo synthetic data có kiểm soát.
-* Gắn `data\_source`.
-* Không trình bày synthetic accuracy như độ chính xác vận hành thực tế.
+## 10. Phase 8 — Export and Validate the Dataset (Future ML Roadmap)
 
-\---
+### Step 21. Create a Dataset Export Service
 
-# 10\. Giai đoạn 8 – Xuất và kiểm tra dataset
+Supported approaches:
 
-## Bước 21. Tạo dataset export service
+1. Spring Boot exports CSV or Parquet.
+2. FastAPI reads through an authenticated internal API.
 
-### Cách 1
-
-Spring xuất CSV hoặc Parquet.
-
-### Cách 2
-
-FastAPI đọc qua internal API.
-
-### Khuyến nghị cho đồ án
-
-Dùng CSV:
+For a capstone-scale first iteration, prefer a versioned CSV export:
 
 ```text
 training-data/
-└── priority\_training\_v1.csv
+└── priority_training_v1.csv
 ```
 
-### Các cột tối thiểu
+Minimum columns:
 
 ```text
-report\_id
+report_id
 category
-report\_age\_hours
-upvote\_count
-upvote\_rate
-nearby\_report\_count\_300m
-same\_category\_count\_300m
-description\_length
-urgent\_keyword\_count
-hour\_of\_day
-day\_of\_week
-is\_weekend
-is\_rush\_hour
-confirmed\_priority\_level
-feature\_version
-data\_source
-created\_at
+report_age_hours
+upvote_count
+upvote_rate
+nearby_report_count_300m
+same_category_count_300m
+description_length
+urgent_keyword_count
+hour_of_day
+day_of_week
+is_weekend
+is_rush_hour
+confirmed_priority_level
+feature_version
+data_source
+created_at
 ```
 
-\---
+The export process must be read-only, authorized, reproducible, and tied to an
+explicit query/data version.
 
-## Bước 22. Validate dataset
+---
 
-Kiểm tra:
+### Step 22. Validate the Dataset
 
-* Missing target.
-* Duplicate report.
-* Feature âm bất hợp lệ.
-* Khoảng cách âm.
-* Upvote âm.
-* Class distribution.
-* Feature version không nhất quán.
-* Dữ liệu xuất hiện sau thời điểm prediction.
+Validate at least:
 
-### Không được dùng
+- Missing targets.
+- Duplicate reports or incident groups.
+- Invalid negative feature values.
+- Negative distances or upvote counts.
+- Class distribution.
+- Mixed or unsupported feature versions.
+- Data that became available only after prediction time.
+- Timestamp ordering and time-zone consistency.
+
+Do not use outcome information unavailable when a new report was scored:
 
 ```text
-actual\_resolution\_time
-task\_completion\_status
-after\_photo\_score
-number\_of\_days\_to\_close
-final\_damage\_cost
+actual_resolution_time
+task_completion_status
+after_photo_score
+number_of_days_to_close
+final_damage_cost
 ```
 
-Đây là data leakage nếu dự đoán tại thời điểm report mới được tạo.
+Using those fields for creation-time prediction would cause target/data leakage.
 
-\---
+---
 
-# 11\. Giai đoạn 9 – Xây dựng training pipeline
+## 11. Phase 9 — Build the Training Pipeline (Future ML Roadmap)
 
-## Cấu trúc đề xuất
+Proposed structure:
 
 ```text
 ai-service-fastapi/
 ├── app/
 │   └── priority/
 ├── training/
-│   ├── load\_dataset.py
-│   ├── validate\_dataset.py
-│   ├── prepare\_features.py
-│   ├── train\_logistic.py
-│   ├── train\_random\_forest.py
-│   ├── train\_gradient\_boosting.py
-│   ├── evaluate\_models.py
-│   └── export\_model.py
+│   ├── load_dataset.py
+│   ├── validate_dataset.py
+│   ├── prepare_features.py
+│   ├── train_logistic.py
+│   ├── train_random_forest.py
+│   ├── train_gradient_boosting.py
+│   ├── evaluate_models.py
+│   └── export_model.py
 ├── models/
 │   └── priority/
 │       ├── priority-logistic-v1/
@@ -956,11 +925,11 @@ ai-service-fastapi/
 └── tests/
 ```
 
-\---
+Training code must remain separate from the FastAPI request path.
 
-## Bước 23. Xác định loại bài toán
+### Step 23. Define the Prediction Problem
 
-### Classification 4 lớp
+Use four-class classification as the primary task:
 
 ```text
 LOW
@@ -969,190 +938,191 @@ HIGH
 CRITICAL
 ```
 
-Đây là lựa chọn chính.
-
-### Priority Score
-
-Tính từ xác suất:
+Convert calibrated class probabilities into a 0–100 score with documented
+ordinal anchors:
 
 ```text
-LOW      = 15
-MEDIUM   = 45
-HIGH     = 70
-CRITICAL = 95
+LOW      =   0
+MEDIUM   =  40
+HIGH     =  70
+CRITICAL = 100
 ```
 
 ```text
-Priority Score =
-P(LOW) × 15
-+ P(MEDIUM) × 45
-+ P(HIGH) × 70
-+ P(CRITICAL) × 95
+priorityScore =
+    P(LOW)      × 0
+  + P(MEDIUM)   × 40
+  + P(HIGH)     × 70
+  + P(CRITICAL) × 100
 ```
 
-\---
+Clamp the final value to `[0, 100]`. Treat these anchors as a versioned policy
+and validate them with domain stakeholders. Define `confidence` as the maximum
+**calibrated** class probability, not an arbitrary model-specific value.
 
-## Bước 24. Tiền xử lý feature
+---
 
-### Numeric
+### Step 24. Preprocess Features Consistently
 
-* Median imputation.
-* Kiểm tra outlier.
-* Xử lý null.
-* Chặn giá trị bất hợp lệ.
+Numeric features:
 
-### Categorical
+- Median imputation fitted on the training set only.
+- Explicit null handling.
+- Invalid-range checks.
+- Outlier review and, where justified, bounded transforms.
+
+Categorical features:
 
 ```python
-OneHotEncoder(handle\_unknown="ignore")
+OneHotEncoder(handle_unknown="ignore")
 ```
 
-### Boolean
+Boolean features:
 
 ```text
-false → 0
-true  → 1
+false -> 0
+true  -> 1
 ```
 
-### Pipeline
+Use scikit-learn `ColumnTransformer` and `Pipeline` so training and inference
+apply the same fitted preprocessing and feature order.
 
-Dùng `ColumnTransformer` và `Pipeline` để đảm bảo training và inference dùng cùng preprocessing.
+---
 
-\---
+### Step 25. Train Baselines and Candidate Models
 
-## Bước 25. Huấn luyện baseline
-
-Huấn luyện ít nhất:
+Evaluate at least:
 
 ```text
-1. Rule-based priority-lite-v1
+1. Rule-based priority-lite-v2
 2. Logistic Regression
 3. Random Forest
 4. Gradient Boosting
 ```
 
-### Khuyến nghị model đầu tiên
+Random Forest is a practical first candidate for tabular data and modest dataset
+sizes, and it is straightforward to deploy with scikit-learn. It is not assumed
+to be the winner; selection must be metric-driven. Treat impurity-based feature
+importance cautiously and supplement it with permutation importance or local
+explanations where appropriate.
 
-Random Forest vì:
+---
 
-* Phù hợp dữ liệu bảng.
-* Không cần dataset quá lớn.
-* Dễ dùng.
-* Có feature importance.
-* Dễ triển khai bằng scikit-learn.
+### Step 26. Split Data by Time and Incident Group
 
-\---
-
-## Bước 26. Chia dữ liệu
-
-Không chia hoàn toàn ngẫu nhiên.
-
-### Time-based split
+Do not rely on a fully random split. Use a temporal split such as:
 
 ```text
-70% cũ nhất → Train
-15% tiếp theo → Validation
-15% mới nhất → Test
+Oldest 70% -> Training
+Next 15%   -> Validation
+Newest 15% -> Test
 ```
 
-### Duplicate group
-
-Nếu nhiều report thuộc cùng một sự cố:
+If several reports describe the same incident, keep the entire group in one
+partition. Possible group keys include:
 
 ```text
-duplicate\_group\_id
-master\_task\_id
-incident\_cluster\_id
+duplicate_group_id
+master_task_id
+incident_cluster_id
 ```
 
-Toàn bộ group phải nằm trong cùng một tập.
+Complex duplicate detection is not required in the current project scope; use
+only reliable grouping data that already exists or is manually curated.
 
-\---
+---
 
-## Bước 27. Xử lý class imbalance
+### Step 27. Handle Class Imbalance
 
-### Class weight
+Start with class weights:
 
 ```python
-class\_weight="balanced"
+class_weight="balanced"
 ```
 
-### Oversampling
+Apply any oversampling only to the training partition, never before the split or
+to validation/test data.
 
-Chỉ áp dụng trên training set.
-
-### Critical threshold
-
-Có thể đặt threshold riêng:
+A safety-oriented candidate policy may use:
 
 ```text
-Nếu P(CRITICAL) >= 0.45
-→ đánh dấu CRITICAL hoặc review bắt buộc
+If P(CRITICAL) >= 0.45:
+    mark the result as a CRITICAL candidate
+    set requiresManualReview = true
 ```
 
-\---
+Tune this threshold on validation data and freeze it before final testing. Do not
+silently alternate between automatic `CRITICAL` classification and review-only
+behavior.
 
-# 12\. Giai đoạn 10 – Đánh giá model
+---
 
-## Bước 28. Chỉ số cần theo dõi
+## 12. Phase 10 — Evaluate Candidate Models (Future ML Roadmap)
+
+### Step 28. Track Safety-Relevant Metrics
+
+Track at least:
 
 ```text
 Macro F1
 Weighted F1
-Precision từng lớp
-Recall từng lớp
+Per-class precision
+Per-class recall
 Critical Precision
 Critical Recall
 High-or-Critical Recall
-Confusion Matrix
-Calibration
+Confusion matrix
+Probability calibration
 ```
 
-### Chỉ số quan trọng nhất
+The primary safety metric is:
 
 ```text
 Critical Recall
 ```
 
-Lý do:
+Missing a genuinely urgent report is generally more harmful than sending an
+additional report for review. This does not eliminate the need to monitor
+precision, workload, calibration, and false alarms.
 
-* Bỏ sót report khẩn cấp nguy hiểm hơn đánh giá thừa.
+---
 
-\---
+### Step 29. Compare Every Candidate with the Rule Baseline
 
-## Bước 29. So sánh baseline
+| Model | Macro F1 | Critical Recall | Override Rate | Interpretability |
+|---|---:|---:|---:|---|
+| `priority-lite-v2` | ... | ... | ... | High |
+| Logistic Regression | ... | ... | ... | High |
+| Random Forest | ... | ... | ... | Medium |
+| Gradient Boosting | ... | ... | ... | Medium |
 
-|Model|Macro F1|Critical Recall|Override Rate|Giải thích|
-|-|-:|-:|-:|-|
-|priority-lite-v1|...|...|...|Cao|
-|Logistic Regression|...|...|...|Cao|
-|Random Forest|...|...|...|Trung bình|
-|Gradient Boosting|...|...|...|Trung bình|
+A candidate may advance only when:
 
-### Điều kiện model mới được chọn
+- Macro F1 improves over the rule baseline.
+- Critical Recall is not lower than the rule baseline.
+- No material category or geographic bias is observed.
+- The model does not depend excessively on upvotes.
+- Probabilities are acceptably calibrated.
+- Inference latency and failure rates meet operational targets.
 
-* Macro F1 tốt hơn rule.
-* Critical Recall không thấp hơn rule.
-* Không có bias lớn theo category.
-* Không phụ thuộc quá mức vào upvote.
-* Inference ổn định.
+Record all thresholds before evaluating the untouched test partition.
 
-\---
+---
 
-# 13\. Giai đoạn 11 – Model artifact và versioning
+## 13. Phase 11 — Version Model Artifacts (Future ML Roadmap)
 
-## Bước 30. Lưu model
+### Step 30. Store a Reproducible Model Artifact
 
 ```text
 models/priority/priority-rf-v1/
 ├── model.joblib
 ├── metadata.json
 ├── metrics.json
-├── feature\_schema.json
-└── training\_config.json
+├── feature_schema.json
+└── training_config.json
 ```
 
-### metadata.json
+Example `metadata.json`:
 
 ```json
 {
@@ -1160,57 +1130,62 @@ models/priority/priority-rf-v1/
   "algorithm": "RandomForestClassifier",
   "featureVersion": "priority-feature-v1",
   "trainingRows": 2850,
-  "classes": \[
-    "LOW",
-    "MEDIUM",
-    "HIGH",
-    "CRITICAL"
-  ],
+  "classes": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
   "macroF1": 0.79,
   "criticalRecall": 0.91
 }
 ```
 
-\---
+Also record the source-data version, code revision, dependency versions, random
+seed, score anchors, class thresholds, and artifact checksum.
 
-## Bước 31. Tạo bảng model registry
+---
+
+### Step 31. Create a Model Registry
 
 ```sql
-CREATE TABLE ai\_model\_versions (
+CREATE TABLE ai_model_versions (
     id BIGSERIAL PRIMARY KEY,
-    model\_name VARCHAR(100) NOT NULL,
-    model\_version VARCHAR(100) UNIQUE NOT NULL,
-    feature\_version VARCHAR(100) NOT NULL,
+    model_name VARCHAR(100) NOT NULL,
+    model_version VARCHAR(100) UNIQUE NOT NULL,
+    feature_version VARCHAR(100) NOT NULL,
     algorithm VARCHAR(100) NOT NULL,
-    metrics\_json JSONB NOT NULL,
-    trained\_at TIMESTAMP NOT NULL,
-    activated\_at TIMESTAMP,
+    metrics_json JSONB NOT NULL,
+    trained_at TIMESTAMP NOT NULL,
+    activated_at TIMESTAMP,
     active BOOLEAN DEFAULT FALSE
 );
 ```
 
-### Tiêu chí hoàn thành
+Spring Boot should own activation metadata. FastAPI loads only an explicitly
+configured, approved artifact and must not activate models by writing business
+tables directly.
 
-* Chỉ có một active model.
-* Có thể rollback model cũ.
-* Model version được lưu với mỗi prediction.
+#### Completion criteria
 
-\---
+- At most one model is active for the priority capability.
+- The previous approved model can be restored.
+- Every prediction stores its model and feature versions.
+- Activation is an explicit reviewed action, not a side effect of training.
 
-# 14\. Giai đoạn 12 – FastAPI Machine Learning inference
+---
 
-## Bước 32. Tạo endpoint
+## 14. Phase 12 — Add FastAPI ML Inference (Future ML Roadmap)
+
+### Step 32. Implement the ML-Backed Scoring Endpoint
+
+Keep the provider-neutral endpoint established in Step 9:
 
 ```http
-POST /internal/v1/priority/predict
+POST /internal/v1/priority/score
 ```
 
-### Request
+Example request:
 
 ```json
 {
   "reportId": 125,
-  "category": "MISSING\_MANHOLE\_COVER",
+  "category": "MISSING_MANHOLE_COVER",
   "reportAgeHours": 72,
   "upvoteCount": 14,
   "upvoteRate": 0.19,
@@ -1221,16 +1196,17 @@ POST /internal/v1/priority/predict
   "hourOfDay": 7,
   "dayOfWeek": 2,
   "isWeekend": false,
-  "isRushHour": true
+  "isRushHour": true,
+  "featureVersion": "priority-feature-v1"
 }
 ```
 
-### Response
+Example future ML response using the canonical Step 7 contract:
 
 ```json
 {
   "reportId": 125,
-  "priorityScore": 87.7,
+  "priorityScore": 91.2,
   "priorityLevel": "CRITICAL",
   "confidence": 0.77,
   "probabilities": {
@@ -1239,171 +1215,189 @@ POST /internal/v1/priority/predict
     "HIGH": 0.18,
     "CRITICAL": 0.77
   },
-  "topFactors": \[
-    {
-      "feature": "category",
-      "impact": 0.24
-    },
-    {
-      "feature": "nearbyReportCount300m",
-      "impact": 0.18
-    },
-    {
-      "feature": "upvoteCount",
-      "impact": 0.13
-    }
-  ],
   "modelVersion": "priority-rf-v1",
+  "featureVersion": "priority-feature-v1",
+  "scoringSource": "MACHINE_LEARNING",
+  "components": {},
+  "reasons": [
+    "High-risk category",
+    "Multiple nearby reports",
+    "Rapid confirmation activity"
+  ],
+  "topFactors": [
+    {"feature": "category", "impact": 0.24},
+    {"feature": "nearbyReportCount300m", "impact": 0.18},
+    {"feature": "upvoteCount", "impact": 0.13}
+  ],
   "requiresManualReview": false
 }
 ```
 
-\---
+Validate the request against the stored feature schema and reject incompatible
+feature versions explicitly.
 
-## Bước 33. Load model khi startup
+---
 
-FastAPI phải:
+### Step 33. Load the Approved Model at Startup
 
-* Load model một lần.
-* Fail startup nếu active model hỏng.
-* Không load model lại mỗi request.
-* Validate feature schema.
-* Trả lỗi generic nếu model output malformed.
+FastAPI must:
 
-\---
+- Load the model once at process startup.
+- Fail readiness/startup if the configured artifact is missing or corrupt.
+- Never reload the model for every request.
+- Validate the feature schema and model metadata.
+- Verify the artifact checksum when available.
+- Return a generic external error when model output is malformed while logging a safe diagnostic internally.
 
-# 15\. Giai đoạn 13 – Tích hợp Spring Boot với ML
+---
 
-## Bước 34. Xây dựng PriorityAiClient
+## 15. Phase 13 — Integrate Spring Boot with ML (Future ML Roadmap)
 
-Client cần:
+### Step 34. Make `PriorityScoringClient` ML-Capable
 
-* Internal API key.
-* Timeout.
-* Retry giới hạn.
-* Parse response an toàn.
-* Không log secret.
-* Không log dữ liệu nhạy cảm quá mức.
+The client must support:
 
-\---
+- The internal API key.
+- Connection and read timeouts.
+- Bounded retry for transient failures.
+- Safe parsing and range validation.
+- Canonical request/response fields from Steps 7 and 32.
+- No secret logging.
+- Minimal logging of sensitive report content.
 
-## Bước 35. Luồng dự đoán hoàn chỉnh
+If an existing class is named `PriorityAiClient`, either adapt it or rename it
+through a focused refactor; do not maintain two competing clients.
+
+---
+
+### Step 35. Implement the Complete Prediction Flow
 
 ```text
-Report được tạo/cập nhật/upvote
-        ↓
-Spring build feature
-        ↓
-Lưu feature snapshot
-        ↓
-Gọi FastAPI ML
-        ↓
-Nhận probabilities và confidence
-        ↓
-Áp dụng safety rules
-        ↓
-Lưu report priority
-        ↓
-Lưu prediction history
-        ↓
-Cập nhật Dashboard
+Report is created, updated, or upvoted
+    -> Spring builds versioned features
+    -> Spring stores the feature snapshot
+    -> Spring calls the FastAPI scoring endpoint
+    -> Spring validates probabilities, confidence, and versions
+    -> Spring applies safety rules and the confidence policy
+    -> Spring stores current report priority
+    -> Spring appends prediction history
+    -> Dashboard reads the stored result
 ```
 
-\---
+Use an idempotency/concurrency strategy so an older asynchronous result cannot
+overwrite a newer calculation for the same report.
 
-# 16\. Giai đoạn 14 – Shadow mode
+---
 
-## Mục tiêu
+## 16. Phase 14 — Run in Shadow Mode (Future ML Roadmap)
 
-Đánh giá ML mà chưa ảnh hưởng kết quả thật.
+### Objective
 
-\---
+Evaluate ML in production-like conditions without allowing it to change the
+operational result.
 
-## Bước 36. Chạy song song
+### Step 36. Run Rule and ML Scoring in Parallel
 
 ```text
-Rule-based:
+Rule-based result:
 score = 76
 level = HIGH
 
-Machine Learning:
+ML shadow result:
 score = 89
 level = CRITICAL
 confidence = 0.72
 ```
 
-Trong giai đoạn shadow:
+During shadow mode:
 
-* Rule-based vẫn là kết quả chính.
-* ML chỉ lưu prediction.
-* Overseer xác nhận.
-* Hệ thống so sánh rule và ML với confirmed label.
+- The rule-based result remains authoritative.
+- The ML result is stored only as a shadow prediction.
+- An Overseer confirms the appropriate level independently.
+- Evaluation compares both predictions with the confirmed label.
+- Users are not told that the shadow result is operationally active.
 
-\---
+---
 
-## Bước 37. Điều kiện kết thúc shadow mode
+### Step 37. Define Shadow-Mode Exit Criteria
 
-* Có đủ prediction đã xác nhận.
-* ML tốt hơn rule trên test và production shadow.
-* Critical Recall không giảm.
-* Không có bias nghiêm trọng.
-* Không có lỗi inference lớn.
-* Model confidence được calibration hợp lý.
+Do not leave shadow mode until:
 
-\---
+- There are enough confirmed shadow predictions for every class.
+- ML outperforms rules on the held-out test data and shadow data.
+- Critical Recall does not decrease.
+- No material category, area, or user-group bias is observed.
+- There are no significant inference/reliability defects.
+- Confidence is acceptably calibrated.
+- Operational owners approve the transition and rollback plan.
 
-# 17\. Giai đoạn 15 – Hybrid production
+---
 
-## Bước 38. Áp dụng safety rules
+## 17. Phase 15 — Use a Hybrid Production Policy (Future ML Roadmap)
 
-Ví dụ:
+### Step 38. Apply Mandatory Safety Rules
+
+Examples:
 
 ```text
-Nếu category = ELECTRICAL\_HAZARD
-và description có "dây điện đứt"
-→ mức cuối cùng không thấp hơn HIGH
+If category = ELECTRICAL_HAZARD
+and the description reports a broken live wire:
+    final level must be at least HIGH.
 ```
 
 ```text
-Nếu mất nắp cống gần trường học
-→ mức cuối cùng không thấp hơn HIGH
+If a missing manhole cover is near a school entrance:
+    final level must be at least HIGH.
 ```
 
-### Công thức
+Define an explicit order:
 
 ```text
-finalPriority =
-max(
-    mlPriority,
-    mandatorySafetyPriority
+LOW < MEDIUM < HIGH < CRITICAL
+```
+
+Then calculate:
+
+```text
+finalPriorityLevel = maxByOrder(
+    mlPriorityLevel,
+    mandatorySafetyPriorityLevel
 )
 ```
 
-\---
+Safety rules may raise a level but must not silently lower an ML or manually
+confirmed level.
 
-## Bước 39. Áp dụng confidence policy
+---
+
+### Step 39. Apply a Confidence Policy
+
+Initial policy for validation:
 
 ```text
 confidence >= 0.75
-→ Có thể dùng ML trực tiếp.
+    -> ML may be used, subject to safety rules.
 
 0.55 <= confidence < 0.75
-→ Hiển thị cảnh báo và yêu cầu xác nhận.
+    -> Warn and require Overseer confirmation.
 
 confidence < 0.55
-→ Rule fallback hoặc manual review.
+    -> Use the rule fallback and require manual review where appropriate.
 ```
 
-\---
+Thresholds are versioned policy values. Tune them on validation data, measure
+their review workload, and never infer them from the final test set.
 
-# 18\. Giai đoạn 16 – Giải thích kết quả
+---
 
-## Bước 40. Hiển thị lý do
+## 18. Phase 16 — Explain Results (Future ML Roadmap)
 
-Ví dụ:
+### Step 40. Present Understandable Reasons
+
+Example:
 
 ```text
-Priority Score: 91/100
+Priority score: 91/100
 Level: CRITICAL
 Confidence: 81%
 
@@ -1414,48 +1408,41 @@ Main factors:
 - Report is near a crowded location.
 ```
 
-### Cách triển khai
+First iteration:
 
-Mức đầu:
+- Global/permutation feature importance for model analysis.
+- Rule-based explanations for safety-rule contributions.
+- Controlled templates that convert feature evidence into plain language.
 
-* Feature importance.
-* Rule-based explanation.
-* Mapping feature thành câu mô tả.
+Advanced future iteration:
 
-Mức nâng cao:
+- SHAP values.
+- Validated local feature contributions.
 
-* SHAP values.
-* Local feature contribution.
+Explanations must identify contributing evidence without implying causality or
+revealing enough internal detail to make manipulation easy.
 
-\---
+---
 
-# 19\. Giai đoạn 17 – Dashboard và UI
+## 19. Phase 17 — Update Dashboards and Role-Specific UI
 
-## Overseer
+### Overseer
 
-Cần có:
+- Sort and filter by priority level.
+- Display score, confidence, reasons, source, and model version.
+- Accept or override a result with a reason.
+- Review the AI/ML queue.
+- Inspect prediction and confirmation history.
 
-* Sort theo priority.
-* Filter theo level.
-* Hiển thị score.
-* Hiển thị confidence.
-* Hiển thị reasons.
-* Manual confirmation.
-* Override reason.
-* AI review queue.
-* Prediction history.
+### Staff
 
-## Staff
+- Sort the task inbox by stored priority.
+- Display `HIGH` and `CRITICAL` badges.
+- Avoid exposing unnecessary model internals.
 
-Cần có:
+### Citizen
 
-* Task inbox sort theo priority.
-* Badge HIGH/CRITICAL.
-* Không cần hiển thị toàn bộ technical factors.
-
-## Citizen
-
-Chỉ nên hiển thị mức đơn giản:
+Show only a simple public-facing label, for example:
 
 ```text
 Normal
@@ -1463,317 +1450,332 @@ Priority
 Urgent
 ```
 
-Không nên hiển thị toàn bộ logic để tránh thao túng.
+Do not expose the complete scoring logic or sensitive features, which could
+encourage manipulation and confuse the operational meaning of priority.
 
-\---
+---
 
-# 20\. Giai đoạn 18 – Monitoring
+## 20. Phase 18 — Monitor Predictions (Future ML Roadmap)
 
-## Bước 41. Tạo prediction log
+### Step 41. Establish Prediction Logging
 
-```sql
-CREATE TABLE priority\_prediction\_logs (
-    id BIGSERIAL PRIMARY KEY,
-    report\_id BIGINT NOT NULL,
-    model\_version VARCHAR(100) NOT NULL,
-    feature\_version VARCHAR(100) NOT NULL,
-    predicted\_score DOUBLE PRECISION NOT NULL,
-    predicted\_level VARCHAR(20) NOT NULL,
-    confidence DOUBLE PRECISION,
-    probabilities JSONB,
-    feature\_snapshot JSONB,
-    manual\_review\_required BOOLEAN DEFAULT FALSE,
-    created\_at TIMESTAMP DEFAULT CURRENT\_TIMESTAMP
-);
+Use `report_priority_predictions` from Step 6 as the durable prediction log.
+After Step 16, add a `feature_snapshot_id` foreign key rather than creating a
+second table with overlapping data.
+
+The canonical record must provide:
+
+```text
+report_id
+model_version
+feature_version
+predicted_score
+predicted_level
+confidence
+probabilities
+scoring_source
+component_scores
+reasons
+top_factors
+feature_snapshot_id or immutable feature_snapshot
+requires_manual_review
+created_at
 ```
 
-\---
+Application logs and metrics may reference the prediction ID, but must not copy
+full sensitive report text into general-purpose telemetry.
 
-## Bước 42. Theo dõi chỉ số vận hành
+---
+
+### Step 42. Monitor Operational and Quality Metrics
 
 ```text
 Prediction count
-Average inference time
+Average and percentile inference latency
 FastAPI error rate
 Fallback rate
 Override rate
-Critical recall
+Critical Recall on confirmed outcomes
 Prediction distribution
 Bias by category
 Bias by area
-Data drift
+Feature/data drift
 ```
 
-### Override Rate
+Calculate override rate as:
 
 ```text
 Override Rate =
-Số prediction bị Overseer sửa
-/
-Tổng prediction đã xác nhận
+    confirmed predictions changed by an Overseer
+    ------------------------------------------------
+    total predictions reviewed by an Overseer
 ```
 
-\---
+Report the observation window, sample size, and model version with every metric.
 
-# 21\. Giai đoạn 19 – Retraining
+---
 
-## Bước 43. Điều kiện retraining
+## 21. Phase 19 — Retrain Safely (Future ML Roadmap)
 
-* Có thêm ít nhất 500 mẫu được xác nhận.
-* Hoặc mỗi tháng.
-* Hoặc override rate tăng.
-* Hoặc Critical Recall giảm.
-* Hoặc data drift vượt ngưỡng.
+### Step 43. Define Retraining Triggers
 
-\---
+Consider retraining when any reviewed trigger occurs:
 
-## Bước 44. Quy trình retraining
+- At least 500 additional confirmed examples are available.
+- A scheduled monthly review finds enough new representative data.
+- Override rate increases materially.
+- Critical Recall decreases below its approved threshold.
+- Feature/data drift exceeds a predefined threshold.
+
+A trigger starts evaluation; it does not automatically authorize deployment.
+
+---
+
+### Step 44. Use a Controlled Retraining Process
 
 ```text
-1. Export dataset mới.
-2. Validate dữ liệu.
-3. Chia train/validation/test theo thời gian.
-4. Train candidate model.
-5. So sánh với champion.
-6. Chạy shadow mode.
-7. Activate nếu tốt hơn.
-8. Giữ khả năng rollback.
+1. Export a versioned dataset.
+2. Validate data and labels.
+3. Split train/validation/test data by time and incident group.
+4. Train candidate models reproducibly.
+5. Compare candidates with the current champion.
+6. Run the selected candidate in shadow mode.
+7. Activate it only after approval and gate completion.
+8. Retain the previous artifact and rollback procedure.
 ```
 
-Không tự động activate model mới ngay sau training.
+Never activate a newly trained model automatically merely because training
+completed successfully.
 
-\---
+---
 
-# 22\. Giai đoạn 20 – Kiểm thử
+## 22. Phase 20 — Testing Strategy
 
-## FastAPI tests
+### FastAPI tests
 
-* Request hợp lệ.
-* Thiếu feature tùy chọn.
-* Category chưa từng thấy.
-* Model file thiếu.
-* Model output lỗi.
-* Internal API key sai.
-* Confidence thấp.
-* Feature schema không khớp.
+- Valid request.
+- Missing optional feature.
+- Previously unseen category.
+- Missing or corrupt model artifact.
+- Malformed model output.
+- Incorrect internal API key.
+- Low-confidence result.
+- Feature-schema/version mismatch.
+- Score, probability, and confidence range validation.
 
-## Spring Boot tests
+### Spring Boot tests
 
-* Create report kích hoạt scoring.
-* Upvote kích hoạt scoring.
-* Update report kích hoạt scoring.
-* AI timeout.
-* AI 500.
-* Malformed response.
-* Fallback hoạt động.
-* Safety rule nâng mức.
-* Prediction được lưu.
-* Dashboard không gọi AI.
-* Citizen/Staff không override được.
+- Report creation triggers scoring.
+- Adding and removing an upvote triggers scoring.
+- Priority-relevant updates trigger scoring.
+- FastAPI timeout and `5xx` response.
+- Malformed response.
+- Retry is bounded.
+- Stored-score retention works.
+- Local fallback works for a new report.
+- A safety rule raises the minimum level.
+- Prediction history is appended.
+- Dashboard reads do not call FastAPI.
+- `CITIZEN` and `STAFF` cannot override priority.
 
-## Integration tests
+### Integration tests
 
 ```text
 Create report
-→ Build feature
-→ Save snapshot
-→ Call FastAPI
-→ Save prediction
-→ Read report detail
-→ Overseer confirm
-→ Training data available
+    -> Build feature set
+    -> Save snapshot
+    -> Call FastAPI
+    -> Save current priority and history
+    -> Read report detail
+    -> Overseer confirms or overrides
+    -> Confirmed training row becomes exportable
 ```
 
-## ML tests
+### ML pipeline tests
 
-* Không có target null.
-* Không có duplicate giữa train và test.
-* Có đủ 4 lớp.
-* Không có leakage.
-* Critical Recall đạt ngưỡng.
-* Feature schema của inference giống training.
+- No null target labels.
+- No report/incident group appears in both training and test data.
+- All four classes are represented where required.
+- No post-outcome leakage features are present.
+- Critical Recall meets the approved threshold.
+- Training and inference use the same feature schema and preprocessing artifact.
+- Evaluation is reproducible from the recorded dataset and configuration.
 
-\---
+---
 
-# 23\. Thứ tự triển khai thực tế
+## 23. Recommended Delivery Sequence
 
-## Work Package 1 – Sửa kiến trúc scoring
+### Work Package 1 — Stabilize Scoring Architecture
 
-```text
-1. Loại bỏ scoring khỏi GET /api/reports.
-2. Tạo PriorityScoringService.
-3. Trigger khi create/update/upvote.
-4. Thêm scheduled job.
-5. Giữ fallback.
-6. Viết regression test.
-```
+1. Remove scoring from `GET /api/reports`.
+2. Centralize orchestration in `PriorityScoringService`.
+3. Trigger recalculation after create, update, upvote, and upvote removal.
+4. Add scheduled recalculation.
+5. Retain the previous valid score on service failure.
+6. Add regression tests.
 
-## Work Package 2 – Audit và metadata
+### Work Package 2 — Add Audit Data and Metadata
 
-```text
-1. Lưu modelVersion.
-2. Lưu level và confidence.
-3. Tạo prediction history.
-4. Lưu components và reasons.
-5. Thêm migration.
-6. Viết test.
-```
+1. Store `modelVersion` or rule version.
+2. Store priority level, confidence, source, and review requirement.
+3. Create canonical prediction history.
+4. Store components, reasons, and available probabilities/factors.
+5. Add a backward-compatible migration.
+6. Add persistence and API-contract tests.
 
-## Work Package 3 – Feature PostGIS
+### Work Package 3 — Stabilize PostGIS and Time Features
 
-```text
-1. Tính nearby reports từ database.
-2. Không phụ thuộc Dashboard filter.
-3. Thêm feature thời gian.
-4. Thêm feature text cơ bản.
-5. Viết spatial tests.
-```
+1. Calculate nearby-report features from PostgreSQL/PostGIS.
+2. Remove dashboard-filter dependence.
+3. Use `createdAt` to calculate report age.
+4. Add basic, explainable text-derived features.
+5. Add spatial and temporal tests.
 
-## Work Package 4 – Human label
+### Work Package 4 — Collect Human Labels
 
-```text
-1. Thêm confirmedPriorityLevel.
-2. Thêm overrideReason.
-3. Tạo confirmation API.
-4. Tạo UI Overseer.
-5. Lưu audit.
-6. Kiểm tra phân quyền.
-```
+1. Add `confirmedPriorityLevel` and confirmation status.
+2. Add `overrideReason` and audit metadata.
+3. Create the confirmation API.
+4. Create the Overseer review UI.
+5. Retain confirmation history.
+6. Verify role authorization.
 
-## Work Package 5 – Feature snapshot và dataset
+### Work Package 5 — Create Feature Snapshots and Exportable Data
 
-```text
-1. Tạo feature snapshot table.
-2. Xây PriorityFeatureBuilder.
-3. Tạo export script.
-4. Validate dataset.
-5. Đánh dấu real/synthetic data.
-```
+1. Create the feature-snapshot table.
+2. Build an independent `PriorityFeatureBuilder`.
+3. Link each prediction to one immutable snapshot.
+4. Create a versioned export process.
+5. Validate the exported dataset.
+6. Distinguish real, manual-scenario, and synthetic rows.
 
-## Work Package 6 – Training pipeline
+### Work Package 6 — Build the Future Training Pipeline
 
-```text
-1. Logistic Regression baseline.
-2. Random Forest.
-3. Gradient Boosting.
-4. Time-based split.
-5. Evaluate metrics.
-6. Export model artifacts.
-```
+1. Establish Logistic Regression as an ML baseline.
+2. Train a Random Forest candidate.
+3. Train a Gradient Boosting candidate.
+4. Split data by time and incident group.
+5. Evaluate all approved metrics and calibration.
+6. Export reproducible, checksummed artifacts.
 
-## Work Package 7 – ML inference
+### Work Package 7 — Add Future ML Inference
 
-```text
-1. FastAPI prediction endpoint.
-2. Load active model.
-3. Validate request.
-4. Return probabilities.
-5. Return confidence và modelVersion.
-6. Test endpoint.
-```
+1. Implement the ML-backed canonical scoring endpoint.
+2. Load one approved model at startup.
+3. Validate the request and feature version.
+4. Return calibrated probabilities and confidence.
+5. Return model/feature versions and explanations.
+6. Test normal and failure paths.
 
-## Work Package 8 – Shadow mode
+### Work Package 8 — Validate in Shadow Mode
 
-```text
-1. Rule và ML chạy song song.
-2. Lưu cả hai kết quả.
-3. Overseer xác nhận.
-4. So sánh model.
-5. Theo dõi bias và override.
-```
+1. Run rule and ML scoring in parallel.
+2. Store both results without changing the rule-based operational result.
+3. Collect independent Overseer confirmations.
+4. Compare rule and ML performance.
+5. Monitor reliability, bias, calibration, and override rate.
+6. Obtain explicit approval before promotion.
 
-## Work Package 9 – Production hybrid
+### Work Package 9 — Operate a Hybrid Production Policy
 
-```text
-1. Kích hoạt ML.
-2. Giữ safety rules.
-3. Giữ fallback.
-4. Dùng confidence policy.
-5. Bật monitoring.
-6. Có rollback.
-```
+1. Activate the approved ML model explicitly.
+2. Retain mandatory safety rules.
+3. Retain rule fallback and stored-score retention.
+4. Apply the versioned confidence policy.
+5. Enable operational and quality monitoring.
+6. Maintain and test rollback.
 
-\---
+---
 
-# 24\. Tiêu chí hoàn thành toàn bộ chức năng
+## 24. Definition of Done for the Complete Future Capability
 
-Chức năng được xem là hoàn thành khi:
+The complete rule-plus-ML capability is done only when:
 
-1. Report mới được tự động tính priority.
-2. Dashboard không gọi AI khi mở.
-3. Có score, level, confidence và model version.
-4. Có feature snapshot.
-5. Có prediction history.
-6. Có rule fallback.
-7. Có safety rules.
-8. Có Overseer confirmation.
-9. Override được lưu làm nhãn.
-10. Có training pipeline tái lập được.
-11. Có Logistic Regression baseline.
-12. Có Random Forest hoặc Gradient Boosting.
-13. Có Macro F1 và Critical Recall.
-14. Có shadow mode.
-15. Có model registry.
-16. Có monitoring.
-17. Có retraining process.
-18. Có rollback.
-19. AI lỗi không làm lỗi nghiệp vụ chính.
-20. Test Spring Boot và FastAPI đều pass.
+1. A new report receives an automatic priority result.
+2. Opening a dashboard does not call the scoring service.
+3. Score, level, confidence, source, and model/rule version are stored.
+4. Every prediction has a versioned feature snapshot.
+5. Immutable prediction history is available.
+6. A local rule fallback exists for reports with no stored score.
+7. Mandatory safety rules are implemented and tested.
+8. Overseer confirmation is available and authorized.
+9. Overrides are retained as audited ground-truth labels.
+10. The training pipeline is reproducible.
+11. Logistic Regression is evaluated as an ML baseline.
+12. Random Forest and/or Gradient Boosting is evaluated as a candidate.
+13. Macro F1, Critical Recall, calibration, and class-level metrics are recorded.
+14. Shadow mode is completed against confirmed outcomes.
+15. A model registry and explicit activation process exist.
+16. Operational, quality, bias, and drift monitoring are active.
+17. A controlled retraining process is documented and tested.
+18. Model rollback is available and rehearsed.
+19. A priority-service failure does not fail the core business workflow.
+20. Relevant Spring Boot, FastAPI, integration, and ML pipeline tests pass.
 
-\---
+This definition describes the end state of the future roadmap; it is not the
+definition of done for the current CRUD-first milestone.
 
-# 25\. Phạm vi khuyến nghị cho đồ án
+---
 
-## Nên triển khai đầy đủ
+## 25. Recommended Capstone Scope
 
-* Rule-based baseline.
-* Trigger theo create/update/upvote.
-* Scheduled recalculation.
-* PostGIS feature.
-* Human confirmation.
-* Feature snapshot.
-* Logistic Regression.
-* Random Forest.
-* FastAPI inference.
-* Shadow mode.
-* Safety rules.
-* Fallback.
-* Dashboard priority.
-* Metrics và confusion matrix.
+After the core CRUD system and the prerequisite phases are stable, a defensible
+capstone implementation should include:
 
-## Có thể để định hướng mở rộng
+- The rule-based baseline.
+- Create/update/upvote/upvote-removal triggers.
+- Scheduled recalculation.
+- Stable PostGIS and age features.
+- Human confirmation.
+- Versioned feature snapshots.
+- Dataset export and leakage validation.
+- Logistic Regression.
+- Random Forest.
+- FastAPI inference.
+- Shadow-mode evaluation.
+- Safety rules and fallback.
+- Priority-aware dashboards.
+- Metrics and a confusion matrix.
 
-* Deep learning cho ảnh.
-* Transformer NLP.
-* Real-time traffic API.
-* Online learning.
-* Auto-deployment model.
-* Multimodal model text + image.
-* Advanced SHAP dashboard.
+The following should remain optional future extensions:
 
-\---
+- Deep learning for images.
+- Transformer-based natural-language processing.
+- Real-time traffic APIs.
+- Online learning.
+- Automatic model deployment.
+- Multimodal text-and-image models.
+- An advanced SHAP dashboard.
 
-# 26\. Đánh giá độ khó
+These extensions must not expand the current CRUD-first scope unless the project
+explicitly reprioritizes them.
 
-|Thành phần|Độ khó|
-|-|-:|
-|Sửa kiến trúc scoring|6/10|
-|Audit và prediction history|5/10|
-|Feature PostGIS|6/10|
-|Human labeling|6/10|
-|Dataset design|8/10|
-|Training Random Forest|5/10|
-|FastAPI inference|5/10|
-|Shadow mode|7/10|
-|Monitoring và retraining|8/10|
-|Toàn bộ chức năng|8/10|
+---
 
-Phần khó nhất không phải thuật toán Random Forest, mà là:
+## 26. Difficulty Assessment
 
-* Thiết kế nhãn đúng.
-* Thu thập dữ liệu đủ tốt.
-* Tránh data leakage.
-* Giữ feature nhất quán.
-* Tích hợp model an toàn.
-* Đánh giá đúng lớp `CRITICAL`.
+| Component | Estimated difficulty |
+|---|---:|
+| Stabilize scoring architecture | 6/10 |
+| Audit data and prediction history | 5/10 |
+| PostGIS features | 6/10 |
+| Human labeling | 6/10 |
+| Dataset design | 8/10 |
+| Random Forest training | 5/10 |
+| FastAPI ML inference | 5/10 |
+| Shadow mode | 7/10 |
+| Monitoring and retraining | 8/10 |
+| Complete capability | 8/10 |
 
+The most difficult work is not fitting a Random Forest. The main risks are:
+
+- Designing reliable labels.
+- Collecting enough representative data.
+- Preventing data leakage.
+- Keeping training and inference features consistent.
+- Integrating a model without weakening core reliability.
+- Evaluating the `CRITICAL` class correctly.
+- Monitoring bias and operational review workload over time.
+
+The project should therefore treat data quality, safety, auditability, and
+rollback as first-class deliverables rather than supporting details.

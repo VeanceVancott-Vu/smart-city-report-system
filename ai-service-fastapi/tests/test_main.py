@@ -97,6 +97,7 @@ def test_priorities_combines_upvotes_crowd_and_urgency() -> None:
                     "longitude": 106.7009,
                     "addressText": "Chợ Bến Thành",
                     "upvoteCount": 7,
+                    "createdAt": "2020-01-01T00:00:00Z",
                 },
                 {
                     "reportId": "nearby-light",
@@ -118,14 +119,15 @@ def test_priorities_combines_upvotes_crowd_and_urgency() -> None:
     nearby = body["results"][1]
 
     assert response.status_code == 200
-    assert body["modelVersion"] == "priority-lite-v1"
+    assert body["modelVersion"] == "priority-lite-v2"
     assert urgent["priorityScore"] > nearby["priorityScore"]
     assert urgent["priorityLevel"] == "critical"
     assert urgent["confidence"] == 1.0
     assert urgent["components"]["upvoteScore"] == 45
     assert urgent["components"]["crowdScore"] > 0
     assert urgent["components"]["urgencyScore"] > 15
-    assert len(urgent["reasons"]) == 3
+    assert urgent["components"]["ageScore"] == 12
+    assert len(urgent["reasons"]) == 4
 
 
 def test_priorities_gives_more_upvotes_a_higher_score() -> None:
@@ -172,6 +174,7 @@ def test_priorities_zeroes_closed_reports() -> None:
                     "longitude": 106.7,
                     "addressText": "Busy market",
                     "upvoteCount": 50,
+                    "createdAt": "2020-01-01T00:00:00Z",
                 }
             ]
         },
@@ -185,6 +188,7 @@ def test_priorities_zeroes_closed_reports() -> None:
         "upvoteScore": 0,
         "crowdScore": 0,
         "urgencyScore": 0,
+        "ageScore": 0,
     }
 
 
