@@ -254,7 +254,8 @@ void main() {
     );
 
     expect(denied.status, TaskStatus.denied);
-    expect(denied.description, 'Repair the damaged edge too');
+    expect(denied.denialReason, 'Repair the damaged edge too');
+    expect(denied.description, 'Repair the pothole reported by citizens.');
     expect(StaffTask.fromTask(denied).status, StaffTaskStatus.denied);
     expect(denied.status.canStart, isTrue);
 
@@ -547,22 +548,32 @@ void main() {
     expect(find.text('In progress'), findsOneWidget);
     expect(find.text('Route map'), findsOneWidget);
 
-    await tester.tap(find.text('Complete task'));
+    await tester.tap(find.text('Submit completion'));
     await tester.pumpAndSettle();
 
     expect(
       find.descendant(
         of: find.byType(AppBar),
-        matching: find.text('Complete task'),
+        matching: find.text('Submit completion'),
       ),
       findsOneWidget,
     );
 
     await tester.enterText(find.byType(EditableText).first, 'Done');
-    await tester.tap(find.text('Complete task').last);
+    final submitButton = find.byKey(const Key('submitTaskCompletionButton'));
+    await tester.scrollUntilVisible(
+      submitButton,
+      150,
+      scrollable: find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    await tester.tap(submitButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Done'), findsWidgets);
+    expect(find.text('Task details'), findsOneWidget);
+    expect(find.text('Submitted · Awaiting overseer review'), findsWidgets);
   });
 
   testWidgets('restores an overseer session and supports logout', (

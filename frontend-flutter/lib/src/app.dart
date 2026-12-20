@@ -162,7 +162,7 @@ class SmartCityReportApp extends StatelessWidget {
               reportApiService: reportApiService,
             ),
             AppRoutes.staffReportDetail: (_) =>
-                StaffReportDetailScreen(reportApiService: reportApiService),
+                StaffReportDetailScreen(reportApiService: reportApiService, taskApiService: taskApiService),
             AppRoutes.staffCompleteTask: (_) =>
                 StaffCompleteTaskScreen(taskApiService: taskApiService),
           },

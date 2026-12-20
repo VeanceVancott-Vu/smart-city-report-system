@@ -1,6 +1,7 @@
 package com.smartcity.reports.task.api;
 
 import com.smartcity.reports.task.domain.TaskStatus;
+import com.smartcity.reports.task.review.TaskSubmission;
 
 import com.smartcity.reports.issue.IssueCategory;
 import com.smartcity.reports.user.api.UserSummaryResponse;
@@ -30,6 +31,9 @@ public record TaskResponse(
         Instant closedAt,
         Instant createdAt,
         Instant updatedAt,
-        List<UUID> reportIds
+        List<UUID> reportIds,
+        String denialReason,
+        UUID workAttemptId,
+        List<TaskSubmission> submissions
 ) {
 }

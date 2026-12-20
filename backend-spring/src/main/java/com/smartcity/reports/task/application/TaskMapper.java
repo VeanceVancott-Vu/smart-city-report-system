@@ -2,6 +2,7 @@ package com.smartcity.reports.task.application;
 
 import com.smartcity.reports.task.api.TaskResponse;
 import com.smartcity.reports.task.domain.Task;
+import com.smartcity.reports.task.review.TaskSubmissionStore;
 
 import com.smartcity.reports.report.domain.Report;
 import com.smartcity.reports.user.api.UserSummaryResponse;
@@ -10,6 +11,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class TaskMapper {
+    private final TaskSubmissionStore submissions;
+
+    public TaskMapper(TaskSubmissionStore submissions) {
+        this.submissions = submissions;
+    }
 
     public TaskResponse toResponse(Task task) {
         return new TaskResponse(
@@ -35,7 +41,10 @@ public class TaskMapper {
                 task.getUpdatedAt(),
                 task.getReports().stream()
                         .map(Report::getId)
-                        .toList()
+                        .toList(),
+                task.getDenialReason(),
+                task.getWorkAttemptId(),
+                submissions.history(task.getId())
         );
     }
 

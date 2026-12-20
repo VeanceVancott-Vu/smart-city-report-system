@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -91,18 +92,20 @@ public class TaskController {
     @PatchMapping("/{id}/approve")
     public TaskResponse approveTask(
             @PathVariable UUID id,
+            @RequestParam(required = false) UUID submissionId,
             @AuthenticationPrincipal User currentUser
     ) {
-        return taskService.approveTask(id, currentUser);
+        return taskService.approveTask(id, submissionId, currentUser);
     }
 
     @PatchMapping("/{id}/deny")
     public TaskResponse denyTask(
             @PathVariable UUID id,
+            @RequestParam(required = false) UUID submissionId,
             @Valid @RequestBody DenyTaskRequest request,
             @AuthenticationPrincipal User currentUser
     ) {
-        return taskService.denyTask(id, request, currentUser);
+        return taskService.denyTask(id, request, submissionId, currentUser);
     }
 
     @PatchMapping("/{id}/close")

@@ -1,6 +1,7 @@
 package com.smartcity.reports.files.application;
 
 import com.smartcity.reports.report.persistence.ReportRepository;
+import com.smartcity.reports.task.review.TaskSubmissionStore;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -10,20 +11,23 @@ public class FileReferenceCleanupService {
 
     private final FileStorageService fileStorageService;
     private final ReportRepository reportRepository;
+    private final TaskSubmissionStore submissions;
 
     public FileReferenceCleanupService(
             FileStorageService fileStorageService,
-            ReportRepository reportRepository
+            ReportRepository reportRepository,
+            TaskSubmissionStore submissions
     ) {
         this.fileStorageService = fileStorageService;
         this.reportRepository = reportRepository;
+        this.submissions = submissions;
     }
 
     public void deleteIfUnused(
             String fileUrl,
             UUID excludedReportId
     ) {
-        if (fileUrl == null || fileUrl.isBlank()) {
+        if (fileUrl == null || !fileUrl.startsWith("/uploads/")) {
             return;
         }
 
@@ -34,7 +38,7 @@ public class FileReferenceCleanupService {
                 ? reportRepository.existsByAfterPhotoUrl(fileUrl)
                 : reportRepository.existsByAfterPhotoUrlAndIdNot(fileUrl, excludedReportId);
 
-        if (!usedByReportBefore && !usedByReportAfter) {
+        if (!usedByReportBefore && !usedByReportAfter && !submissions.referencesPhoto(fileUrl)) {
             fileStorageService.delete(fileUrl);
         }
     }

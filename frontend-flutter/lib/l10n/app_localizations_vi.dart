@@ -867,7 +867,63 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffRouteMap => 'Bản đồ lộ trình';
 
   @override
-  String get staffCompleteTask => 'Hoàn thành công việc';
+  String get staffCompleteTask => 'Gửi hoàn thành';
+
+  @override
+  String get staffSubmittedAwaitingReview => 'Đã gửi · Chờ Overseer duyệt';
+
+  @override
+  String photoReviewRound(int number) {
+    return 'Lần gửi $number';
+  }
+
+  @override
+  String get photoReviewPending => 'AI đang chờ xử lý';
+
+  @override
+  String get photoReviewRunning => 'AI đang phân tích';
+
+  @override
+  String get photoReviewCompleted => 'Đã có đánh giá AI';
+
+  @override
+  String get photoReviewFailed => 'AI đánh giá thất bại';
+
+  @override
+  String get photoReviewDisabled => 'AI đang tắt';
+
+  @override
+  String get photoReviewLegacy => 'Chưa có đánh giá AI';
+
+  @override
+  String get photoReviewHigh => 'Ưu tiên duyệt: Cao';
+
+  @override
+  String get photoReviewLow => 'Ưu tiên duyệt: Thấp';
+
+  @override
+  String get photoReviewUnassessed => 'Ưu tiên duyệt: Chưa đánh giá';
+
+  @override
+  String get photoReviewLocation => 'Cùng vị trí';
+
+  @override
+  String get photoReviewResolution => 'Mức độ xử lý sự cố';
+
+  @override
+  String get photoReviewQuality => 'Chất lượng ảnh';
+
+  @override
+  String get photoReviewPass => 'Đạt';
+
+  @override
+  String get photoReviewFail => 'Không đạt';
+
+  @override
+  String get photoReviewUnknown => 'Chưa đủ bằng chứng';
+
+  @override
+  String get photoReviewManual => 'Có thể xem ảnh và duyệt thủ công.';
 
   @override
   String get staffNoLinkedReportDetails =>

@@ -44,7 +44,7 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
 
   Future<_TaskDetailData> _fetchDetail(String taskId) async {
     final task = await widget.taskApiService.fetchTask(taskId);
-    final reports = task.reportIds.isEmpty
+    final reports = task.submissions.isNotEmpty || task.reportIds.isEmpty
         ? const <Report>[]
         : await Future.wait(
             task.reportIds.map(widget.reportApiService.fetchReport),
@@ -82,14 +82,17 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
     }
   }
 
-  Future<void> _approveTask() async {
+  Future<void> _approveTask(Task task) async {
     await _changeTask(
-      () => widget.taskApiService.approveTask(_taskId),
+      () => widget.taskApiService.approveTask(
+        _taskId,
+        submissionId: task.currentSubmission?.id,
+      ),
       successTitle: context.l10n.taskApprovedTitle,
     );
   }
 
-  Future<void> _denyTask() async {
+  Future<void> _denyTask(Task task) async {
     final noteController = TextEditingController();
     final formKey = GlobalKey<FormState>();
     final note = await showDialog<String>(
@@ -156,7 +159,11 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
     }
 
     await _changeTask(
-      () => widget.taskApiService.denyTask(_taskId, note),
+      () => widget.taskApiService.denyTask(
+        _taskId,
+        note,
+        submissionId: task.currentSubmission?.id,
+      ),
       successTitle: context.l10n.taskDeniedTitle,
     );
   }
@@ -232,8 +239,9 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
         message: task.title,
       );
       setState(_loadTask);
-    } on TaskApiException catch (_) {
-      _showError(context.l10n.taskUpdateFailed);
+    } on TaskApiException catch (error) {
+      _showError(error.message);
+      if (mounted) setState(_loadTask);
     } catch (_) {
       if (!mounted) {
         return;
@@ -269,6 +277,11 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
             scrolledUnderElevation: 1,
             title: Text(context.l10n.taskDetailsTitle),
             actions: [
+              IconButton(
+                tooltip: context.l10n.commonRefresh,
+                onPressed: _refresh,
+                icon: const Icon(Icons.refresh),
+              ),
               if (task != null && task.status.canEdit)
                 IconButton(
                   tooltip: context.l10n.commonEdit,
@@ -285,13 +298,13 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
               if (task != null && task.status.canApprove)
                 IconButton(
                   tooltip: context.l10n.commonApprove,
-                  onPressed: _approveTask,
+                  onPressed: () => _approveTask(task),
                   icon: const Icon(Icons.verified_outlined),
                 ),
               if (task != null && task.status.canDeny)
                 IconButton(
                   tooltip: context.l10n.commonDeny,
-                  onPressed: _denyTask,
+                  onPressed: () => _denyTask(task),
                   icon: const Icon(Icons.assignment_return_outlined),
                 ),
               if (task != null && task.status.canClose)
@@ -382,6 +395,11 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
                     title: context.l10n.commonDescription,
                     child: Text(task.description),
                   ),
+                  if (task.denialReason != null)
+                    _Section(
+                      title: context.l10n.taskReworkInstructions,
+                      child: Text(task.denialReason!),
+                    ),
                   _Section(
                     title: context.l10n.commonLocation,
                     child: Text(task.locationLabel),
@@ -437,7 +455,18 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
                   ),
                   _Section(
                     title: context.l10n.taskReviewEvidence,
-                    child: detail.reports.isEmpty
+                    child: task.submissions.isNotEmpty
+                        ? Column(
+                            children: [
+                              for (final submission in task.submissions)
+                                _SubmissionReview(
+                                  submission: submission,
+                                  expanded:
+                                      submission == task.currentSubmission,
+                                ),
+                            ],
+                          )
+                        : detail.reports.isEmpty
                         ? Text(context.l10n.commonNone)
                         : Column(
                             children: detail.reports
@@ -447,6 +476,8 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
                                 .toList(growable: false),
                           ),
                   ),
+                  if (task.submissions.isEmpty && task.status.canApprove)
+                    Text(context.l10n.photoReviewLegacy),
                   const SizedBox(height: 18),
                   Wrap(
                     spacing: 8,
@@ -466,13 +497,13 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
                         ),
                       if (task.status.canApprove)
                         FilledButton.icon(
-                          onPressed: _approveTask,
+                          onPressed: () => _approveTask(task),
                           icon: const Icon(Icons.verified_outlined),
                           label: Text(context.l10n.commonApprove),
                         ),
                       if (task.status.canDeny)
                         FilledButton.icon(
-                          onPressed: _denyTask,
+                          onPressed: () => _denyTask(task),
                           icon: const Icon(Icons.assignment_return_outlined),
                           label: Text(context.l10n.commonDeny),
                           style: FilledButton.styleFrom(
@@ -506,6 +537,122 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SubmissionReview extends StatelessWidget {
+  const _SubmissionReview({required this.submission, required this.expanded});
+
+  final TaskSubmission submission;
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Card(
+      child: ExpansionTile(
+        key: ValueKey(submission.id),
+        initiallyExpanded: expanded,
+        title: Text(l10n.photoReviewRound(submission.roundNumber)),
+        subtitle: Text(
+          '${_formatTimestamp(submission.submittedAt)}\n'
+          '${photoReviewStatusLabel(context, submission.aiStatus)} · '
+          '${photoReviewPriorityLabel(context, submission.reviewPriority)}',
+        ),
+        children: [
+          if (submission.staffNote != null)
+            ListTile(
+              title: Text(l10n.taskStaffNote),
+              subtitle: Text(submission.staffNote!),
+            ),
+          if (submission.denialReason != null)
+            ListTile(
+              title: Text(l10n.taskReworkInstructions),
+              subtitle: Text(submission.denialReason!),
+            ),
+          for (final pair in submission.photos)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    pair.title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(pair.category.localizedLabel(context)),
+                  Text(pair.description),
+                  SelectableText(pair.reportId),
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _PhotoSection(
+                          title: l10n.commonBeforePhoto,
+                          fileUrl: pair.beforePhotoUrl,
+                          emptyLabel: l10n.taskNoBeforePhoto,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _PhotoSection(
+                          title: l10n.commonAfterPhoto,
+                          fileUrl: pair.afterPhotoUrl,
+                          emptyLabel: l10n.taskNoAfterPhoto,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(photoReviewStatusLabel(context, pair.aiStatus)),
+                  if (pair.reviewPriority != null)
+                    Text(
+                      photoReviewPriorityLabel(context, pair.reviewPriority!),
+                    ),
+                  if (pair.assessment != null) ...[
+                    _criterion(
+                      context,
+                      l10n.photoReviewLocation,
+                      pair.assessment!['location'],
+                    ),
+                    _criterion(
+                      context,
+                      l10n.photoReviewResolution,
+                      pair.assessment!['resolution'],
+                    ),
+                    _criterion(
+                      context,
+                      l10n.photoReviewQuality,
+                      pair.assessment!['quality'],
+                    ),
+                  ],
+                  if (pair.errorMessage != null) ...[
+                    Text(pair.errorMessage!),
+                    Text(l10n.photoReviewManual),
+                  ],
+                  const Divider(),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _criterion(BuildContext context, String label, Object? value) {
+    final criterion = value as Map<String, dynamic>;
+    final outcome = switch (criterion['outcome']) {
+      'PASS' => context.l10n.photoReviewPass,
+      'FAIL' => context.l10n.photoReviewFail,
+      _ => context.l10n.photoReviewUnknown,
+    };
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      title: Text('$label · $outcome'),
+      subtitle: Text(criterion['reason'] as String),
     );
   }
 }

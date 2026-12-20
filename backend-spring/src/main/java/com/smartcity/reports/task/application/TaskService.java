@@ -14,6 +14,8 @@ import com.smartcity.reports.task.api.UpdateTaskRequest;
 import com.smartcity.reports.task.domain.Task;
 import com.smartcity.reports.task.domain.TaskStatus;
 import com.smartcity.reports.task.persistence.TaskRepository;
+import com.smartcity.reports.task.review.TaskSubmissionStore;
+import com.smartcity.reports.files.application.FileReferenceCleanupService;
 import com.smartcity.reports.user.domain.User;
 import com.smartcity.reports.user.domain.UserRole;
 import com.smartcity.reports.user.persistence.UserRepository;
@@ -27,6 +29,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -38,19 +41,25 @@ public class TaskService {
     private final UserRepository userRepository;
     private final TaskMapper taskMapper;
     private final Clock clock;
+    private final TaskSubmissionStore submissions;
+    private final FileReferenceCleanupService cleanup;
 
     public TaskService(
             TaskRepository taskRepository,
             ReportRepository reportRepository,
             UserRepository userRepository,
             TaskMapper taskMapper,
-            Clock clock
+            Clock clock,
+            TaskSubmissionStore submissions,
+            FileReferenceCleanupService cleanup
     ) {
         this.taskRepository = taskRepository;
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
         this.taskMapper = taskMapper;
         this.clock = clock;
+        this.submissions = submissions;
+        this.cleanup = cleanup;
     }
 
     @Transactional
@@ -103,7 +112,7 @@ public class TaskService {
     @Transactional
     public TaskResponse updateTask(UUID id, UpdateTaskRequest request, User currentUser) {
         requireOverseer(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         if (!canEdit(task.getStatus())) {
             throw new IllegalArgumentException("Only new or assigned tasks can be edited");
         }
@@ -128,7 +137,7 @@ public class TaskService {
     @Transactional
     public TaskResponse assignTask(UUID id, AssignTaskRequest request, User currentUser) {
         requireOverseer(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         if (task.getStatus() != TaskStatus.NEW) {
             throw new IllegalArgumentException("Only new tasks can be assigned");
         }
@@ -139,12 +148,20 @@ public class TaskService {
     @Transactional
     public TaskResponse startTask(UUID id, User currentUser) {
         requireStaff(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         ensureAssignedStaff(task, currentUser);
         if (task.getStatus() != TaskStatus.ASSIGNED && task.getStatus() != TaskStatus.DENIED) {
             throw new IllegalArgumentException("Only assigned or denied tasks can be started");
         }
 
+        if (task.getStatus() == TaskStatus.DENIED) {
+            for (Report report : task.getReports()) {
+                String oldPhoto = report.getAfterPhotoUrl();
+                report.updateAfterPhoto(null);
+                reportRepository.flush();
+                cleanup.deleteIfUnused(oldPhoto, report.getId());
+            }
+        }
         task.start(Instant.now(clock));
         return taskMapper.toResponse(task);
     }
@@ -152,46 +169,61 @@ public class TaskService {
     @Transactional
     public TaskResponse completeTask(UUID id, CompleteTaskRequest request, User currentUser) {
         requireStaff(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         ensureAssignedStaff(task, currentUser);
+        UUID expectedAttempt = request == null ? null : request.workAttemptId();
+        UUID previousSubmission = submissions.latestId(id);
+        if (expectedAttempt != null && !Objects.equals(expectedAttempt, task.getWorkAttemptId())) {
+            throw new IllegalArgumentException("Work attempt changed. Reload the task.");
+        }
+        if (previousSubmission != null && task.getStatus() == TaskStatus.DONE) {
+            return taskMapper.toResponse(task);
+        }
         if (task.getStatus() != TaskStatus.IN_PROGRESS) {
             throw new IllegalArgumentException("Only in-progress tasks can be completed");
+        }
+        if (previousSubmission != null && expectedAttempt == null) {
+            throw new IllegalArgumentException("Work attempt is required. Reload the task.");
         }
 
         if (!task.getReports().isEmpty()) {
             ensureAllReportsHaveAfterPhotos(task);
         }
         task.complete(Instant.now(clock), request == null ? null : request.staffNote());
+        submissions.submit(task, task.getSubmittedAt());
         return taskMapper.toResponse(task);
     }
 
     @Transactional
-    public TaskResponse approveTask(UUID id, User currentUser) {
+    public TaskResponse approveTask(UUID id, UUID submissionId, User currentUser) {
         requireOverseer(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         if (task.getStatus() != TaskStatus.DONE && task.getStatus() != TaskStatus.PENDING_REVIEW) {
             throw new IllegalArgumentException("Only done or pending-review tasks can be approved");
         }
+        ensureCurrentSubmission(id, submissionId);
         task.approve(Instant.now(clock));
         task.getReports().forEach(Report::fix);
         return taskMapper.toResponse(task);
     }
 
     @Transactional
-    public TaskResponse denyTask(UUID id, DenyTaskRequest request, User currentUser) {
+    public TaskResponse denyTask(UUID id, DenyTaskRequest request, UUID submissionId, User currentUser) {
         requireOverseer(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         if (task.getStatus() != TaskStatus.DONE && task.getStatus() != TaskStatus.PENDING_REVIEW) {
             throw new IllegalArgumentException("Only done or pending-review tasks can be denied");
         }
+        ensureCurrentSubmission(id, submissionId);
         task.deny(Instant.now(clock), request.note());
+        submissions.recordDenial(submissionId, task.getDenialReason());
         return taskMapper.toResponse(task);
     }
 
     @Transactional
     public TaskResponse closeTask(UUID id, User currentUser) {
         requireOverseer(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         if (task.getStatus() != TaskStatus.APPROVED) {
             throw new IllegalArgumentException("Only approved tasks can be closed");
         }
@@ -202,7 +234,7 @@ public class TaskService {
     @Transactional
     public TaskResponse cancelTask(UUID id, User currentUser) {
         requireOverseer(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         task.cancel();
         return taskMapper.toResponse(task);
     }
@@ -210,7 +242,7 @@ public class TaskService {
     @Transactional
     public void deleteTask(UUID id, User currentUser) {
         requireOverseer(currentUser);
-        Task task = getTaskEntity(id);
+        Task task = getTaskForUpdate(id);
         if (!canDelete(task.getStatus())) {
             throw new IllegalArgumentException("Only new, assigned, or in-progress tasks can be deleted");
         }
@@ -291,6 +323,17 @@ public class TaskService {
     private Task getTaskEntity(UUID id) {
         return taskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found: " + id));
+    }
+
+    private Task getTaskForUpdate(UUID id) {
+        return taskRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found: " + id));
+    }
+
+    private void ensureCurrentSubmission(UUID id, UUID submissionId) {
+        if (!Objects.equals(submissions.latestId(id), submissionId)) {
+            throw new IllegalArgumentException("Submission changed. Reload the task before reviewing.");
+        }
     }
 
     private void ensureCanView(Task task, User currentUser) {

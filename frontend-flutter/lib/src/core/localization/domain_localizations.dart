@@ -71,3 +71,20 @@ extension StaffTaskStatusLocalizations on StaffTaskStatus {
     };
   }
 }
+
+String photoReviewStatusLabel(BuildContext context, String status) =>
+    switch (status) {
+      'PENDING' => context.l10n.photoReviewPending,
+      'RUNNING' => context.l10n.photoReviewRunning,
+      'COMPLETED' => context.l10n.photoReviewCompleted,
+      'FAILED' => context.l10n.photoReviewFailed,
+      'DISABLED' => context.l10n.photoReviewDisabled,
+      _ => context.l10n.photoReviewLegacy,
+    };
+
+String photoReviewPriorityLabel(BuildContext context, String priority) =>
+    switch (priority) {
+      'HIGH' => context.l10n.photoReviewHigh,
+      'LOW' => context.l10n.photoReviewLow,
+      _ => context.l10n.photoReviewUnassessed,
+    };

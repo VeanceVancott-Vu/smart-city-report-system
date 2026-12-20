@@ -15,6 +15,9 @@ import java.util.UUID;
 
 public interface ReportRepository extends JpaRepository<Report, UUID>, JpaSpecificationExecutor<Report> {
 
+    @Query("SELECT r.linkedTaskId FROM Report r WHERE r.id = :id")
+    Optional<UUID> findLinkedTaskId(@Param("id") UUID id);
+
     boolean existsByBeforePhotoUrl(String beforePhotoUrl);
 
     boolean existsByBeforePhotoUrlAndIdNot(String beforePhotoUrl, UUID id);

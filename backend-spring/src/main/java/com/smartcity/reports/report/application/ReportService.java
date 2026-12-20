@@ -18,6 +18,7 @@ import com.smartcity.reports.report.domain.ReportStatus;
 import com.smartcity.reports.report.persistence.ReportRepository;
 import com.smartcity.reports.report.persistence.ReportUpvoteRepository;
 import com.smartcity.reports.task.domain.Task;
+import com.smartcity.reports.task.domain.TaskStatus;
 import com.smartcity.reports.task.persistence.TaskRepository;
 import com.smartcity.reports.user.domain.User;
 import com.smartcity.reports.user.domain.UserRole;
@@ -194,10 +195,16 @@ public class ReportService {
         requireAuthenticated(currentUser);
         requireStaff(currentUser);
 
+        Task task = lockStaffPhotoTask(id, currentUser);
         Report report = getReportEntity(id);
-        ensureStaffOwnsLinkedTask(report, currentUser);
+        ensureLinkedToTask(report, task);
+        fileStorageService.validateReportAfter(request.afterPhotoUrl().trim(), currentUser, task.getStartedAt());
+        return replaceAfterPhoto(report, request.afterPhotoUrl().trim());
+    }
+
+    private ReportResponse replaceAfterPhoto(Report report, String url) {
         String previousAfterPhotoUrl = report.getAfterPhotoUrl();
-        report.updateAfterPhoto(request.afterPhotoUrl().trim());
+        report.updateAfterPhoto(url);
         if (!Objects.equals(previousAfterPhotoUrl, report.getAfterPhotoUrl())) {
             reportRepository.flush();
             fileReferenceCleanupService.deleteIfUnused(previousAfterPhotoUrl, report.getId());
@@ -213,19 +220,16 @@ public class ReportService {
         requireAuthenticated(currentUser);
         requireStaff(currentUser);
 
+        Task task = lockStaffPhotoTask(id, currentUser);
         Report report = getReportEntity(id);
-        ensureStaffOwnsLinkedTask(report, currentUser);
+        ensureLinkedToTask(report, task);
         if (fileStorageService == null) {
             throw new IllegalStateException("File storage is not configured");
         }
 
         FileUploadResponse uploaded = fileStorageService.uploadReportAfter(file, currentUser);
         try {
-            return updateAfterPhoto(
-                    id,
-                    new UpdateReportAfterPhotoRequest(uploaded.fileUrl()),
-                    currentUser
-            );
+            return replaceAfterPhoto(report, uploaded.fileUrl());
         } catch (RuntimeException exception) {
             try {
                 fileStorageService.delete(uploaded.fileUrl());
@@ -240,6 +244,15 @@ public class ReportService {
     @Transactional
     public ReportResponse cancelReport(UUID id, User currentUser) {
         requireAuthenticated(currentUser);
+        if (currentUser.getRole() == UserRole.OVERSEER && taskRepository != null) {
+            reportRepository.findLinkedTaskId(id).ifPresent(taskId -> {
+                Task task = taskRepository.findByIdForUpdate(taskId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Linked task not found: " + taskId));
+                if (task.getStatus() == TaskStatus.DONE || task.getStatus() == TaskStatus.PENDING_REVIEW) {
+                    throw new IllegalArgumentException("Cannot remove a report while the task is awaiting review");
+                }
+            });
+        }
         Report report = getReportEntity(id);
         ensureCanCancel(report, currentUser);
         String beforePhotoUrl = report.getBeforePhotoUrl();
@@ -402,17 +415,27 @@ public class ReportService {
         }
     }
 
-    private void ensureStaffOwnsLinkedTask(Report report, User currentUser) {
-        UUID linkedTaskId = report.getLinkedTaskId();
+    private Task lockStaffPhotoTask(UUID reportId, User currentUser) {
+        UUID linkedTaskId = reportRepository.findLinkedTaskId(reportId).orElse(null);
         if (linkedTaskId == null || taskRepository == null) {
             throw new AccessDeniedException("Only staff assigned to the linked task can upload report after photos");
         }
 
-        Task task = taskRepository.findById(linkedTaskId)
+        Task task = taskRepository.findByIdForUpdate(linkedTaskId)
                 .orElseThrow(() -> new ResourceNotFoundException("Linked task not found: " + linkedTaskId));
         if (task.getAssignedStaff() == null
                 || !task.getAssignedStaff().getId().equals(currentUser.getId())) {
             throw new AccessDeniedException("Only staff assigned to the linked task can upload report after photos");
+        }
+        if (task.getStatus() != TaskStatus.IN_PROGRESS) {
+            throw new IllegalArgumentException("After photos can only be uploaded while the task is in progress");
+        }
+        return task;
+    }
+
+    private void ensureLinkedToTask(Report report, Task task) {
+        if (!Objects.equals(report.getLinkedTaskId(), task.getId())) {
+            throw new IllegalArgumentException("Report is no longer linked to this task");
         }
     }
 

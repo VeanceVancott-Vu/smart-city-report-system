@@ -214,7 +214,7 @@ class TaskControllerTest {
         UUID taskId = UUID.randomUUID();
         User overseer = user(UserRole.OVERSEER);
 
-        when(taskService.approveTask(eq(taskId), nullable(User.class)))
+        when(taskService.approveTask(eq(taskId), nullable(UUID.class), nullable(User.class)))
                 .thenReturn(response(taskId, TaskStatus.APPROVED, null, List.of()));
 
         mockMvc.perform(patch("/api/tasks/{id}/approve", taskId)
@@ -228,7 +228,7 @@ class TaskControllerTest {
         UUID taskId = UUID.randomUUID();
         User overseer = user(UserRole.OVERSEER);
 
-        when(taskService.denyTask(eq(taskId), any(DenyTaskRequest.class), nullable(User.class)))
+        when(taskService.denyTask(eq(taskId), any(DenyTaskRequest.class), nullable(UUID.class), nullable(User.class)))
                 .thenReturn(response(taskId, TaskStatus.DENIED, null, List.of()));
 
         mockMvc.perform(patch("/api/tasks/{id}/deny", taskId)
@@ -341,7 +341,7 @@ class TaskControllerTest {
                 Instant.parse("2026-06-09T04:20:00Z"),
                 Instant.parse("2026-06-09T03:00:00Z"),
                 Instant.parse("2026-06-09T03:30:00Z"),
-                reportIds
+                reportIds, null, null, List.of()
         );
     }
 }

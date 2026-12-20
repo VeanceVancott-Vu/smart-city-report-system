@@ -73,6 +73,9 @@ class Task {
     required this.createdAt,
     required this.updatedAt,
     required this.reportIds,
+    this.denialReason,
+    this.workAttemptId,
+    this.submissions = const [],
   });
 
   final String id;
@@ -96,6 +99,20 @@ class Task {
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<String> reportIds;
+  final String? denialReason;
+  final String? workAttemptId;
+  final List<TaskSubmission> submissions;
+
+  TaskSubmission? get currentSubmission =>
+      submissions.isEmpty ? null : submissions.first;
+
+  int get reviewRank => !status.canApprove
+      ? 3
+      : switch (currentSubmission?.reviewPriority) {
+          'HIGH' => 0,
+          'LOW' => 2,
+          _ => 1,
+        };
 
   String get locationLabel {
     final address = addressText?.trim();
@@ -130,6 +147,11 @@ class Task {
       reportIds: (json['reportIds'] as List<dynamic>? ?? const <dynamic>[])
           .map((id) => id as String)
           .toList(growable: false),
+      denialReason: json['denialReason'] as String?,
+      workAttemptId: json['workAttemptId'] as String?,
+      submissions: (json['submissions'] as List<dynamic>? ?? const [])
+          .map((item) => TaskSubmission.fromJson(item as Map<String, dynamic>))
+          .toList(growable: false),
     );
   }
 
@@ -155,6 +177,9 @@ class Task {
     DateTime? createdAt,
     DateTime? updatedAt,
     List<String>? reportIds,
+    String? denialReason,
+    String? workAttemptId,
+    List<TaskSubmission>? submissions,
   }) {
     return Task(
       id: id ?? this.id,
@@ -178,6 +203,9 @@ class Task {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       reportIds: reportIds ?? this.reportIds,
+      denialReason: denialReason ?? this.denialReason,
+      workAttemptId: workAttemptId ?? this.workAttemptId,
+      submissions: submissions ?? this.submissions,
     );
   }
 }
@@ -237,13 +265,94 @@ class TaskDraft {
 }
 
 class TaskCompletionDraft {
-  const TaskCompletionDraft({required this.staffNote});
+  const TaskCompletionDraft({required this.staffNote, this.workAttemptId});
 
   final String? staffNote;
+  final String? workAttemptId;
 
   Map<String, Object?> toJson() {
-    return <String, Object?>{'staffNote': staffNote};
+    return <String, Object?>{
+      'staffNote': staffNote,
+      'workAttemptId': workAttemptId,
+    };
   }
+}
+
+class TaskSubmission {
+  const TaskSubmission({
+    required this.id,
+    required this.roundNumber,
+    required this.submittedAt,
+    required this.aiStatus,
+    required this.reviewPriority,
+    required this.photos,
+    this.denialReason,
+    this.staffNote,
+  });
+
+  final String id;
+  final int roundNumber;
+  final DateTime submittedAt;
+  final String aiStatus;
+  final String reviewPriority;
+  final List<SubmissionPhotoPair> photos;
+  final String? denialReason;
+  final String? staffNote;
+
+  factory TaskSubmission.fromJson(Map<String, dynamic> json) => TaskSubmission(
+    id: json['id'] as String,
+    roundNumber: json['roundNumber'] as int,
+    submittedAt: DateTime.parse(json['submittedAt'] as String),
+    aiStatus: json['aiStatus'] as String,
+    reviewPriority: json['reviewPriority'] as String,
+    denialReason: json['denialReason'] as String?,
+    staffNote: json['staffNote'] as String?,
+    photos: (json['photos'] as List<dynamic>)
+        .map(
+          (item) => SubmissionPhotoPair.fromJson(item as Map<String, dynamic>),
+        )
+        .toList(growable: false),
+  );
+}
+
+class SubmissionPhotoPair {
+  const SubmissionPhotoPair({
+    required this.reportId,
+    required this.title,
+    required this.category,
+    required this.description,
+    required this.beforePhotoUrl,
+    required this.afterPhotoUrl,
+    required this.aiStatus,
+    this.reviewPriority,
+    this.assessment,
+    this.errorMessage,
+  });
+
+  final String reportId;
+  final String title;
+  final ReportCategory category;
+  final String description;
+  final String? beforePhotoUrl;
+  final String afterPhotoUrl;
+  final String aiStatus;
+  final String? reviewPriority;
+  final Map<String, dynamic>? assessment;
+  final String? errorMessage;
+
+  factory SubmissionPhotoPair.fromJson(Map<String, dynamic> json) =>
+      SubmissionPhotoPair(
+        reportId: json['reportId'] as String,
+        title: json['title'] as String,
+        category: ReportCategory.fromJson(json['category'] as String),
+        description: json['description'] as String,
+        beforePhotoUrl: json['beforePhotoUrl'] as String?,
+        afterPhotoUrl: json['afterPhotoUrl'] as String,
+        aiStatus: json['aiStatus'] as String,
+        reviewPriority: json['reviewPriority'] as String?,
+        assessment: json['assessment'] as Map<String, dynamic>?,
+        errorMessage: json['errorMessage'] as String?,
+      );
 }
 
 ReportUserSummary? _userSummary(Object? value) {

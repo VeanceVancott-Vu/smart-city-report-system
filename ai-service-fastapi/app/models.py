@@ -14,14 +14,25 @@ class HealthResponse(CamelModel):
 
 
 class VerifyBeforeAfterRequest(CamelModel):
-    before_image_url: str = Field(..., alias="beforeImageUrl", min_length=1)
-    after_image_url: str = Field(..., alias="afterImageUrl", min_length=1)
+    category: str = Field(min_length=1, max_length=40)
+    description: str = Field(max_length=10000)
+    before_image: str = Field(alias="beforeImage", min_length=1, max_length=28_000_000)
+    after_image: str = Field(alias="afterImage", min_length=1, max_length=28_000_000)
 
 
-class VerifyBeforeAfterResponse(CamelModel):
-    confidence_score: float = Field(..., alias="confidenceScore", ge=0.0, le=1.0)
-    decision: Literal["verified", "needs_review", "rejected"]
-    explanation: str
+class AssessmentCriterion(CamelModel):
+    outcome: Literal["PASS", "FAIL", "INSUFFICIENT_EVIDENCE"]
+    reason: str = Field(min_length=1, max_length=1000)
+
+
+class ImageAssessment(CamelModel):
+    location: AssessmentCriterion
+    resolution: AssessmentCriterion
+    quality: AssessmentCriterion
+
+
+class VerifyBeforeAfterResponse(ImageAssessment):
+    model: str
 
 
 class ReportHistoryItem(CamelModel):
