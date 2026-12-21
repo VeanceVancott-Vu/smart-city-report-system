@@ -21,7 +21,7 @@ public class PhotoReviewClient {
                              @Value("${app.photo-review.internal-api-key:}") String key) {
         this.storage = storage;
         var factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(3)).build());
+                .version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(3)).build());
         factory.setReadTimeout(Duration.ofSeconds(90));
         this.client = RestClient.builder().baseUrl(baseUrl).requestFactory(factory)
                 .defaultHeader("X-Internal-Api-Key", key).build();
