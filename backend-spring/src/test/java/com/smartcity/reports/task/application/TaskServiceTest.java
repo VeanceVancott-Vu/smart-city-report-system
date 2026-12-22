@@ -11,6 +11,8 @@ import com.smartcity.reports.task.api.UpdateTaskRequest;
 import com.smartcity.reports.task.domain.Task;
 import com.smartcity.reports.task.domain.TaskStatus;
 import com.smartcity.reports.task.persistence.TaskRepository;
+import com.smartcity.reports.task.review.TaskSubmissionStore;
+import com.smartcity.reports.files.application.FileReferenceCleanupService;
 
 import com.smartcity.reports.issue.IssueCategory;
 import com.smartcity.reports.report.domain.Report;
@@ -37,6 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -53,7 +57,8 @@ class TaskServiceTest {
     @Mock
     private UserRepository userRepository;
 
-    private final TaskMapper taskMapper = new TaskMapper();
+    @Mock private TaskSubmissionStore submissions;
+    @Mock private FileReferenceCleanupService cleanup;
 
     private TaskService taskService;
 
@@ -63,8 +68,9 @@ class TaskServiceTest {
                 taskRepository,
                 reportRepository,
                 userRepository,
-                taskMapper,
-                Clock.fixed(NOW, ZoneOffset.UTC)
+                new TaskMapper(submissions),
+                Clock.fixed(NOW, ZoneOffset.UTC),
+                submissions, cleanup
         );
     }
 
@@ -257,7 +263,7 @@ class TaskServiceTest {
         task.setCreatedAt(NOW);
         task.setUpdatedAt(NOW);
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         TaskResponse response = taskService.startTask(taskId, staff);
 
@@ -278,12 +284,13 @@ class TaskServiceTest {
         task.complete(NOW.minusSeconds(120), "First attempt");
         task.deny(NOW.minusSeconds(60), "Repair the damaged edge too");
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         TaskResponse response = taskService.startTask(taskId, staff);
 
         assertThat(response.status()).isEqualTo(TaskStatus.IN_PROGRESS);
-        assertThat(response.description()).isEqualTo("Repair the damaged edge too");
+        assertThat(response.description()).isEqualTo("Repair the pothole reported by citizens.");
+        assertThat(response.denialReason()).isEqualTo("Repair the damaged edge too");
         assertThat(response.startedAt()).isEqualTo(NOW);
         assertThat(response.submittedAt()).isNull();
         assertThat(response.reviewedAt()).isNull();
@@ -299,7 +306,7 @@ class TaskServiceTest {
         task.setUpdatedAt(NOW);
         task.start(NOW.minusSeconds(60));
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         TaskResponse response = taskService.completeTask(
                 taskId,
@@ -312,6 +319,70 @@ class TaskServiceTest {
         assertThat(response.staffNote()).isEqualTo("Done");
         assertThat(response.aiConfidenceScore()).isNull();
         assertThat(response.aiDecision()).isNull();
+        verify(submissions).submit(task, NOW);
+    }
+
+    @Test
+    void duplicateCompletionCreatesOnlyOneSubmission() {
+        User staff = user(UserRole.STAFF);
+        Task task = taskFor(user(UserRole.OVERSEER), staff);
+        UUID taskId = UUID.randomUUID();
+        task.setId(taskId);
+        task.start(NOW.minusSeconds(60));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
+        when(submissions.latestId(taskId)).thenReturn(null, UUID.randomUUID());
+        var request = new CompleteTaskRequest("Done", task.getWorkAttemptId());
+
+        assertThat(taskService.completeTask(taskId, request, staff).status()).isEqualTo(TaskStatus.DONE);
+        assertThat(taskService.completeTask(taskId, request, staff).status()).isEqualTo(TaskStatus.DONE);
+        verify(submissions, times(1)).submit(task, NOW);
+    }
+
+    @Test
+    void cannotApproveOrDenyAnOlderSubmission() {
+        User overseer = user(UserRole.OVERSEER);
+        Task task = taskFor(overseer, user(UserRole.STAFF));
+        UUID taskId = UUID.randomUUID();
+        task.setId(taskId);
+        task.start(NOW.minusSeconds(120));
+        task.complete(NOW.minusSeconds(60), "Done");
+        UUID oldSubmission = UUID.randomUUID();
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
+        when(submissions.latestId(taskId)).thenReturn(UUID.randomUUID());
+
+        assertThatThrownBy(() -> taskService.approveTask(taskId, oldSubmission, overseer))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Submission changed");
+        assertThatThrownBy(() -> taskService.denyTask(taskId, new DenyTaskRequest("Redo"), oldSubmission, overseer))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Submission changed");
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.DONE);
+    }
+
+    @Test
+    void reworkClearsAfterPhotosAndRejectsDelayedCompletion() {
+        User staff = user(UserRole.STAFF);
+        Task task = taskFor(user(UserRole.OVERSEER), staff);
+        UUID taskId = UUID.randomUUID();
+        task.setId(taskId);
+        Report report = reportFor(user(UserRole.CITIZEN));
+        report.setId(UUID.randomUUID());
+        report.updateAfterPhoto("/uploads/report-after/old.jpg");
+        task.linkReport(report);
+        task.start(NOW.minusSeconds(180));
+        UUID oldAttempt = task.getWorkAttemptId();
+        task.complete(NOW.minusSeconds(120), "Done");
+        task.deny(NOW.minusSeconds(60), "Redo");
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
+        when(submissions.latestId(taskId)).thenReturn(UUID.randomUUID());
+
+        TaskResponse restarted = taskService.startTask(taskId, staff);
+        assertThat(restarted.workAttemptId()).isNotEqualTo(oldAttempt);
+        assertThat(report.getAfterPhotoUrl()).isNull();
+        assertThatThrownBy(() -> taskService.completeTask(taskId, new CompleteTaskRequest(null, oldAttempt), staff))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Work attempt changed");
+        assertThatThrownBy(() -> taskService.completeTask(taskId,
+                new CompleteTaskRequest(null, restarted.workAttemptId()), staff))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("after photo");
+        verify(submissions, never()).submit(any(), any());
     }
 
     @Test
@@ -321,7 +392,7 @@ class TaskServiceTest {
         UUID taskId = UUID.randomUUID();
         task.start(NOW.minusSeconds(60));
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         TaskResponse response = taskService.completeTask(taskId, null, staff);
 
@@ -337,7 +408,7 @@ class TaskServiceTest {
         UUID taskId = UUID.randomUUID();
         task.start(NOW.minusSeconds(60));
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         assertThatThrownBy(() -> taskService.completeTask(
                 taskId,
@@ -354,7 +425,7 @@ class TaskServiceTest {
         Task task = taskFor(user(UserRole.OVERSEER), staff);
         UUID taskId = UUID.randomUUID();
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         assertThatThrownBy(() -> taskService.completeTask(
                 taskId,
@@ -382,7 +453,7 @@ class TaskServiceTest {
         task.approve(NOW.minusSeconds(60));
         report.fix();
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         TaskResponse response = taskService.closeTask(taskId, overseer);
 
@@ -409,9 +480,9 @@ class TaskServiceTest {
         task.complete(NOW.minusSeconds(60), "Done");
         assertThat(report.getStatus()).isEqualTo(ReportStatus.IN_PROGRESS);
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
-        TaskResponse response = taskService.approveTask(taskId, overseer);
+        TaskResponse response = taskService.approveTask(taskId, null, overseer);
 
         assertThat(response.status()).isEqualTo(TaskStatus.APPROVED);
         assertThat(response.reviewedAt()).isEqualTo(NOW);
@@ -435,16 +506,17 @@ class TaskServiceTest {
         task.start(NOW.minusSeconds(120));
         task.complete(NOW.minusSeconds(60), "Done");
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         TaskResponse response = taskService.denyTask(
                 taskId,
                 new DenyTaskRequest("  Repair the damaged edge too  "),
-                overseer
+                null, overseer
         );
 
         assertThat(response.status()).isEqualTo(TaskStatus.DENIED);
-        assertThat(response.description()).isEqualTo("Repair the damaged edge too");
+        assertThat(response.description()).isEqualTo("Repair the pothole reported by citizens.");
+        assertThat(response.denialReason()).isEqualTo("Repair the damaged edge too");
         assertThat(response.reviewedAt()).isEqualTo(NOW);
         assertThat(report.getStatus()).isEqualTo(ReportStatus.IN_PROGRESS);
         assertThat(report.getLinkedTaskId()).isEqualTo(taskId);
@@ -456,12 +528,12 @@ class TaskServiceTest {
         Task task = taskFor(overseer, null);
         UUID taskId = UUID.randomUUID();
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         assertThatThrownBy(() -> taskService.denyTask(
                 taskId,
                 new DenyTaskRequest("Needs more work"),
-                overseer
+                null, overseer
         ))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Only done or pending-review tasks can be denied");
@@ -473,15 +545,15 @@ class TaskServiceTest {
         Task task = taskFor(overseer, null);
         UUID taskId = UUID.randomUUID();
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
-        assertThatThrownBy(() -> taskService.approveTask(taskId, overseer))
+        assertThatThrownBy(() -> taskService.approveTask(taskId, null, overseer))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Only done or pending-review tasks can be approved");
     }
 
     @Test
-    void overseerCanDeleteTaskAndUnlinkReports() {
+    void deletionPreservesTaskWithAssignmentHistory() {
         User overseer = user(UserRole.OVERSEER);
         User staff = user(UserRole.STAFF);
         Report report = reportFor(user(UserRole.CITIZEN));
@@ -493,13 +565,12 @@ class TaskServiceTest {
         task.linkReport(report);
         report.linkToTask(taskId);
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
-        taskService.deleteTask(taskId, overseer);
-
-        assertThat(task.getReports()).isEmpty();
-        assertThat(report.getLinkedTaskId()).isNull();
-        verify(taskRepository).delete(task);
+        assertThatThrownBy(() -> taskService.deleteTask(taskId, overseer)).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("history");
+        assertThat(task.getReports()).contains(report);
+        assertThat(report.getLinkedTaskId()).isEqualTo(taskId);
+        verify(taskRepository,never()).delete(any());
     }
 
     @Test
@@ -511,7 +582,7 @@ class TaskServiceTest {
         task.start(NOW.minusSeconds(120));
         task.complete(NOW.minusSeconds(60), "Done");
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
         assertThatThrownBy(() -> taskService.deleteTask(taskId, overseer))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -538,7 +609,7 @@ class TaskServiceTest {
         UUID taskId = UUID.randomUUID();
         Task task = taskFor(overseer, null);
 
-        when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
+        when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
         when(userRepository.findById(citizen.getId())).thenReturn(Optional.of(citizen));
 
         assertThatThrownBy(() -> taskService.assignTask(taskId, new AssignTaskRequest(citizen.getId()), overseer))
@@ -550,6 +621,28 @@ class TaskServiceTest {
         User user = new User(role.name().toLowerCase() + "@example.local", role.name(), "hash", role);
         user.setId(UUID.randomUUID());
         return user;
+    }
+
+    @Test
+    void cancellationReopensOnlyCurrentInProgressReportsAndPreservesHistory() {
+        User overseer=user(UserRole.OVERSEER);var task=taskFor(overseer,user(UserRole.STAFF));task.setId(UUID.randomUUID());
+        var current=reportFor(user(UserRole.CITIZEN));current.setId(UUID.randomUUID());current.linkToTask(task.getId());task.linkReport(current);
+        var fixed=reportFor(user(UserRole.CITIZEN));fixed.setId(UUID.randomUUID());fixed.linkToTask(task.getId());fixed.fix();task.linkReport(fixed);
+        var reassigned=reportFor(user(UserRole.CITIZEN));reassigned.setId(UUID.randomUUID());UUID newer=UUID.randomUUID();reassigned.linkToTask(newer);task.linkReport(reassigned);
+        when(taskRepository.findByIdForUpdate(task.getId())).thenReturn(Optional.of(task));
+        taskService.cancelTask(task.getId(),overseer);taskService.cancelTask(task.getId(),overseer);
+        assertThat(current.getStatus()).isEqualTo(ReportStatus.SUBMITTED);assertThat(current.getLinkedTaskId()).isNull();
+        assertThat(fixed.getStatus()).isEqualTo(ReportStatus.FIXED);assertThat(reassigned.getLinkedTaskId()).isEqualTo(newer);
+        assertThat(task.getReports()).isEmpty();assertThat(task.getStatus()).isEqualTo(TaskStatus.CANCELLED);
+        verify(submissions,times(3)).unlinked(any(),any(),any(),org.mockito.ArgumentMatchers.eq("TASK_CANCELLED"),any());
+    }
+    @Test
+    void cannotCancelTaskAwaitingReviewOrAlreadyApproved() {
+        var overseer=user(UserRole.OVERSEER);var task=taskFor(overseer,user(UserRole.STAFF));task.setId(UUID.randomUUID());task.start(NOW);task.complete(NOW,"done");
+        when(taskRepository.findByIdForUpdate(task.getId())).thenReturn(Optional.of(task));
+        assertThatThrownBy(()->taskService.cancelTask(task.getId(),overseer)).isInstanceOf(IllegalArgumentException.class);
+        task.approve(NOW);
+        assertThatThrownBy(()->taskService.cancelTask(task.getId(),overseer)).isInstanceOf(IllegalArgumentException.class);
     }
 
     private Task taskFor(User overseer, User staff) {

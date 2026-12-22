@@ -38,6 +38,16 @@ def test_rejects_small_image():
     assert "IMAGE_RESOLUTION_TOO_LOW" in [item["code"] for item in response.json()["issues"]]
 
 
+def test_accepts_new_citizen_minimum_resolution():
+    response = _post(_image_bytes((320, 240)))
+    assert response.json()["decision"] in {"PASS", "WARNING"}
+
+
+def test_accepts_new_staff_minimum_resolution():
+    response = _post(_image_bytes((480, 360)), context="STAFF_AFTER")
+    assert response.json()["decision"] in {"PASS", "WARNING"}
+
+
 def test_rejects_uniform_image():
     response = _post(_image_bytes(noise=False))
     assert response.json()["decision"] == "REJECT"

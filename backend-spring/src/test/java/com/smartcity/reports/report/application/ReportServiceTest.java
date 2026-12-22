@@ -67,6 +67,7 @@ class ReportServiceTest {
 
     @BeforeEach
     void setUp() {
+        org.mockito.Mockito.lenient().when(reportRepository.findByIdForUpdate(any())).thenAnswer(i -> reportRepository.findById(i.getArgument(0)));
         reportService = new ReportService(
                 reportRepository,
                 reportUpvoteRepository,
@@ -438,6 +439,19 @@ class ReportServiceTest {
     }
 
     @Test
+    void repeatedRemovalPublishesOnlyOneRecalculationAndReturnsPendingSnapshot() {
+        var voter=user(UserRole.CITIZEN);var report=reportFor(user(UserRole.CITIZEN));report.setId(UUID.randomUUID());
+        when(reportRepository.findById(report.getId())).thenReturn(Optional.of(report));
+        when(reportUpvoteRepository.deleteByReport_IdAndUser_Id(report.getId(),voter.getId())).thenReturn(1L,0L);
+        when(reportUpvoteRepository.countByReport_Id(report.getId())).thenReturn(0L);
+        var response=reportService.removeUpvote(report.getId(),voter);
+        reportService.removeUpvote(report.getId(),voter);
+        assertThat(response.priorityCalculationStatus()).isEqualTo("PENDING");
+        assertThat(report.getPriorityRevision()).isEqualTo(1);
+        verify(eventPublisher,org.mockito.Mockito.times(1)).publishEvent(new PriorityScoringRequestedEvent(report.getId()));
+    }
+
+    @Test
     void upvoteReportRejectsSelfUpvote() {
         UUID reportId = UUID.randomUUID();
         User currentUser = user(UserRole.CITIZEN);
@@ -500,8 +514,8 @@ class ReportServiceTest {
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
 
         assertThatThrownBy(() -> reportService.cancelReport(reportId, owner))
-                .isInstanceOf(AccessDeniedException.class)
-                .hasMessage("Report cannot be cancelled by this user");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Only unassigned submitted reports can be cancelled");
     }
 
     @Test

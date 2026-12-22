@@ -43,21 +43,17 @@ class OverseerTaskListScreenState extends State<OverseerTaskListScreen> {
     if (!mounted) {
       return;
     }
-    if (changed == true) {
-      setState(refresh);
-    }
+    if (changed == true) setState(refresh);
   }
 
   Future<void> _openTask(String taskId) async {
-    final changed = await Navigator.of(
+    await Navigator.of(
       context,
     ).pushNamed(AppRoutes.overseerTaskDetail, arguments: taskId);
     if (!mounted) {
       return;
     }
-    if (changed == true) {
-      setState(refresh);
-    }
+    setState(refresh);
   }
 
   @override
@@ -145,7 +141,11 @@ class OverseerTaskListScreenState extends State<OverseerTaskListScreen> {
                 );
               }
 
-              final tasks = snapshot.data ?? const <Task>[];
+              final tasks = [...?snapshot.data]
+                ..sort((a, b) {
+                  final rank = a.reviewRank.compareTo(b.reviewRank);
+                  return rank == 0 ? b.createdAt.compareTo(a.createdAt) : rank;
+                });
               final filteredTasks = _selectedStatus == null
                   ? tasks
                   : tasks
@@ -256,6 +256,12 @@ class _TaskTile extends StatelessWidget {
                 _MetaChip(icon: Icons.place_outlined, label: task.locationLabel),
                 _MetaChip(icon: Icons.person_outline, label: task.assignedStaff?.fullName ?? context.l10n.commonUnassigned),
                 _MetaChip(icon: Icons.trending_up, label: context.l10n.priorityValue(task.priorityScore)),
+                if (task.status.canApprove)
+                  _MetaChip(
+                    icon: Icons.rate_review_outlined,
+                    label: '${photoReviewStatusLabel(context, task.currentSubmission?.aiStatus ?? 'LEGACY')} · '
+                        '${photoReviewPriorityLabel(context, task.currentSubmission?.reviewPriority ?? 'UNASSESSED')}',
+                  ),
               ]),
             ])),
             const SizedBox(width: 8), const Icon(Icons.chevron_right_rounded, color: Color(0xFF8CA09C)),

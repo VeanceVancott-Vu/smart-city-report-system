@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Header
 
 from app.models import (
     HealthResponse,
@@ -12,9 +12,9 @@ from app.models import (
 from app.services import (
     build_mock_hotspots,
     calculate_priority_scores,
-    verify_before_after_mock,
 )
 from app.image_quality import normalize_and_check, router as image_quality_router
+from app.photo_review import assess_photos
 
 app = FastAPI(
     title="Smart City AI Service",
@@ -31,8 +31,11 @@ def health() -> HealthResponse:
 
 
 @app.post("/ai/verify-before-after", response_model=VerifyBeforeAfterResponse)
-def verify_before_after(request: VerifyBeforeAfterRequest) -> VerifyBeforeAfterResponse:
-    return verify_before_after_mock(request)
+def verify_before_after(
+    request: VerifyBeforeAfterRequest,
+    internal_api_key: str | None = Header(default=None, alias="X-Internal-Api-Key"),
+) -> VerifyBeforeAfterResponse:
+    return assess_photos(request, internal_api_key)
 
 
 @app.post("/ai/hotspots", response_model=GeoJSONFeatureCollection)

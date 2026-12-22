@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.time.Instant;
 
 @Service
 public class FileStorageService {
@@ -84,6 +85,18 @@ public class FileStorageService {
         } catch (IOException | IllegalArgumentException exception) {
             throw new FileStorageException("Unable to read stored file", exception);
         }
+    }
+
+    public void validateReportAfter(String fileUrl, User staff, Instant startedAt) {
+        String key = storageKeyOf(fileUrl);
+        FileMetadata metadata = fileMetadataRepository.findByStorageKey(key)
+                .orElseThrow(() -> new IllegalArgumentException("After photo must be an uploaded file"));
+        if (!key.startsWith(REPORT_AFTER_DIR + "/")
+                || !metadata.getUploadedBy().getId().equals(staff.getId())
+                || (startedAt != null && metadata.getCreatedAt().isBefore(startedAt))) {
+            throw new IllegalArgumentException("Upload a new after photo for this work attempt");
+        }
+        load(fileUrl);
     }
 
     public void delete(String fileUrl) {

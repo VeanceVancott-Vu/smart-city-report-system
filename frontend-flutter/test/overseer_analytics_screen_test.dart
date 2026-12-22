@@ -105,7 +105,7 @@ Widget _analyticsApp(AnalyticsApiService analyticsApi) {
   );
 }
 
-class _RecordingAnalyticsApi implements AnalyticsApiService {
+class _RecordingAnalyticsApi extends AnalyticsApiService {
   int requests = 0;
   AnalyticsQuery? lastQuery;
 

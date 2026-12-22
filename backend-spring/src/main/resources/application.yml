@@ -46,6 +46,11 @@ app:
     enabled: ${AI_PRIORITY_ENABLED:true}
     connect-timeout: ${AI_PRIORITY_CONNECT_TIMEOUT:1s}
     read-timeout: ${AI_PRIORITY_READ_TIMEOUT:2s}
+  photo-review:
+    enabled: ${AI_PHOTO_REVIEW_ENABLED:false}
+    base-url: ${AI_SERVICE_BASE_URL:http://127.0.0.1:8000}
+    internal-api-key: ${AI_INTERNAL_API_KEY:}
+    poll-ms: ${AI_PHOTO_REVIEW_POLL_MS:2000}
   priority-scoring:
     schedule:
       fixed-delay-ms: ${PRIORITY_SCORING_FIXED_DELAY_MS:3600000}

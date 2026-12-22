@@ -15,6 +15,17 @@ import java.util.UUID;
 
 public interface ReportRepository extends JpaRepository<Report, UUID>, JpaSpecificationExecutor<Report> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Report r WHERE r.id=:id")
+    Optional<Report> findByIdForUpdate(@Param("id") UUID id);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Report r WHERE r.id IN :ids ORDER BY r.id")
+    List<Report> findAllByIdForUpdate(@Param("ids") java.util.Collection<UUID> ids);
+
+    @Query("SELECT r.linkedTaskId FROM Report r WHERE r.id = :id")
+    Optional<UUID> findLinkedTaskId(@Param("id") UUID id);
+
     boolean existsByBeforePhotoUrl(String beforePhotoUrl);
 
     boolean existsByBeforePhotoUrlAndIdNot(String beforePhotoUrl, UUID id);
@@ -28,15 +39,19 @@ public interface ReportRepository extends JpaRepository<Report, UUID>, JpaSpecif
     Page<Report> findByStatus(ReportStatus status, Pageable pageable);
 
     @Query(value = """
-      SELECT COUNT(*) FILTER (WHERE ST_DWithin(n.location::geography,c.location::geography,300)) AS nearbyReportCount300m,
-       COUNT(*) FILTER (WHERE n.category=c.category AND ST_DWithin(n.location::geography,c.location::geography,300)) AS sameCategoryReportCount300m,
-       COUNT(*) FILTER (WHERE ST_DWithin(n.location::geography,c.location::geography,300)) AS activeReportCount300m,
-       COUNT(*) FILTER (WHERE ST_DWithin(n.location::geography,c.location::geography,500)) AS nearbyReportCount500m,
-       COUNT(*) FILTER (WHERE n.created_at >= NOW() AT TIME ZONE 'UTC' - INTERVAL '7 days' AND ST_DWithin(n.location::geography,c.location::geography,500)) AS reportsLast7Days500m
+      SELECT c.id AS reportId,
+       COUNT(n.id) FILTER (WHERE ST_DWithin(n.location::geography,c.location::geography,300)) AS nearbyReportCount300m,
+       COUNT(n.id) FILTER (WHERE n.category=c.category AND ST_DWithin(n.location::geography,c.location::geography,300)) AS sameCategoryReportCount300m,
+       COUNT(n.id) AS nearbyReportCount500m,
+       COUNT(n.id) FILTER (WHERE n.created_at >= NOW() AT TIME ZONE 'UTC' - INTERVAL '7 days') AS reportsLast7Days500m
       FROM reports c LEFT JOIN reports n ON n.id<>c.id AND n.status='SUBMITTED'
-      WHERE c.id=:reportId GROUP BY c.id,c.location,c.category
+       AND ST_DWithin(n.location::geography,c.location::geography,500)
+      WHERE c.id IN (:ids) AND c.location IS NOT NULL GROUP BY c.id,c.location,c.category
       """, nativeQuery = true)
-    Optional<PrioritySpatialFeaturesProjection> findPrioritySpatialFeatures(@Param("reportId") UUID reportId);
+    List<PrioritySpatialFeaturesProjection> findPrioritySpatialFeaturesBatch(@Param("ids") java.util.Collection<UUID> ids);
+    default Optional<PrioritySpatialFeaturesProjection> findPrioritySpatialFeatures(UUID id) {
+        return findPrioritySpatialFeaturesBatch(java.util.List.of(id)).stream().findFirst();
+    }
 
     @Query("""
             SELECT report.status AS status, COUNT(report) AS count
@@ -84,5 +99,5 @@ public interface ReportRepository extends JpaRepository<Report, UUID>, JpaSpecif
 
         long getCount();
     }
-    interface PrioritySpatialFeaturesProjection { int getNearbyReportCount300m(); int getSameCategoryReportCount300m(); int getActiveReportCount300m(); int getNearbyReportCount500m(); int getReportsLast7Days500m(); }
+    interface PrioritySpatialFeaturesProjection { UUID getReportId(); int getNearbyReportCount300m(); int getSameCategoryReportCount300m(); default int getActiveReportCount300m() { return getNearbyReportCount300m(); } int getNearbyReportCount500m(); int getReportsLast7Days500m(); }
 }

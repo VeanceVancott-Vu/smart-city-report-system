@@ -36,4 +36,13 @@ public class OverseerAnalyticsController {
     ) {
         return analyticsService.getAnalytics(from, to, category, staffId, area, currentUser);
     }
+    @GetMapping("/overseer/map")
+    public com.smartcity.reports.analytics.application.AnalyticsQueryRepository.MapPage map(
+            @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME) Instant from,
+            @RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME) Instant to,
+            @RequestParam(required=false) IssueCategory category, @RequestParam(required=false) UUID staffId,
+            @RequestParam(required=false) String area, @RequestParam(defaultValue="0") int page,
+            @RequestParam(defaultValue="200") int size, @AuthenticationPrincipal User user) {
+        return analyticsService.map(from,to,category,staffId,area,page,size,user);
+    }
 }

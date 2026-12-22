@@ -875,7 +875,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffRouteMap => 'Route map';
 
   @override
-  String get staffCompleteTask => 'Complete task';
+  String get staffCompleteTask => 'Submit completion';
+
+  @override
+  String get staffSubmittedAwaitingReview =>
+      'Submitted · Awaiting overseer review';
+
+  @override
+  String photoReviewRound(int number) {
+    return 'Submission $number';
+  }
+
+  @override
+  String get photoReviewPending => 'AI queued';
+
+  @override
+  String get photoReviewRunning => 'AI analyzing';
+
+  @override
+  String get photoReviewCompleted => 'AI assessment ready';
+
+  @override
+  String get photoReviewFailed => 'AI assessment unavailable';
+
+  @override
+  String get photoReviewDisabled => 'AI assessment disabled';
+
+  @override
+  String get photoReviewLegacy => 'No AI assessment';
+
+  @override
+  String get photoReviewHigh => 'Review priority: High';
+
+  @override
+  String get photoReviewLow => 'Review priority: Low';
+
+  @override
+  String get photoReviewUnassessed => 'Review priority: Unassessed';
+
+  @override
+  String get photoReviewLocation => 'Matching location';
+
+  @override
+  String get photoReviewResolution => 'Issue resolved';
+
+  @override
+  String get photoReviewQuality => 'Photo quality';
+
+  @override
+  String get photoReviewPass => 'Pass';
+
+  @override
+  String get photoReviewFail => 'Fail';
+
+  @override
+  String get photoReviewUnknown => 'Insufficient evidence';
+
+  @override
+  String get photoReviewManual => 'You can review the photos manually.';
 
   @override
   String get staffNoLinkedReportDetails => 'No linked report details found.';

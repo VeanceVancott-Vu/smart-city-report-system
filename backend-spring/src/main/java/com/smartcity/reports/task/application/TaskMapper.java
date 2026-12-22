@@ -2,6 +2,7 @@ package com.smartcity.reports.task.application;
 
 import com.smartcity.reports.task.api.TaskResponse;
 import com.smartcity.reports.task.domain.Task;
+import com.smartcity.reports.task.review.TaskSubmissionStore;
 
 import com.smartcity.reports.report.domain.Report;
 import com.smartcity.reports.user.api.UserSummaryResponse;
@@ -10,8 +11,16 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class TaskMapper {
+    private final TaskSubmissionStore submissions;
+
+    public TaskMapper(TaskSubmissionStore submissions) {
+        this.submissions = submissions;
+    }
 
     public TaskResponse toResponse(Task task) {
+        return toResponse(task, submissions.history(task.getId()), true, submissions.hasHistory(task.getId()));
+    }
+    public TaskResponse toResponse(Task task, java.util.List<com.smartcity.reports.task.review.TaskSubmission> history, boolean detail, boolean hasHistory) {
         return new TaskResponse(
                 task.getId(),
                 task.getTitle(),
@@ -35,7 +44,14 @@ public class TaskMapper {
                 task.getUpdatedAt(),
                 task.getReports().stream()
                         .map(Report::getId)
-                        .toList()
+                        .toList(),
+                task.getDenialReason(),
+                task.getWorkAttemptId(),
+                history,
+                detail ? submissions.assignments(task.getId()) : java.util.List.of(),
+                (task.getStatus() == com.smartcity.reports.task.domain.TaskStatus.NEW || task.getStatus() == com.smartcity.reports.task.domain.TaskStatus.ASSIGNED)
+                    && task.getReports().isEmpty() && history.isEmpty() && !hasHistory
+
         );
     }
 

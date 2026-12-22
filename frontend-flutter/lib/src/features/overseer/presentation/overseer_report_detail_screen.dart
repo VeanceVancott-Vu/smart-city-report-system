@@ -1,3 +1,4 @@
+import '../../reports/presentation/report_cancel_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' hide Path;
@@ -28,7 +29,8 @@ class _OverseerReportDetailScreenState
   bool _showMap = false;
   bool _priorityConfirmationSubmitting = false;
   String? _selectedOverrideLevel;
-  final TextEditingController _overrideReasonController = TextEditingController();
+  final TextEditingController _overrideReasonController =
+      TextEditingController();
 
   String get _reportId => ModalRoute.of(context)!.settings.arguments! as String;
 
@@ -40,7 +42,8 @@ class _OverseerReportDetailScreenState
 
   void _loadReport() {
     _reportFuture = widget.reportApiService.fetchReport(_reportId);
-    _priorityConfirmationHistoryFuture = widget.reportApiService.getPriorityConfirmations(_reportId);
+    _priorityConfirmationHistoryFuture = widget.reportApiService
+        .getPriorityConfirmations(_reportId);
   }
 
   Future<void> _refresh() async {
@@ -67,8 +70,50 @@ class _OverseerReportDetailScreenState
       Navigator.of(context).pop(true);
     }
   }
-  @override void dispose(){_overrideReasonController.dispose();super.dispose();}
-  Future<void> _confirmPriority(String id,{String? level}) async { final reason=_overrideReasonController.text.trim(); if(level!=null&&(reason.isEmpty||reason.length>1000)){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Override reason is required and must be at most 1000 characters.')));return;} setState(()=>_priorityConfirmationSubmitting=true); try { if(level==null){await widget.reportApiService.acceptPriority(id);}else{await widget.reportApiService.overridePriority(id,level,reason);} if(!mounted)return; await _refresh(); if(!mounted)return; _overrideReasonController.clear(); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Priority confirmation saved.'))); } catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Could not save priority confirmation.')));} finally {if(mounted)setState(()=>_priorityConfirmationSubmitting=false);} }
+
+  @override
+  void dispose() {
+    _overrideReasonController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirmPriority(String id, {String? level}) async {
+    final reason = _overrideReasonController.text.trim();
+    if (level != null && (reason.isEmpty || reason.length > 1000)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Override reason is required and must be at most 1000 characters.',
+          ),
+        ),
+      );
+      return;
+    }
+    setState(() => _priorityConfirmationSubmitting = true);
+    try {
+      if (level == null) {
+        await widget.reportApiService.acceptPriority(id);
+      } else {
+        await widget.reportApiService.overridePriority(id, level, reason);
+      }
+      if (!mounted) return;
+      await _refresh();
+      if (!mounted) return;
+      _overrideReasonController.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Priority confirmation saved.')),
+      );
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not save priority confirmation.'),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _priorityConfirmationSubmitting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +126,19 @@ class _OverseerReportDetailScreenState
         scrolledUnderElevation: 1,
         title: Text(context.l10n.reportDetailsTitle),
         actions: [
+          FutureBuilder<Report>(
+            future: _reportFuture,
+            builder: (context, snapshot) => snapshot.hasData
+                ? ReportCancelAction(
+                    report: snapshot.requireData,
+                    service: widget.reportApiService,
+                    onChanged: () {
+                      setState(_loadReport);
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
+
           FutureBuilder<Report>(
             future: _reportFuture,
             builder: (context, snapshot) {
@@ -119,6 +177,7 @@ class _OverseerReportDetailScreenState
                   final summary = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      ReportCancellationInfo(report: report),
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
@@ -172,8 +231,10 @@ class _OverseerReportDetailScreenState
                                 ),
                                 _InfoChip(
                                   icon: Icons.trending_up,
-                                  label: context.l10n.priorityValue(
+                                  label: prioritySnapshotLabel(
+                                    context,
                                     report.priorityScore,
+                                    report.priorityCalculationStatus,
                                   ),
                                 ),
                               ],
@@ -286,23 +347,101 @@ class _OverseerReportDetailScreenState
                         ),
                       ),
                       const SizedBox(height: 14),
-                      _Section(title: 'Priority confirmation', icon: Icons.verified_outlined, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('System score: ${report.priorityScore}'),
-                        const SizedBox(height: 10),
-                        FilledButton(onPressed: _priorityConfirmationSubmitting ? null : () => _confirmPriority(report.id), child: const Text('Accept priority')),
-                        const SizedBox(height: 10),
-                        DropdownButton<String>(isExpanded: true, hint: const Text('Override level'), value: _selectedOverrideLevel, items: const ['LOW','MEDIUM','HIGH','CRITICAL'].map((level)=>DropdownMenuItem(value:level,child:Text(level))).toList(), onChanged: _priorityConfirmationSubmitting ? null : (value)=>setState(()=>_selectedOverrideLevel=value)),
-                        TextField(controller: _overrideReasonController, maxLength: 1000, enabled: !_priorityConfirmationSubmitting, decoration: const InputDecoration(labelText: 'Override reason')),
-                        FilledButton.tonal(onPressed: _priorityConfirmationSubmitting || _selectedOverrideLevel==null ? null : ()=>_confirmPriority(report.id,level:_selectedOverrideLevel), child: const Text('Save override')),
-                        const SizedBox(height: 12),
-                        FutureBuilder<List<PriorityConfirmation>>(future: _priorityConfirmationHistoryFuture, builder: (context, snapshot) {
-                          if (snapshot.connectionState != ConnectionState.done) return const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator()));
-                          if (snapshot.hasError) return const Text('Could not load confirmation history.');
-                          final history=snapshot.data??const <PriorityConfirmation>[];
-                          if (history.isEmpty) return const Text('No priority confirmation yet.');
-                          return Column(children: history.map((item)=>ListTile(contentPadding: EdgeInsets.zero, title: Text('${item.confirmationStatus} · ${item.confirmedPriorityLevel}'), subtitle: Text('System: ${item.systemPriorityLevel} · ${item.confirmedByName ?? 'Unknown'}\n${item.confirmedAt.toLocal()}${item.overrideReason == null ? '' : '\n${item.overrideReason}'}'))).toList());
-                        }),
-                      ])),
+                      _Section(
+                        title: 'Priority confirmation',
+                        icon: Icons.verified_outlined,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('System score: ${report.priorityScore}'),
+                            const SizedBox(height: 10),
+                            FilledButton(
+                              onPressed: _priorityConfirmationSubmitting
+                                  ? null
+                                  : () => _confirmPriority(report.id),
+                              child: const Text('Accept priority'),
+                            ),
+                            const SizedBox(height: 10),
+                            DropdownButton<String>(
+                              isExpanded: true,
+                              hint: const Text('Override level'),
+                              value: _selectedOverrideLevel,
+                              items: const ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
+                                  .map(
+                                    (level) => DropdownMenuItem(
+                                      value: level,
+                                      child: Text(level),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: _priorityConfirmationSubmitting
+                                  ? null
+                                  : (value) => setState(
+                                      () => _selectedOverrideLevel = value,
+                                    ),
+                            ),
+                            TextField(
+                              controller: _overrideReasonController,
+                              maxLength: 1000,
+                              enabled: !_priorityConfirmationSubmitting,
+                              decoration: const InputDecoration(
+                                labelText: 'Override reason',
+                              ),
+                            ),
+                            FilledButton.tonal(
+                              onPressed:
+                                  _priorityConfirmationSubmitting ||
+                                      _selectedOverrideLevel == null
+                                  ? null
+                                  : () => _confirmPriority(
+                                      report.id,
+                                      level: _selectedOverrideLevel,
+                                    ),
+                              child: const Text('Save override'),
+                            ),
+                            const SizedBox(height: 12),
+                            FutureBuilder<List<PriorityConfirmation>>(
+                              future: _priorityConfirmationHistoryFuture,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState !=
+                                    ConnectionState.done)
+                                  return const Center(
+                                    child: Padding(
+                                      padding: EdgeInsets.all(8),
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  );
+                                if (snapshot.hasError)
+                                  return const Text(
+                                    'Could not load confirmation history.',
+                                  );
+                                final history =
+                                    snapshot.data ??
+                                    const <PriorityConfirmation>[];
+                                if (history.isEmpty)
+                                  return const Text(
+                                    'No priority confirmation yet.',
+                                  );
+                                return Column(
+                                  children: history
+                                      .map(
+                                        (item) => ListTile(
+                                          contentPadding: EdgeInsets.zero,
+                                          title: Text(
+                                            '${item.confirmationStatus} · ${item.confirmedPriorityLevel}',
+                                          ),
+                                          subtitle: Text(
+                                            'System: ${item.systemPriorityLevel} · ${item.confirmedByName ?? 'Unknown'}\n${item.confirmedAt.toLocal()}${item.overrideReason == null ? '' : '\n${item.overrideReason}'}',
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 14),
                       SizedBox(
                         width: double.infinity,
@@ -409,11 +548,13 @@ class _Section extends StatelessWidget {
                 child: Icon(icon, size: 18, color: const Color(0xFF0F766E)),
               ),
               const SizedBox(width: 10),
-              Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
               ),
             ],
           ),

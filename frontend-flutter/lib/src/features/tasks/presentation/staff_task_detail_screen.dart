@@ -1,3 +1,4 @@
+import '../../../core/files/uploaded_photo_view.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_localizations_extension.dart';
@@ -123,9 +124,13 @@ class _StaffTaskDetailScreenState extends State<StaffTaskDetailScreen> {
       if (!mounted) {
         return;
       }
-      final changed = await Navigator.of(
-        context,
-      ).pushNamed(AppRoutes.staffCompleteTask, arguments: taskId);
+      final changed = await Navigator.of(context).pushNamed(
+        AppRoutes.staffCompleteTask,
+        arguments: {
+          'taskId': taskId,
+          'workAttemptId': detail.task.workAttemptId,
+        },
+      );
       if (!mounted) {
         return;
       }
@@ -157,10 +162,11 @@ class _StaffTaskDetailScreenState extends State<StaffTaskDetailScreen> {
     ).pushNamed(AppRoutes.staffTaskRoute, arguments: taskId);
   }
 
-  void _openReport(String reportId) {
-    Navigator.of(
+  Future<void> _openReport(String reportId) async {
+    await Navigator.of(
       context,
     ).pushNamed(AppRoutes.staffReportDetail, arguments: reportId);
+    if (mounted) setState(_loadTask);
   }
 
   void _showError(String message) {
@@ -236,17 +242,55 @@ class _StaffTaskDetailScreenState extends State<StaffTaskDetailScreen> {
               _TaskHero(task: task),
               const SizedBox(height: 28),
               _Section(
-                icon: task.status == TaskStatus.denied
-                    ? Icons.replay_circle_filled_rounded
-                    : Icons.notes_rounded,
-                title: task.status == TaskStatus.denied
-                    ? context.l10n.taskReworkInstructions
-                    : context.l10n.commonDescription,
+                icon: Icons.notes_rounded,
+                title: context.l10n.commonDescription,
                 child: Text(
                   task.description,
                   style: const TextStyle(height: 1.65),
                 ),
               ),
+              if (task.submissions.isNotEmpty)
+                ExpansionTile(
+                  title: Text(
+                    context.l10n.photoReviewRound(task.submissions.length),
+                  ),
+                  children: [
+                    for (final submission in task.submissions)
+                      ExpansionTile(
+                        title: Text(
+                          context.l10n.photoReviewRound(submission.roundNumber),
+                        ),
+                        subtitle: Text(
+                          '${submission.reviewDecision ?? ""} ${submission.reviewedBy ?? ""} ${submission.reviewedAt?.toLocal() ?? ""}',
+                        ),
+                        children: [
+                          if (submission.denialReason != null)
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Text(submission.denialReason!),
+                            ),
+                          for (final photo in submission.photos)
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                children: [
+                                  Text(photo.title),
+                                  UploadedPhotoView(
+                                    fileUrl: photo.afterPhotoUrl,
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              if (task.denialReason != null || task.status == TaskStatus.denied)
+                _Section(
+                  icon: Icons.replay_circle_filled_rounded,
+                  title: context.l10n.taskReworkInstructions,
+                  child: Text(task.denialReason ?? task.description),
+                ),
               _Section(
                 icon: Icons.location_on_rounded,
                 title: context.l10n.commonLocation,
@@ -341,7 +385,9 @@ class _TaskHero extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      task.status.localizedLabel(context),
+                      task.status.canApprove
+                          ? context.l10n.staffSubmittedAwaitingReview
+                          : task.status.localizedLabel(context),
                       style: const TextStyle(
                         color: Color(0xFFD6F3EC),
                         fontWeight: FontWeight.w700,
@@ -484,50 +530,57 @@ class _LinkedReportTile extends StatelessWidget {
           ),
         ],
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-        onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: const Color(0xFFE2F3EE),
-          foregroundColor: const Color(0xFF0F766E),
-          child: Text(
-            number.toString(),
-            style: const TextStyle(fontWeight: FontWeight.w800),
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          contentPadding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+          onTap: onTap,
+          leading: CircleAvatar(
+            backgroundColor: const Color(0xFFE2F3EE),
+            foregroundColor: const Color(0xFF0F766E),
+            child: Text(
+              number.toString(),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
-        ),
-        title: Text(
-          report.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _SmallMeta(
-                icon: Icons.flag_outlined,
-                label: report.status.localizedLabel(context),
-              ),
-              _SmallMeta(
-                icon: Icons.category_outlined,
-                label: report.category.localizedLabel(context),
-              ),
-              _SmallMeta(
-                icon: Icons.trending_up,
-                label: context.l10n.priorityValue(report.priorityScore),
-              ),
-              if ((report.addressText ?? '').trim().isNotEmpty)
+          title: Text(
+            report.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 _SmallMeta(
-                  icon: Icons.place_outlined,
-                  label: report.addressText!,
+                  icon: Icons.flag_outlined,
+                  label: report.status.localizedLabel(context),
                 ),
-            ],
+                _SmallMeta(
+                  icon: Icons.category_outlined,
+                  label: report.category.localizedLabel(context),
+                ),
+                _SmallMeta(
+                  icon: Icons.trending_up,
+                  label: prioritySnapshotLabel(
+                    context,
+                    report.priorityScore,
+                    report.priorityCalculationStatus,
+                  ),
+                ),
+                if ((report.addressText ?? '').trim().isNotEmpty)
+                  _SmallMeta(
+                    icon: Icons.place_outlined,
+                    label: report.addressText!,
+                  ),
+              ],
+            ),
           ),
+          trailing: const Icon(Icons.chevron_right),
         ),
-        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }
@@ -620,7 +673,9 @@ class _TaskActions extends StatelessWidget {
       onPressed: null,
       icon: const Icon(Icons.lock_outline),
       label: Text(
-        context.l10n.statusValue(task.status.localizedLabel(context)),
+        task.status.canApprove
+            ? context.l10n.staffSubmittedAwaitingReview
+            : context.l10n.statusValue(task.status.localizedLabel(context)),
       ),
     );
   }

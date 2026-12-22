@@ -13,8 +13,6 @@ from app.models import (
     PriorityReportItem,
     PriorityScoreComponents,
     PriorityScoreResult,
-    VerifyBeforeAfterRequest,
-    VerifyBeforeAfterResponse,
 )
 
 PRIORITY_MODEL_VERSION = "priority-lite-v2"
@@ -85,32 +83,6 @@ _MEDIUM_URGENCY_TERMS = {
     "nguy hiem",
     "urgent",
 }
-
-
-def verify_before_after_mock(
-    request: VerifyBeforeAfterRequest,
-) -> VerifyBeforeAfterResponse:
-    """Return a deterministic mock decision until real image comparison is added."""
-    same_reference = request.before_image_url == request.after_image_url
-
-    if same_reference:
-        return VerifyBeforeAfterResponse(
-            confidence_score=0.34,
-            decision="needs_review",
-            explanation=(
-                "Mock check found identical before and after image references, "
-                "so staff review is recommended."
-            ),
-        )
-
-    return VerifyBeforeAfterResponse(
-        confidence_score=0.87,
-        decision="verified",
-        explanation=(
-            "Mock check assumes the after image shows sufficient change compared "
-            "with the before image. No image bytes were downloaded or analyzed."
-        ),
-    )
 
 
 def build_mock_hotspots(request: HotspotRequest) -> GeoJSONFeatureCollection:

@@ -7,6 +7,8 @@ import java.util.UUID;
 
 public interface PriorityScoringClient {
 
+    default boolean enabled() { return true; }
+
     List<PriorityPrediction> calculatePriorities(List<Report> reports);
 
     record PriorityPrediction(

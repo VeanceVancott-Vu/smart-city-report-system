@@ -6,11 +6,18 @@ import '../../../core/localization/app_localizations_extension.dart';
 import '../../../core/localization/domain_localizations.dart';
 import '../../reports/data/report_api_service.dart';
 import '../../reports/domain/report.dart';
+import '../data/task_api_service.dart';
+import '../domain/staff_task.dart';
 
 class StaffReportDetailScreen extends StatefulWidget {
-  const StaffReportDetailScreen({super.key, required this.reportApiService});
+  const StaffReportDetailScreen({
+    super.key,
+    required this.reportApiService,
+    required this.taskApiService,
+  });
 
   final ReportApiService reportApiService;
+  final TaskApiService taskApiService;
 
   @override
   State<StaffReportDetailScreen> createState() =>
@@ -23,6 +30,7 @@ class _StaffReportDetailScreenState extends State<StaffReportDetailScreen> {
   bool _didReadArgs = false;
   bool _isUploadingAfterPhoto = false;
   String? _afterPhotoError;
+  bool _canUpload = false;
 
   @override
   void didChangeDependencies() {
@@ -42,7 +50,18 @@ class _StaffReportDetailScreenState extends State<StaffReportDetailScreen> {
         ? Future<Report>.error(
             const ReportApiException('Report ID is missing.'),
           )
-        : widget.reportApiService.fetchReport(reportId);
+        : _fetchReport(reportId);
+  }
+
+  Future<Report> _fetchReport(String id) async {
+    final report = await widget.reportApiService.fetchReport(id);
+    final tasks = await widget.taskApiService.fetchStaffTasks();
+    _canUpload = tasks.any(
+      (task) =>
+          task.status == StaffTaskStatus.inProgress &&
+          task.reportIds.contains(id),
+    );
+    return report;
   }
 
   Future<void> _refresh() async {
@@ -168,8 +187,10 @@ class _StaffReportDetailScreenState extends State<StaffReportDetailScreen> {
                           ),
                           _InfoChip(
                             icon: Icons.trending_up,
-                            label: context.l10n.priorityValue(
+                            label: prioritySnapshotLabel(
+                              context,
                               report.priorityScore,
+                              report.priorityCalculationStatus,
                             ),
                           ),
                         ],
@@ -203,13 +224,15 @@ class _StaffReportDetailScreenState extends State<StaffReportDetailScreen> {
                           report: report,
                           isUploading: _isUploadingAfterPhoto,
                           errorText: _afterPhotoError,
-                          onUpload: () => _pickAndUploadAfterPhoto(report),
+                          onUpload: _canUpload
+                              ? () => _pickAndUploadAfterPhoto(report)
+                              : null,
                         ),
                       ),
                       _Section(
                         title: context.l10n.reportReporter,
                         child: Text(
-                          report.anonymous
+                          (report.anonymous && report.createdBy == null)
                               ? context.l10n.commonAnonymous
                               : report.createdBy?.fullName ??
                                     context.l10n.commonUnknownUser,
@@ -253,7 +276,7 @@ class _AfterPhotoSection extends StatelessWidget {
   final Report report;
   final bool isUploading;
   final String? errorText;
-  final VoidCallback onUpload;
+  final VoidCallback? onUpload;
 
   @override
   Widget build(BuildContext context) {

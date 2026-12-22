@@ -15,37 +15,73 @@ def test_health_returns_ok() -> None:
     }
 
 
-def test_verify_before_after_returns_mock_decision() -> None:
-    response = client.post(
-        "/ai/verify-before-after",
-        json={
-            "beforeImageUrl": "https://example.test/before.jpg",
-            "afterImageUrl": "https://example.test/after.jpg",
-        },
-    )
+def _image(color):
+    import base64
+    import io
+    from PIL import Image
 
-    body = response.json()
+    output = io.BytesIO()
+    Image.new("RGB", (64, 64), color).save(output, format="PNG")
+    return base64.b64encode(output.getvalue()).decode("ascii")
+
+
+def _request():
+    return {
+        "category": "GARBAGE",
+        "description": "Waste near the curb",
+        "beforeImage": _image("red"),
+        "afterImage": _image("green"),
+    }
+
+
+def test_verify_before_after_sends_actual_image_content(monkeypatch):
+    import httpx
+    import json
+
+    monkeypatch.setenv("AI_VISION_API_URL", "https://vision.example.test/chat/completions")
+    monkeypatch.setenv("AI_VISION_MODEL", "test-model")
+    monkeypatch.delenv("AI_INTERNAL_API_KEY", raising=False)
+    statuses = {
+        "location": {"outcome": "INSUFFICIENT_EVIDENCE", "reason": "No landmarks"},
+        "resolution": {"outcome": "PASS", "reason": "Waste cleared"},
+        "quality": {"outcome": "PASS", "reason": "Clear photos"},
+    }
+
+    def provider(url, **kwargs):
+        content = kwargs["json"]["messages"][1]["content"]
+        before = content[2]["image_url"]["url"]
+        after = content[4]["image_url"]["url"]
+        assert before.startswith("data:image/jpeg;base64,")
+        assert after.startswith("data:image/jpeg;base64,")
+        assert before != after
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(statuses)}}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", provider)
+    response = client.post("/ai/verify-before-after", json=_request())
     assert response.status_code == 200
-    assert body["decision"] == "verified"
-    assert body["confidenceScore"] == 0.87
-    assert "explanation" in body
+    assert response.json() == {"model": "test-model", **statuses}
 
 
-def test_verify_before_after_flags_identical_urls() -> None:
-    image_url = "https://example.test/same.jpg"
+def test_verify_before_after_reports_unconfigured_service(monkeypatch):
+    monkeypatch.delenv("AI_VISION_API_URL", raising=False)
+    monkeypatch.delenv("AI_INTERNAL_API_KEY", raising=False)
+    response = client.post("/ai/verify-before-after", json=_request())
+    assert response.status_code == 503
 
-    response = client.post(
-        "/ai/verify-before-after",
-        json={
-            "beforeImageUrl": image_url,
-            "afterImageUrl": image_url,
-        },
-    )
 
-    body = response.json()
-    assert response.status_code == 200
-    assert body["decision"] == "needs_review"
-    assert body["confidenceScore"] == 0.34
+def test_verify_before_after_rejects_invalid_image(monkeypatch):
+    monkeypatch.setenv("AI_VISION_API_URL", "https://vision.example.test/chat/completions")
+    monkeypatch.setenv("AI_VISION_MODEL", "test-model")
+    monkeypatch.delenv("AI_INTERNAL_API_KEY", raising=False)
+    request = _request()
+    request["beforeImage"] = "invalid"
+    assert client.post("/ai/verify-before-after", json=request).status_code == 422
+
+
+def test_verify_before_after_requires_configured_internal_key(monkeypatch):
+    monkeypatch.setenv("AI_INTERNAL_API_KEY", "test-only")
+    assert client.post("/ai/verify-before-after", json=_request()).status_code == 403
 
 
 def test_hotspots_returns_geojson_feature_collection() -> None:

@@ -1703,8 +1703,116 @@ abstract class AppLocalizations {
   /// No description provided for @staffCompleteTask.
   ///
   /// In en, this message translates to:
-  /// **'Complete task'**
+  /// **'Submit completion'**
   String get staffCompleteTask;
+
+  /// No description provided for @staffSubmittedAwaitingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted · Awaiting overseer review'**
+  String get staffSubmittedAwaitingReview;
+
+  /// No description provided for @photoReviewRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission {number}'**
+  String photoReviewRound(int number);
+
+  /// No description provided for @photoReviewPending.
+  ///
+  /// In en, this message translates to:
+  /// **'AI queued'**
+  String get photoReviewPending;
+
+  /// No description provided for @photoReviewRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'AI analyzing'**
+  String get photoReviewRunning;
+
+  /// No description provided for @photoReviewCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assessment ready'**
+  String get photoReviewCompleted;
+
+  /// No description provided for @photoReviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assessment unavailable'**
+  String get photoReviewFailed;
+
+  /// No description provided for @photoReviewDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assessment disabled'**
+  String get photoReviewDisabled;
+
+  /// No description provided for @photoReviewLegacy.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI assessment'**
+  String get photoReviewLegacy;
+
+  /// No description provided for @photoReviewHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Review priority: High'**
+  String get photoReviewHigh;
+
+  /// No description provided for @photoReviewLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Review priority: Low'**
+  String get photoReviewLow;
+
+  /// No description provided for @photoReviewUnassessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Review priority: Unassessed'**
+  String get photoReviewUnassessed;
+
+  /// No description provided for @photoReviewLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching location'**
+  String get photoReviewLocation;
+
+  /// No description provided for @photoReviewResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue resolved'**
+  String get photoReviewResolution;
+
+  /// No description provided for @photoReviewQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo quality'**
+  String get photoReviewQuality;
+
+  /// No description provided for @photoReviewPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get photoReviewPass;
+
+  /// No description provided for @photoReviewFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Fail'**
+  String get photoReviewFail;
+
+  /// No description provided for @photoReviewUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient evidence'**
+  String get photoReviewUnknown;
+
+  /// No description provided for @photoReviewManual.
+  ///
+  /// In en, this message translates to:
+  /// **'You can review the photos manually.'**
+  String get photoReviewManual;
 
   /// No description provided for @staffNoLinkedReportDetails.
   ///

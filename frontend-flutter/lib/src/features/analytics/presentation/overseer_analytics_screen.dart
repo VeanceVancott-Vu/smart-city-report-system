@@ -229,8 +229,17 @@ class _OverseerAnalyticsScreenState extends State<OverseerAnalyticsScreen> {
                   _AnalyticsSection(
                     title: context.l10n.analyticsGeographicDistribution,
                     icon: Icons.public,
-                    child: _AnalyticsMap(
-                      points: analytics.mapPoints,
+                    child: _PagedAnalyticsMap(
+                      key: ValueKey(analytics.generatedAt),
+                      service: widget.analyticsApiService,
+                      query: AnalyticsQuery(
+                        from: analytics.filters.from,
+                        to: analytics.filters.to,
+                        category: analytics.filters.category,
+                        staffId: analytics.filters.staffId,
+                        area: analytics.filters.area,
+                      ),
+                      initialPoints: analytics.mapPoints,
                       onPointTapped: _openReport,
                     ),
                   ),
@@ -1329,4 +1338,85 @@ String _dateTimeLabel(DateTime value) {
   final local = value.toLocal();
   return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')} '
       '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+}
+
+class _PagedAnalyticsMap extends StatefulWidget {
+  const _PagedAnalyticsMap({
+    super.key,
+    required this.service,
+    required this.query,
+    required this.initialPoints,
+    required this.onPointTapped,
+  });
+  final AnalyticsApiService service;
+  final AnalyticsQuery query;
+  final List<AnalyticsMapPoint> initialPoints;
+  final ValueChanged<String> onPointTapped;
+  @override
+  State<_PagedAnalyticsMap> createState() => _PagedAnalyticsMapState();
+}
+
+class _PagedAnalyticsMapState extends State<_PagedAnalyticsMap> {
+  late final List<AnalyticsMapPoint> _points = [...widget.initialPoints];
+  int _page = 0;
+  bool _loading = false, _hasMore = true, _failed = false;
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final result = await widget.service.fetchMapPage(widget.query, _page);
+      if (!mounted) return;
+      setState(() {
+        final existing = _points.map((p) => p.reportId).toSet();
+        _points.addAll(
+          result.points.where((p) => !existing.contains(p.reportId)),
+        );
+        _hasMore = result.hasMore;
+        _page++;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vi = Localizations.localeOf(context).languageCode == 'vi';
+    return Column(
+      children: [
+        _AnalyticsMap(points: _points, onPointTapped: widget.onPointTapped),
+        Text(
+          vi
+              ? 'Đang hiển thị ${_points.length} báo cáo${_hasMore ? "; còn dữ liệu chưa tải" : ""}'
+              : '${_points.length} reports displayed${_hasMore ? "; more available" : ""}',
+        ),
+        if (_failed)
+          Text(
+            vi
+                ? 'Tải bản đồ thất bại. Hãy thử lại.'
+                : 'Map loading failed. Please retry.',
+          ),
+        if (_hasMore || _failed)
+          TextButton(
+            onPressed: _loading ? null : _load,
+            child: Text(
+              _loading
+                  ? (vi ? 'Đang tải' : 'Loading')
+                  : (vi ? 'Tải thêm / thử lại' : 'Load more / retry'),
+            ),
+          ),
+      ],
+    );
+  }
 }

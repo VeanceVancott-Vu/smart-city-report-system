@@ -17,6 +17,64 @@ the same size. Set `AI_SERVICE_BASE_URL` to FastAPI's internal address and use
 the same non-empty `AI_INTERNAL_API_KEY` in both services when enabled. FastAPI
 must not be publicly exposed in production.
 
+## Before/after photo review
+
+Staff starts the assigned task, uploads an after photo for every linked report,
+and submits completion. Migration V14 records a new submission with the
+before/after file references and a persistent assessment job for each report.
+Task status becomes DONE as soon as the transaction commits. With AI enabled,
+the worker claims queued jobs independently of the request, retries up to
+three times and recovers expired claims after a restart. A flagged criterion
+on any report gives the submission HIGH review priority; all criteria passing
+gives it LOW priority. Pending, failed and disabled assessments are unassessed
+unless a completed pair already has HIGH priority.
+Turning the worker off pauses queued jobs and marks their assessment status
+as disabled in the UI. Submissions created while disabled are available for
+manual review.
+
+Overseer opens the task queue, refreshes to see assessment progress, and
+compares the submitted images and reasons for each report. Approval and denial
+require the displayed submission ID for tasks submitted after V14. Approval
+fixes the linked reports, and denial records separate rework instructions.
+Staff starts the denied task again, uploads new after photos and submits a new
+round. Earlier photo references and assessments remain available in the task
+detail. Overseer can decide while AI is pending, failed or disabled.
+
+To enable content-based assessment, set these variables in your local `.env`
+(see `.env.example`):
+
+```dotenv
+AI_PHOTO_REVIEW_ENABLED=true
+AI_VISION_API_URL=https://api.openai.com/v1/chat/completions
+AI_VISION_MODEL=<vision-capable-model-available-to-your-account>
+AI_VISION_API_KEY=<your-provider-key>
+```
+
+The configured provider receives the actual before/after photo content.
+Use an approved model/provider for the photos in your deployment. The adapter
+also works with compatible local vision endpoints supporting JSON mode.
+The AI service reads these variables from its process environment; run it with
+`uvicorn app.main:app --host 127.0.0.1 --port 8000 --env-file ../.env`
+from `ai-service-fastapi`. Set a matching internal API key on both services
+when protecting the internal endpoint. The default configuration disables
+photo assessment and keeps manual review available. Existing upload image
+normalization still requires the FastAPI service to run.
+
+Test commands:
+
+```powershell
+cd backend-spring
+mvn test
+# Configure POSTGIS_TEST_DATABASE, POSTGIS_TEST_PORT, POSTGIS_TEST_USERNAME,
+# and POSTGIS_TEST_PASSWORD for a dedicated PostGIS test database.
+mvn -Ppostgis-integration verify
+cd ../ai-service-fastapi
+python -m pytest
+cd ../frontend-flutter
+flutter gen-l10n
+flutter test
+```
+
 ## Project Structure
 
 ```text
@@ -53,7 +111,7 @@ cd ai-service-fastapi
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 --env-file ../.env
 ```
 
 6. Start the Spring Boot backend:

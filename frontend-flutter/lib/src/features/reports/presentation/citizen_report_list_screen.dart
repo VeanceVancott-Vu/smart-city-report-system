@@ -60,15 +60,13 @@ class CitizenReportListScreenState extends State<CitizenReportListScreen> {
   }
 
   Future<void> _openDetails(String reportId) async {
-    final changed = await Navigator.of(
+    await Navigator.of(
       context,
     ).pushNamed(AppRoutes.citizenReportDetail, arguments: reportId);
     if (!mounted) {
       return;
     }
-    if (changed == true) {
-      setState(refresh);
-    }
+    setState(refresh);
   }
 
   @override
@@ -544,8 +542,10 @@ class _ReportTile extends StatelessWidget {
                         ),
                         _MetaChip(
                           icon: Icons.trending_up,
-                          label: context.l10n.priorityValue(
+                          label: prioritySnapshotLabel(
+                            context,
                             report.priorityScore,
+                            report.priorityCalculationStatus,
                           ),
                         ),
                         _MetaChip(
@@ -642,7 +642,11 @@ class _DesktopReportRow extends StatelessWidget {
               Expanded(child: _StatusBadge(status: report.status)),
               Expanded(
                 child: Text(
-                  context.l10n.priorityValue(report.priorityScore),
+                  prioritySnapshotLabel(
+                    context,
+                    report.priorityScore,
+                    report.priorityCalculationStatus,
+                  ),
                   style: theme.textTheme.bodyMedium,
                 ),
               ),

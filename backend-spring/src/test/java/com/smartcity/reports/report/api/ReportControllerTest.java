@@ -278,7 +278,7 @@ class ReportControllerTest {
                 Instant.parse("2026-06-08T05:00:00Z"),
                 new UserSummaryResponse(citizen.getId(), citizen.getDisplayName(), UserRole.CITIZEN)
         );
-        when(reportService.cancelReport(eq(reportId), nullable(User.class))).thenReturn(response);
+        when(reportService.cancelReport(eq(reportId), org.mockito.ArgumentMatchers.isNull(), nullable(User.class))).thenReturn(response);
 
         mockMvc.perform(patch("/api/reports/{id}/cancel", reportId)
                         .with(authentication(authenticationToken(citizen))))

@@ -71,3 +71,35 @@ extension StaffTaskStatusLocalizations on StaffTaskStatus {
     };
   }
 }
+
+String photoReviewStatusLabel(BuildContext context, String status) =>
+    switch (status) {
+      'PENDING' => context.l10n.photoReviewPending,
+      'RUNNING' => context.l10n.photoReviewRunning,
+      'COMPLETED' => context.l10n.photoReviewCompleted,
+      'FAILED' => context.l10n.photoReviewFailed,
+      'DISABLED' => context.l10n.photoReviewDisabled,
+      _ => context.l10n.photoReviewLegacy,
+    };
+
+String photoReviewPriorityLabel(BuildContext context, String priority) =>
+    switch (priority) {
+      'HIGH' => context.l10n.photoReviewHigh,
+      'LOW' => context.l10n.photoReviewLow,
+      _ => context.l10n.photoReviewUnassessed,
+    };
+
+String prioritySnapshotLabel(BuildContext context, int score, String state) {
+  final vi = Localizations.localeOf(context).languageCode == 'vi';
+  final suffix = switch (state) {
+    'PENDING' =>
+      vi ? 'đang tính lại; điểm hiện có' : 'recalculating; stored score',
+    'FAILED' =>
+      vi ? 'tính lại thất bại; điểm cũ' : 'calculation failed; previous score',
+    'DISABLED' =>
+      vi ? 'tính điểm đã tắt; điểm cũ' : 'scoring disabled; previous score',
+    'STALE' => vi ? 'điểm cũ' : 'stale score',
+    _ => '',
+  };
+  return '${context.l10n.priorityValue(score)}${suffix.isEmpty ? '' : ' ($suffix)'}';
+}

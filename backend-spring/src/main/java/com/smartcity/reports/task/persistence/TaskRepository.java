@@ -3,6 +3,8 @@ package com.smartcity.reports.task.persistence;
 import com.smartcity.reports.task.domain.Task;
 import com.smartcity.reports.task.domain.TaskStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -11,6 +13,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface TaskRepository extends JpaRepository<Task, UUID> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Task t WHERE t.id = :id")
+    Optional<Task> findByIdForUpdate(@Param("id") UUID id);
 
     boolean existsByTitleAndCreatedByOverseer_EmailIgnoreCase(String title, String overseerEmail);
 

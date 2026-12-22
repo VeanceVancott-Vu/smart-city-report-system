@@ -49,8 +49,8 @@ class Thresholds:
 
 
 THRESHOLDS = {
-    Context.CITIZEN_BEFORE: Thresholds(640, 480, 35.0, 65.0, 3.0, 0.008),
-    Context.STAFF_AFTER: Thresholds(800, 600, 55.0, 85.0, 3.5, 0.012),
+    Context.CITIZEN_BEFORE: Thresholds(320, 240, 35.0, 65.0, 3.0, 0.008),
+    Context.STAFF_AFTER: Thresholds(480, 360, 55.0, 85.0, 3.5, 0.012),
 }
 
 

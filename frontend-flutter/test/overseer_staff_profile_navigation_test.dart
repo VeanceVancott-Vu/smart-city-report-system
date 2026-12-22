@@ -69,7 +69,11 @@ void main() {
     final staffButton = find.byKey(
       const Key('overseerTaskAssignedStaffProfileButton'),
     );
-    await tester.scrollUntilVisible(staffButton, 200);
+    await tester.scrollUntilVisible(
+      staffButton,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(staffButton);
     await tester.pumpAndSettle();
 
@@ -94,7 +98,11 @@ void main() {
     final staffButton = find.byKey(
       const Key('overseerReportAssignedStaffProfileButton'),
     );
-    await tester.scrollUntilVisible(staffButton, 200);
+    await tester.scrollUntilVisible(
+      staffButton,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(staffButton);
     await tester.pumpAndSettle();
 

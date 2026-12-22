@@ -70,6 +70,12 @@ public class Task {
     @Column(name = "staff_note", columnDefinition = "text")
     private String staffNote;
 
+    @Column(name = "denial_reason", columnDefinition = "text")
+    private String denialReason;
+
+    @Column(name = "work_attempt_id")
+    private UUID workAttemptId;
+
     @Column(name = "ai_confidence_score")
     private Double aiConfidenceScore;
 
@@ -182,6 +188,7 @@ public class Task {
 
     public void start(Instant now) {
         status = TaskStatus.IN_PROGRESS;
+        workAttemptId = UUID.randomUUID();
         startedAt = now;
         submittedAt = null;
         reviewedAt = null;
@@ -203,7 +210,7 @@ public class Task {
     }
 
     public void deny(Instant now, String overseerNote) {
-        description = overseerNote.trim();
+        denialReason = overseerNote.trim();
         status = TaskStatus.DENIED;
         reviewedAt = now;
     }
@@ -277,6 +284,10 @@ public class Task {
     public String getStaffNote() {
         return staffNote;
     }
+
+    public String getDenialReason() { return denialReason; }
+
+    public UUID getWorkAttemptId() { return workAttemptId; }
 
     public Double getAiConfidenceScore() {
         return aiConfidenceScore;

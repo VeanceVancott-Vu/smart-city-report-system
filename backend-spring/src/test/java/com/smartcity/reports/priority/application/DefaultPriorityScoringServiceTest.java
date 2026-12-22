@@ -34,36 +34,36 @@ class DefaultPriorityScoringServiceTest {
     void storesOnlyScoresWithinZeroToOneHundred() {
         UUID reportId = UUID.randomUUID();
         Report report = report(reportId, 17);
-        when(reportRepository.findAllById(List.of(reportId))).thenReturn(List.of(report));
+        when(persistenceService.claim(reportId)).thenReturn(new PriorityPredictionPersistenceService.Work(report,0,reportId));
         when(priorityScoringClient.calculatePriorities(any())).thenReturn(List.of(prediction(reportId, 85)));
 
         service().recalculate(reportId);
 
-        verify(persistenceService).persist(prediction(reportId, 85));
+        verify(persistenceService).persist(prediction(reportId, 85),0,reportId);
     }
 
     @Test
     void keepsStoredScoreWhenFastApiFails() {
         UUID reportId = UUID.randomUUID();
         Report report = report(reportId, 64);
-        when(reportRepository.findAllById(List.of(reportId))).thenReturn(List.of(report));
+        when(persistenceService.claim(reportId)).thenReturn(new PriorityPredictionPersistenceService.Work(report,0,reportId));
         when(priorityScoringClient.calculatePriorities(any())).thenThrow(new IllegalStateException("unavailable"));
 
         service().recalculate(reportId);
 
-        verify(persistenceService, never()).persist(any());
+        verify(persistenceService, never()).persist(any(), org.mockito.ArgumentMatchers.anyLong(), any());
     }
 
     @Test
     void ignoresInvalidClientScores() {
         UUID reportId = UUID.randomUUID();
         Report report = report(reportId, 64);
-        when(reportRepository.findAllById(List.of(reportId))).thenReturn(List.of(report));
+        when(persistenceService.claim(reportId)).thenReturn(new PriorityPredictionPersistenceService.Work(report,0,reportId));
         when(priorityScoringClient.calculatePriorities(any())).thenReturn(List.of(prediction(reportId, 101)));
 
         service().recalculate(reportId);
 
-        verify(persistenceService, never()).persist(any());
+        verify(persistenceService, never()).persist(any(), org.mockito.ArgumentMatchers.anyLong(), any());
     }
 
     private DefaultPriorityScoringService service() {

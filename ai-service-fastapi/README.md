@@ -69,7 +69,7 @@ pip install -r requirements.txt
 Run the service:
 
 ```bash
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 --env-file ../.env
 ```
 
 Open the API docs at:
@@ -80,13 +80,17 @@ http://127.0.0.1:8000/docs
 
 ## Example Requests
 
-Verify before and after photos:
-
-```bash
-curl -X POST http://127.0.0.1:8000/ai/verify-before-after ^
-  -H "Content-Type: application/json" ^
-  -d "{\"beforeImageUrl\":\"https://example.test/before.jpg\",\"afterImageUrl\":\"https://example.test/after.jpg\"}"
-```
+Verify before and after photos using `POST /ai/verify-before-after`.
+Spring sends JSON with `category`, `description`, `beforeImage` and
+`afterImage`. Each image field contains base64-encoded image bytes.
+The service decodes and resizes the images, then supplies them to the configured
+vision model. Set `AI_VISION_API_URL` to the full Chat Completions endpoint,
+`AI_VISION_MODEL` to an available vision-capable model supporting JSON mode,
+and `AI_VISION_API_KEY` if the provider requires authentication.
+The response contains `model` and three criteria (`location`, `resolution`,
+`quality`), each with an `outcome` of PASS, FAIL or INSUFFICIENT_EVIDENCE and a
+short `reason`. The endpoint returns an error if the provider is unavailable
+or unconfigured. Spring applies its own review-priority rules and workflow.
 
 Generate mock hotspots:
 

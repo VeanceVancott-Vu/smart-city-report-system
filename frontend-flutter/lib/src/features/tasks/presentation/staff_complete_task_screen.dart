@@ -19,6 +19,7 @@ class _StaffCompleteTaskScreenState extends State<StaffCompleteTaskScreen> {
   final _staffNoteController = TextEditingController();
   bool _isSaving = false;
   String? _taskId;
+  String? _workAttemptId;
   bool _didReadArgs = false;
 
   @override
@@ -31,6 +32,7 @@ class _StaffCompleteTaskScreenState extends State<StaffCompleteTaskScreen> {
     final arguments = ModalRoute.of(context)?.settings.arguments;
     if (arguments is Map) {
       _taskId = arguments['taskId'] as String?;
+      _workAttemptId = arguments['workAttemptId'] as String?;
     } else {
       _taskId = arguments as String?;
     }
@@ -59,6 +61,7 @@ class _StaffCompleteTaskScreenState extends State<StaffCompleteTaskScreen> {
     try {
       final draft = TaskCompletionDraft(
         staffNote: _nullableText(_staffNoteController),
+        workAttemptId: _workAttemptId,
       );
       final task = await widget.taskApiService.completeTask(taskId, draft);
       if (!mounted) {
@@ -271,6 +274,7 @@ class _StaffCompleteTaskScreenState extends State<StaffCompleteTaskScreen> {
                   SizedBox(
                     height: 56,
                     child: FilledButton.icon(
+                      key: const Key('submitTaskCompletionButton'),
                       onPressed: _isSaving ? null : _completeTask,
                       icon: _isSaving
                           ? const SizedBox.square(

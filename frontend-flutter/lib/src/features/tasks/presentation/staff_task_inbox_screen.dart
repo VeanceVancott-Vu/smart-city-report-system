@@ -1372,7 +1372,11 @@ class _TaskLinkedReportRow extends StatelessWidget {
                       _ReportStatusPill(status: report.status),
                       _TaskChip(
                         icon: Icons.trending_up,
-                        label: context.l10n.priorityValue(report.priorityScore),
+                        label: prioritySnapshotLabel(
+                          context,
+                          report.priorityScore,
+                          report.priorityCalculationStatus,
+                        ),
                       ),
                     ],
                   ),

@@ -25,9 +25,9 @@ abstract class TaskApiService {
 
   Future<Task> completeTask(String id, TaskCompletionDraft draft);
 
-  Future<Task> approveTask(String id);
+  Future<Task> approveTask(String id, {String? submissionId});
 
-  Future<Task> denyTask(String id, String note);
+  Future<Task> denyTask(String id, String note, {String? submissionId});
 
   Future<Task> closeTask(String id);
 
@@ -129,14 +129,14 @@ class BackendTaskApiService extends ApiService implements TaskApiService {
   }
 
   @override
-  Future<Task> approveTask(String id) async {
-    return _patchTask('/api/tasks/$id/approve');
+  Future<Task> approveTask(String id, {String? submissionId}) async {
+    return _patchTask(_reviewPath(id, 'approve', submissionId));
   }
 
   @override
-  Future<Task> denyTask(String id, String note) async {
+  Future<Task> denyTask(String id, String note, {String? submissionId}) async {
     final response = await _client.patch(
-      _uri('/api/tasks/$id/deny'),
+      _uri(_reviewPath(id, 'deny', submissionId)),
       headers: await _headers(),
       body: jsonEncode(<String, Object?>{'note': note}),
     );
@@ -168,6 +168,9 @@ class BackendTaskApiService extends ApiService implements TaskApiService {
     _ensureSuccess(response);
     return Task.fromJson(_decodeMap(response.body));
   }
+
+  String _reviewPath(String id, String action, String? submissionId) =>
+      '/api/tasks/$id/$action${submissionId == null ? '' : '?submissionId=${Uri.encodeQueryComponent(submissionId)}'}';
 
   Uri _uri(String path) {
     final cleanBaseUrl = baseUrl.endsWith('/')
@@ -363,7 +366,7 @@ class MockTaskApiService extends ApiService implements TaskApiService {
   }
 
   @override
-  Future<Task> approveTask(String id) async {
+  Future<Task> approveTask(String id, {String? submissionId}) async {
     await Future<void>.delayed(const Duration(milliseconds: 100));
     final index = _taskIndex(id);
     final task = _tasks[index];
@@ -382,7 +385,7 @@ class MockTaskApiService extends ApiService implements TaskApiService {
   }
 
   @override
-  Future<Task> denyTask(String id, String note) async {
+  Future<Task> denyTask(String id, String note, {String? submissionId}) async {
     await Future<void>.delayed(const Duration(milliseconds: 100));
     final index = _taskIndex(id);
     final task = _tasks[index];
@@ -396,7 +399,7 @@ class MockTaskApiService extends ApiService implements TaskApiService {
       throw const TaskApiException('A denial note is required.');
     }
     final updated = task.copyWith(
-      description: trimmedNote,
+      denialReason: trimmedNote,
       status: TaskStatus.denied,
       reviewedAt: DateTime.now(),
       updatedAt: DateTime.now(),

@@ -26,6 +26,7 @@ class OverseerReportDashboardScreenState
   late Future<List<Report>> _reportsFuture;
   late final ScrollController _scrollController;
   bool _showHeader = true;
+  bool _includeCancelled = false;
   double _lastOffset = 0;
 
   @override
@@ -67,15 +68,14 @@ class OverseerReportDashboardScreenState
   }
 
   Future<void> _openReport(String reportId) async {
-    final changed = await Navigator.of(
+    await Navigator.of(
       context,
     ).pushNamed(AppRoutes.overseerReportDetail, arguments: reportId);
     if (!mounted) {
       return;
     }
-    if (changed == true) {
-      setState(refresh);
-    }
+    _selectedReportIds.clear();
+    setState(refresh);
   }
 
   Future<void> _createTaskFromSelection() async {
@@ -109,7 +109,11 @@ class OverseerReportDashboardScreenState
       child: FutureBuilder<List<Report>>(
         future: _reportsFuture,
         builder: (context, snapshot) {
-          final reports = snapshot.data ?? const <Report>[];
+          final reports = (snapshot.data ?? const <Report>[])
+              .where(
+                (r) => _includeCancelled || r.status != ReportStatus.cancelled,
+              )
+              .toList();
           return Column(
             children: [
               AnimatedAlign(
@@ -129,6 +133,19 @@ class OverseerReportDashboardScreenState
                           : _createTaskFromSelection,
                     ),
                   ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Text(ReportStatus.cancelled.localizedLabel(context)),
+                    Switch(
+                      value: _includeCancelled,
+                      onChanged: (value) =>
+                          setState(() => _includeCancelled = value),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -398,7 +415,9 @@ class _ReportTile extends StatelessWidget {
                   const Spacer(),
                   Checkbox(
                     value: selected,
-                    onChanged: (v) => onSelected(v ?? false),
+                    onChanged: report.status == ReportStatus.submitted
+                        ? (v) => onSelected(v ?? false)
+                        : null,
                   ),
                 ],
               ),
@@ -458,7 +477,11 @@ class _ReportTile extends StatelessWidget {
                   Expanded(
                     child: _MetaChip(
                       icon: Icons.trending_up,
-                      label: context.l10n.priorityValue(report.priorityScore),
+                      label: prioritySnapshotLabel(
+                        context,
+                        report.priorityScore,
+                        report.priorityCalculationStatus,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),

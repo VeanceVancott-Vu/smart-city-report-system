@@ -12,11 +12,15 @@ import org.springframework.stereotype.Component;
 public class ReportMapper {
 
     ReportResponse toResponse(Report report) {
-        return toResponse(report, null);
+        return toResponse(report, null, null);
     }
 
     ReportResponse toResponse(Report report, User assignedStaff) {
-        User creator = report.getCreatedBy();
+        return toResponse(report, assignedStaff, null);
+    }
+
+    ReportResponse toResponse(Report report, User assignedStaff, User viewer) {
+        User creator = maySeeCreator(report, viewer) ? report.getCreatedBy() : null;
         return new ReportResponse(
                 report.getId(),
                 report.getTitle(),
@@ -44,7 +48,12 @@ public class ReportMapper {
                 report.getPriorityConfirmationStatus(), report.getConfirmedPriorityLevel(),
                 report.getPriorityConfirmedBy() == null ? null : report.getPriorityConfirmedBy().getId(),
                 report.getPriorityConfirmedBy() == null ? null : report.getPriorityConfirmedBy().getFullName(),
-                report.getPriorityConfirmedAt(), report.getPriorityOverrideReason()
+                report.getPriorityConfirmedAt(), report.getPriorityOverrideReason(),
+                isMine(report, viewer), canUpvote(report, viewer),
+                viewer != null && (isMine(report, viewer) || viewer.getRole() == com.smartcity.reports.user.domain.UserRole.OVERSEER)
+                    && report.getStatus() == com.smartcity.reports.report.domain.ReportStatus.SUBMITTED && report.getLinkedTaskId() == null,
+                report.getCancelledAt(), report.getCancelReason(), report.getPriorityRevision(),
+                report.getPriorityAppliedRevision(), report.getPriorityCalculationStatus()
         );
     }
 
@@ -54,7 +63,19 @@ public class ReportMapper {
                 : new UserSummaryResponse(user.getId(), user.getDisplayName(), user.getRole());
     }
 
-    ReportMapPinResponse toMapPinResponse(Report report) {
+    private boolean isMine(Report report, User viewer) {
+        return viewer != null && report.getCreatedBy().getId().equals(viewer.getId());
+    }
+    private boolean maySeeCreator(Report report, User viewer) {
+        return !report.isAnonymous() || isMine(report, viewer) ||
+            (viewer != null && viewer.getRole() == com.smartcity.reports.user.domain.UserRole.OVERSEER);
+    }
+    private boolean canUpvote(Report report, User viewer) {
+        return viewer != null && viewer.getRole() == com.smartcity.reports.user.domain.UserRole.CITIZEN
+            && !isMine(report, viewer) && report.getStatus() == com.smartcity.reports.report.domain.ReportStatus.SUBMITTED;
+    }
+    ReportMapPinResponse toMapPinResponse(Report report) { return toMapPinResponse(report, null); }
+    ReportMapPinResponse toMapPinResponse(Report report, User viewer) {
         return new ReportMapPinResponse(
                 report.getId(),
                 report.getTitle(),
@@ -64,7 +85,8 @@ public class ReportMapper {
                 report.getLongitude(),
                 report.getUpvoteCount(),
                 report.getPriorityScore(),
-                report.getCreatedBy().getId()
+                maySeeCreator(report, viewer) ? report.getCreatedBy().getId() : null,
+                isMine(report, viewer), canUpvote(report, viewer), report.getPriorityCalculationStatus(), report.getPriorityRevision()
         );
     }
 
@@ -73,7 +95,8 @@ public class ReportMapper {
                 report.getId(),
                 report.getUpvoteCount(),
                 report.getPriorityScore(),
-                hasUpvoted
+                hasUpvoted, report.getPriorityLevel(), report.getPriorityRevision(),
+                report.getPriorityAppliedRevision(), report.getPriorityCalculationStatus()
         );
     }
 }

@@ -123,6 +123,50 @@ public class Report {
     @JoinColumn(name = "created_by_user_id", nullable = false)
     private User createdBy;
 
+    @Column(name = "cancelled_at") private Instant cancelledAt;
+    @Column(name = "cancelled_by") private UUID cancelledBy;
+    @Column(name = "cancel_reason") private String cancelReason;
+    @Column(name = "priority_revision", nullable = false) private long priorityRevision;
+    @Column(name = "priority_applied_revision", nullable = false) private long priorityAppliedRevision;
+    @Column(name = "priority_calculation_status", nullable = false) private String priorityCalculationStatus = "CURRENT";
+
+    public void cancel(User actor, String reason, Instant now) {
+        if (status == ReportStatus.CANCELLED) return;
+        if (status != ReportStatus.SUBMITTED || linkedTaskId != null)
+            throw new IllegalArgumentException("Only unassigned submitted reports can be cancelled");
+        cancel(); cancelledBy = actor.getId(); cancelledAt = now;
+        cancelReason = reason == null || reason.isBlank() ? null : reason.trim();
+
+    }
+    public Instant getCancelledAt() { return cancelledAt; }
+    public UUID getCancelledBy() { return cancelledBy; }
+    public String getCancelReason() { return cancelReason; }
+    public long getPriorityRevision() { return priorityRevision; }
+    public long getPriorityAppliedRevision() { return priorityAppliedRevision; }
+    public String getPriorityCalculationStatus() { return priorityCalculationStatus; }
+    @Column(name = "priority_claim_token") private UUID priorityClaimToken;
+    @Column(name = "priority_claim_revision") private Long priorityClaimRevision;
+    @Column(name = "priority_claim_until") private Instant priorityClaimUntil;
+    public UUID claimPriority(Instant now) {
+        if (status != ReportStatus.SUBMITTED && status != ReportStatus.IN_PROGRESS) return null;
+        if (priorityClaimUntil != null && priorityClaimUntil.isAfter(now) &&
+            priorityClaimRevision != null && priorityClaimRevision == priorityRevision) return null;
+        priorityClaimToken = UUID.randomUUID(); priorityClaimRevision = priorityRevision;
+        priorityClaimUntil = now.plusSeconds(120); priorityCalculationStatus = "PENDING";
+        return priorityClaimToken;
+    }
+    public boolean matchesPriorityClaim(long revision, UUID token) {
+        return priorityRevision == revision && java.util.Objects.equals(token, priorityClaimToken)
+            && (status == ReportStatus.SUBMITTED || status == ReportStatus.IN_PROGRESS);
+    }
+    public void releasePriorityClaim() { priorityClaimToken = null; priorityClaimUntil = null; }
+    public void requestPriorityRecalculation() { priorityRevision++; priorityCalculationStatus = "PENDING"; }
+    public void priorityCalculationFinished(long revision, String state) {
+        if (revision != priorityRevision) return;
+        priorityCalculationStatus = state;
+        if ("CURRENT".equals(state)) priorityAppliedRevision = revision;
+    }
+
     protected Report() {
     }
 
@@ -193,23 +237,31 @@ public class Report {
     }
 
     public void cancel() {
-        status = ReportStatus.CANCELLED;
+        if (status != ReportStatus.CANCELLED) {
+            status = ReportStatus.CANCELLED;
+            priorityRevision++; priorityCalculationStatus = "STALE";
+        }
     }
 
     public void markInProgress() {
         if (status == ReportStatus.SUBMITTED) {
             status = ReportStatus.IN_PROGRESS;
+            priorityRevision++; priorityCalculationStatus = "STALE";
         }
     }
 
     public void reopen() {
         if (status == ReportStatus.IN_PROGRESS) {
             status = ReportStatus.SUBMITTED;
+            requestPriorityRecalculation();
         }
     }
 
     public void fix() {
-        status = ReportStatus.FIXED;
+        if (status != ReportStatus.FIXED) {
+            status = ReportStatus.FIXED;
+            priorityRevision++; priorityCalculationStatus = "STALE";
+        }
     }
 
     public void linkToTask(UUID taskId) {
