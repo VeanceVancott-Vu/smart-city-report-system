@@ -123,8 +123,9 @@ public class ReportService {
         );
 
         Report savedReport = reportRepository.save(report);
+        savedReport.requestPriorityRecalculation();
         publishPriorityRecalculation(savedReport.getId());
-        return toResponse(savedReport);
+        return toResponse(savedReport, currentUser);
     }
 
     @Transactional
@@ -148,7 +149,7 @@ public class ReportService {
         }
         List<ReportResponse> responses = reports
                 .stream()
-                .map(this::toResponse)
+                .map(report -> toResponse(report, currentUser))
                 .toList();
         return new ReportListResponse(responses);
     }
@@ -158,13 +159,13 @@ public class ReportService {
         requireAuthenticated(currentUser);
         Report report = getReportEntity(id);
         ensureCanView(report, currentUser);
-        return toResponse(report);
+        return toResponse(report, currentUser);
     }
 
     @Transactional
     public ReportResponse updateReport(UUID id, UpdateReportRequest request, User currentUser) {
         requireAuthenticated(currentUser);
-        Report report = getReportEntity(id);
+        Report report = getLockedReport(id);
         ensureCanEdit(report, currentUser);
         String previousBeforePhotoUrl = report.getBeforePhotoUrl();
         ensureBeforePhotoCanBeReplaced(report, request.beforePhotoUrl());
@@ -182,8 +183,9 @@ public class ReportService {
             reportRepository.flush();
             fileReferenceCleanupService.deleteIfUnused(previousBeforePhotoUrl, report.getId());
         }
+        report.requestPriorityRecalculation();
         publishPriorityRecalculation(report.getId());
-        return toResponse(report);
+        return toResponse(report, currentUser);
     }
 
     @Transactional
@@ -196,20 +198,20 @@ public class ReportService {
         requireStaff(currentUser);
 
         Task task = lockStaffPhotoTask(id, currentUser);
-        Report report = getReportEntity(id);
+        Report report = getLockedReport(id);
         ensureLinkedToTask(report, task);
         fileStorageService.validateReportAfter(request.afterPhotoUrl().trim(), currentUser, task.getStartedAt());
-        return replaceAfterPhoto(report, request.afterPhotoUrl().trim());
+        return replaceAfterPhoto(report, request.afterPhotoUrl().trim(), currentUser);
     }
 
-    private ReportResponse replaceAfterPhoto(Report report, String url) {
+    private ReportResponse replaceAfterPhoto(Report report, String url, User currentUser) {
         String previousAfterPhotoUrl = report.getAfterPhotoUrl();
         report.updateAfterPhoto(url);
         if (!Objects.equals(previousAfterPhotoUrl, report.getAfterPhotoUrl())) {
             reportRepository.flush();
             fileReferenceCleanupService.deleteIfUnused(previousAfterPhotoUrl, report.getId());
         }
-        return toResponse(report);
+        return toResponse(report, currentUser);
     }
     @Transactional
     public ReportResponse uploadAfterPhoto(
@@ -221,7 +223,7 @@ public class ReportService {
         requireStaff(currentUser);
 
         Task task = lockStaffPhotoTask(id, currentUser);
-        Report report = getReportEntity(id);
+        Report report = getLockedReport(id);
         ensureLinkedToTask(report, task);
         if (fileStorageService == null) {
             throw new IllegalStateException("File storage is not configured");
@@ -229,7 +231,7 @@ public class ReportService {
 
         FileUploadResponse uploaded = fileStorageService.uploadReportAfter(file, currentUser);
         try {
-            return replaceAfterPhoto(report, uploaded.fileUrl());
+            return replaceAfterPhoto(report, uploaded.fileUrl(), currentUser);
         } catch (RuntimeException exception) {
             try {
                 fileStorageService.delete(uploaded.fileUrl());
@@ -242,26 +244,15 @@ public class ReportService {
 
 
     @Transactional
-    public ReportResponse cancelReport(UUID id, User currentUser) {
+    public ReportResponse cancelReport(UUID id, User currentUser) { return cancelReport(id, null, currentUser); }
+
+    @Transactional
+    public ReportResponse cancelReport(UUID id, String reason, User currentUser) {
         requireAuthenticated(currentUser);
-        if (currentUser.getRole() == UserRole.OVERSEER && taskRepository != null) {
-            reportRepository.findLinkedTaskId(id).ifPresent(taskId -> {
-                Task task = taskRepository.findByIdForUpdate(taskId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Linked task not found: " + taskId));
-                if (task.getStatus() == TaskStatus.DONE || task.getStatus() == TaskStatus.PENDING_REVIEW) {
-                    throw new IllegalArgumentException("Cannot remove a report while the task is awaiting review");
-                }
-            });
-        }
-        Report report = getReportEntity(id);
+        Report report = getLockedReport(id);
         ensureCanCancel(report, currentUser);
-        String beforePhotoUrl = report.getBeforePhotoUrl();
-        String afterPhotoUrl = report.getAfterPhotoUrl();
-        reportRepository.delete(report);
-        reportRepository.flush();
-        fileReferenceCleanupService.deleteIfUnused(beforePhotoUrl, report.getId());
-        fileReferenceCleanupService.deleteIfUnused(afterPhotoUrl, report.getId());
-        return toResponse(report);
+        report.cancel(currentUser, reason, java.time.Instant.now());
+        return toResponse(report, currentUser);
     }
 
     @Transactional
@@ -271,16 +262,18 @@ public class ReportService {
             throw new AccessDeniedException("Only overseers can fix reports");
         }
 
-        Report report = getReportEntity(id);
+        Report report = getLockedReport(id);
+        if (report.getLinkedTaskId() != null) throw new IllegalArgumentException("Review the current task instead of fixing its report directly");
+        if (report.getStatus() == ReportStatus.CANCELLED) throw new IllegalArgumentException("Cancelled reports cannot be fixed");
         report.fix();
-        return toResponse(report);
+        return toResponse(report, currentUser);
     }
 
     @Transactional
     public ReportUpvoteResponse upvoteReport(UUID id, User currentUser) {
         requireAuthenticated(currentUser);
         requireCitizen(currentUser, "Only citizens can upvote reports");
-        Report report = getReportEntity(id);
+        Report report = getLockedReport(id);
         ensureCanReceiveUpvote(report);
         if (isOwner(report, currentUser)) {
             throw new IllegalArgumentException("Creators cannot upvote their own reports");
@@ -288,6 +281,7 @@ public class ReportService {
 
         int inserted = reportUpvoteRepository.insertIfAbsent(id, currentUser.getId());
         if (inserted == 1) {
+            report.requestPriorityRecalculation();
             publishPriorityRecalculation(report.getId());
         }
         return syncUpvoteSummary(report, true);
@@ -297,8 +291,13 @@ public class ReportService {
     public ReportUpvoteResponse removeUpvote(UUID id, User currentUser) {
         requireAuthenticated(currentUser);
         requireCitizen(currentUser, "Only citizens can remove report upvotes");
-        Report report = getReportEntity(id);
-        reportUpvoteRepository.deleteByReport_IdAndUser_Id(id, currentUser.getId());
+        Report report = getLockedReport(id);
+        ensureCanView(report, currentUser);
+        ensureCanReceiveUpvote(report);
+        if (reportUpvoteRepository.deleteByReport_IdAndUser_Id(id, currentUser.getId()) > 0) {
+            report.requestPriorityRecalculation();
+            publishPriorityRecalculation(report.getId());
+        }
         return syncUpvoteSummary(report, false);
     }
 
@@ -319,7 +318,7 @@ public class ReportService {
             reports = reportRepository.findWithinBounds(minLat, minLng, maxLat, maxLng);
         }
         return reports.stream()
-                .map(reportMapper::toMapPinResponse)
+                .map(report -> reportMapper.toMapPinResponse(report, currentUser))
                 .toList();
     }
 
@@ -346,12 +345,16 @@ public class ReportService {
         };
     }
 
+    private Report getLockedReport(UUID id) {
+        return reportRepository.findByIdForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Report not found: " + id));
+    }
+
     private Report getReportEntity(UUID id) {
         return reportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found: " + id));
     }
 
-    private ReportResponse toResponse(Report report) {
+    private ReportResponse toResponse(Report report, User currentUser) {
         User assignedStaff = null;
         UUID linkedTaskId = report.getLinkedTaskId();
         if (taskRepository != null && linkedTaskId != null) {
@@ -359,7 +362,7 @@ public class ReportService {
                     .map(Task::getAssignedStaff)
                     .orElse(null);
         }
-        return reportMapper.toResponse(report, assignedStaff);
+        return reportMapper.toResponse(report, assignedStaff, currentUser);
     }
 
     private ReportUpvoteResponse syncUpvoteSummary(Report report, boolean hasUpvoted) {
@@ -395,6 +398,7 @@ public class ReportService {
     }
 
     private void ensureCanEdit(Report report, User currentUser) {
+        if (report.getStatus() == ReportStatus.CANCELLED) throw new IllegalArgumentException("Cancelled reports cannot be edited");
         if (currentUser.getRole() == UserRole.OVERSEER) {
             return;
         }
@@ -440,15 +444,12 @@ public class ReportService {
     }
 
     private void ensureCanCancel(Report report, User currentUser) {
-        if (currentUser.getRole() == UserRole.OVERSEER) {
-            return;
-        }
-        if (currentUser.getRole() == UserRole.CITIZEN
-                && isOwner(report, currentUser)
-                && report.getStatus() == ReportStatus.SUBMITTED) {
-            return;
-        }
-        throw new AccessDeniedException("Report cannot be cancelled by this user");
+        if (currentUser.getRole() != UserRole.OVERSEER &&
+            !(currentUser.getRole() == UserRole.CITIZEN && isOwner(report, currentUser)))
+            throw new AccessDeniedException("Report cannot be cancelled by this user");
+        if (report.getStatus() != ReportStatus.CANCELLED &&
+            (report.getStatus() != ReportStatus.SUBMITTED || report.getLinkedTaskId() != null))
+            throw new IllegalArgumentException("Only unassigned submitted reports can be cancelled");
     }
 
     private boolean isOwner(Report report, User currentUser) {

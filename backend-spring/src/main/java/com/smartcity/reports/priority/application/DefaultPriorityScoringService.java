@@ -49,20 +49,25 @@ public class DefaultPriorityScoringService implements PriorityScoringService {
     }
 
     private void recalculateSingleBatch(List<UUID> reportIds) {
-        List<Report> reports = reportRepository.findAllById(reportIds);
-        if (reports.isEmpty()) {
-            return;
-        }
-
+        var works = reportIds.stream().map(persistenceService::claim).filter(java.util.Objects::nonNull).toList();
+        if (works.isEmpty()) return;
+        var remaining = new java.util.HashMap<UUID,PriorityPredictionPersistenceService.Work>();
+        works.forEach(w -> remaining.put(w.report().getId(),w));
         try {
-            priorityScoringClient.calculatePriorities(List.copyOf(reports)).stream()
-                    .filter(prediction -> prediction.priorityScore() >= 0 && prediction.priorityScore() <= 100
-                            && prediction.priorityLevel() != null
-                            && prediction.modelVersion() != null && !prediction.modelVersion().isBlank())
-                    .forEach(persistenceService::persist);
+            // Claims have committed. No database lock is held across the network request.
+            for (var prediction : priorityScoringClient.calculatePriorities(works.stream().map(PriorityPredictionPersistenceService.Work::report).toList())) {
+                var work = remaining.get(prediction.reportId());
+                if (work != null && prediction.priorityScore() >= 0 && prediction.priorityScore() <= 100
+                    && prediction.priorityLevel() != null && prediction.modelVersion() != null && !prediction.modelVersion().isBlank()) {
+                    persistenceService.persist(prediction,work.revision(),work.token());
+                    remaining.remove(prediction.reportId());
+                }
+            }
         } catch (RuntimeException exception) {
-            LOGGER.warn("Priority recalculation failed for {} report(s); keeping stored scores", reports.size(), exception);
+            LOGGER.warn("Priority calculation failed; keeping stored scores", exception);
+        } finally {
+            String state = priorityScoringClient.enabled() ? "FAILED" : "DISABLED";
+            remaining.values().forEach(w -> persistenceService.failed(w,state));
         }
     }
-
 }

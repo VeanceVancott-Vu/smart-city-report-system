@@ -39,7 +39,10 @@ public record ReportResponse(
         UUID priorityConfirmedByUserId,
         String priorityConfirmedByName,
         Instant priorityConfirmedAt,
-        String priorityOverrideReason
+        String priorityOverrideReason,
+        boolean isMine, boolean canUpvote, boolean canCancel,
+        Instant cancelledAt, String cancelReason,
+        long priorityRevision, long priorityAppliedRevision, String priorityCalculationStatus
 ) {
 
     public ReportResponse(
@@ -77,7 +80,7 @@ public record ReportResponse(
                 createdAt,
                 updatedAt,
                 createdBy,
-                null, null, null, null, null, null, false, PriorityConfirmationStatus.UNREVIEWED, null, null, null, null, null
+                null, null, null, null, null, null, false, PriorityConfirmationStatus.UNREVIEWED, null, null, null, null, null, false, false, false, null, null, 0, 0, "CURRENT"
         );
     }
 
@@ -115,7 +118,7 @@ public record ReportResponse(
                 createdAt,
                 updatedAt,
                 createdBy,
-                null, null, null, null, null, null, false, PriorityConfirmationStatus.UNREVIEWED, null, null, null, null, null
+                null, null, null, null, null, null, false, PriorityConfirmationStatus.UNREVIEWED, null, null, null, null, null, false, false, false, null, null, 0, 0, "CURRENT"
         );
     }
 }

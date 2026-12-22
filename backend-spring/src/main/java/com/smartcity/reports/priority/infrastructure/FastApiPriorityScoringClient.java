@@ -55,14 +55,18 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
         this.spatialFeatureService = spatialFeatureService;
     }
 
+    @Override public boolean enabled() { return enabled; }
+
     @Override
     public List<PriorityPrediction> calculatePriorities(List<Report> reports) {
         if (!enabled || reports.isEmpty()) {
             return List.of();
         }
 
+        var spatial = spatialFeatureService == null ? Map.<UUID,PrioritySpatialFeatures>of()
+            : spatialFeatureService.featuresFor(reports.stream().map(Report::getId).toList());
         List<PriorityReportRequest> reportRequests = reports.stream()
-                .map(report -> PriorityReportRequest.from(report, featuresFor(report.getId())))
+                .map(report -> PriorityReportRequest.from(report, spatial.getOrDefault(report.getId(), PrioritySpatialFeatures.unavailable())))
                 .toList();
         PriorityBatchRequest request = new PriorityBatchRequest(reportRequests);
 
@@ -80,14 +84,6 @@ public class FastApiPriorityScoringClient implements PriorityScoringClient {
             );
             return List.of();
         }
-    }
-
-    private PrioritySpatialFeatures featuresFor(UUID reportId) {
-        if (spatialFeatureService == null) {
-            return PrioritySpatialFeatures.unavailable();
-        }
-        PrioritySpatialFeatures features = spatialFeatureService.featuresFor(reportId);
-        return features == null ? PrioritySpatialFeatures.unavailable() : features;
     }
 
     private static RestClient createRestClient(

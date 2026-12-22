@@ -553,7 +553,7 @@ class TaskServiceTest {
     }
 
     @Test
-    void overseerCanDeleteTaskAndUnlinkReports() {
+    void deletionPreservesTaskWithAssignmentHistory() {
         User overseer = user(UserRole.OVERSEER);
         User staff = user(UserRole.STAFF);
         Report report = reportFor(user(UserRole.CITIZEN));
@@ -567,11 +567,10 @@ class TaskServiceTest {
 
         when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
-        taskService.deleteTask(taskId, overseer);
-
-        assertThat(task.getReports()).isEmpty();
-        assertThat(report.getLinkedTaskId()).isNull();
-        verify(taskRepository).delete(task);
+        assertThatThrownBy(() -> taskService.deleteTask(taskId, overseer)).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("history");
+        assertThat(task.getReports()).contains(report);
+        assertThat(report.getLinkedTaskId()).isEqualTo(taskId);
+        verify(taskRepository,never()).delete(any());
     }
 
     @Test
@@ -622,6 +621,28 @@ class TaskServiceTest {
         User user = new User(role.name().toLowerCase() + "@example.local", role.name(), "hash", role);
         user.setId(UUID.randomUUID());
         return user;
+    }
+
+    @Test
+    void cancellationReopensOnlyCurrentInProgressReportsAndPreservesHistory() {
+        User overseer=user(UserRole.OVERSEER);var task=taskFor(overseer,user(UserRole.STAFF));task.setId(UUID.randomUUID());
+        var current=reportFor(user(UserRole.CITIZEN));current.setId(UUID.randomUUID());current.linkToTask(task.getId());task.linkReport(current);
+        var fixed=reportFor(user(UserRole.CITIZEN));fixed.setId(UUID.randomUUID());fixed.linkToTask(task.getId());fixed.fix();task.linkReport(fixed);
+        var reassigned=reportFor(user(UserRole.CITIZEN));reassigned.setId(UUID.randomUUID());UUID newer=UUID.randomUUID();reassigned.linkToTask(newer);task.linkReport(reassigned);
+        when(taskRepository.findByIdForUpdate(task.getId())).thenReturn(Optional.of(task));
+        taskService.cancelTask(task.getId(),overseer);taskService.cancelTask(task.getId(),overseer);
+        assertThat(current.getStatus()).isEqualTo(ReportStatus.SUBMITTED);assertThat(current.getLinkedTaskId()).isNull();
+        assertThat(fixed.getStatus()).isEqualTo(ReportStatus.FIXED);assertThat(reassigned.getLinkedTaskId()).isEqualTo(newer);
+        assertThat(task.getReports()).isEmpty();assertThat(task.getStatus()).isEqualTo(TaskStatus.CANCELLED);
+        verify(submissions,times(3)).unlinked(any(),any(),any(),org.mockito.ArgumentMatchers.eq("TASK_CANCELLED"),any());
+    }
+    @Test
+    void cannotCancelTaskAwaitingReviewOrAlreadyApproved() {
+        var overseer=user(UserRole.OVERSEER);var task=taskFor(overseer,user(UserRole.STAFF));task.setId(UUID.randomUUID());task.start(NOW);task.complete(NOW,"done");
+        when(taskRepository.findByIdForUpdate(task.getId())).thenReturn(Optional.of(task));
+        assertThatThrownBy(()->taskService.cancelTask(task.getId(),overseer)).isInstanceOf(IllegalArgumentException.class);
+        task.approve(NOW);
+        assertThatThrownBy(()->taskService.cancelTask(task.getId(),overseer)).isInstanceOf(IllegalArgumentException.class);
     }
 
     private Task taskFor(User overseer, User staff) {

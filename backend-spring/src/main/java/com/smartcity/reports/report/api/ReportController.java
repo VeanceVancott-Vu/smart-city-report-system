@@ -141,12 +141,15 @@ public class ReportController {
     ) {
         return reportService.uploadAfterPhoto(id, file, currentUser);
     }
+    public record CancelReportRequest(@jakarta.validation.constraints.Size(max=2000) String reason) {}
+
     @PatchMapping("/{id}/cancel")
     public ReportResponse cancelReport(
             @PathVariable UUID id,
+            @Valid @RequestBody(required = false) CancelReportRequest request,
             @AuthenticationPrincipal User currentUser
     ) {
-        return reportService.cancelReport(id, currentUser);
+        return reportService.cancelReport(id, request == null ? null : request.reason(), currentUser);
     }
 
     @PatchMapping("/{id}/fix")

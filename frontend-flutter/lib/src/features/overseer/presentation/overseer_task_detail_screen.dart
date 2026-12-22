@@ -313,7 +313,7 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
                   onPressed: _closeTask,
                   icon: const Icon(Icons.check_circle_outline),
                 ),
-              if (task != null && task.status.canDelete)
+              if (task != null && task.canDelete)
                 IconButton(
                   tooltip: context.l10n.commonDelete,
                   onPressed: () => _deleteTask(task),
@@ -395,6 +395,36 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
                     title: context.l10n.commonDescription,
                     child: Text(task.description),
                   ),
+                  if (task.assignmentHistory.isNotEmpty)
+                    ExpansionTile(
+                      title: Text(
+                        Localizations.localeOf(context).languageCode == 'vi'
+                            ? 'Lịch sử phân công'
+                            : 'Assignment history',
+                      ),
+                      children: [
+                        for (final a in task.assignmentHistory)
+                          ListTile(
+                            title: Text(
+                              a['title'] as String? ?? a['reportId'] as String,
+                            ),
+                            subtitle: Text(
+                              '${a['linkedAt'] ?? "?"} → ${a['endedAt'] ?? ""} ${a['endReason'] ?? ""}',
+                            ),
+                            onTap: a['afterPhotoUrl'] == null
+                                ? null
+                                : () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          UploadedPhotoFullscreenView(
+                                            fileUrl:
+                                                a['afterPhotoUrl'] as String,
+                                          ),
+                                    ),
+                                  ),
+                          ),
+                      ],
+                    ),
                   if (task.denialReason != null)
                     _Section(
                       title: context.l10n.taskReworkInstructions,
@@ -518,7 +548,55 @@ class _OverseerTaskDetailScreenState extends State<OverseerTaskDetailScreen> {
                           icon: const Icon(Icons.check_circle_outline),
                           label: Text(context.l10n.commonClose),
                         ),
-                      if (task.status.canDelete)
+                      if (task.status.canCancel)
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.cancel_outlined),
+                          label: Text(
+                            Localizations.localeOf(context).languageCode == 'vi'
+                                ? 'Hủy công việc'
+                                : 'Cancel task',
+                          ),
+                          onPressed: () async {
+                            final confirmed = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: Text(
+                                  Localizations.localeOf(
+                                            context,
+                                          ).languageCode ==
+                                          'vi'
+                                      ? 'Hủy công việc?'
+                                      : 'Cancel task?',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, false),
+                                    child: Text(context.l10n.commonBack),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    child: Text(
+                                      (Localizations.localeOf(
+                                                context,
+                                              ).languageCode ==
+                                              'vi'
+                                          ? 'Xác nhận'
+                                          : 'Confirm'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirmed == true && mounted)
+                              await _changeTask(
+                                () => widget.taskApiService.cancelTask(_taskId),
+                                successTitle: task.status.localizedLabel(
+                                  context,
+                                ),
+                              );
+                          },
+                        ),
+                      if (task.canDelete)
                         OutlinedButton.icon(
                           onPressed: () => _deleteTask(task),
                           icon: const Icon(Icons.delete_outline),
@@ -561,6 +639,13 @@ class _SubmissionReview extends StatelessWidget {
           '${photoReviewPriorityLabel(context, submission.reviewPriority)}',
         ),
         children: [
+          if (submission.reviewDecision != null)
+            ListTile(
+              title: Text(submission.reviewDecision!),
+              subtitle: Text(
+                '${submission.reviewedBy ?? ""} ${submission.reviewedAt?.toLocal() ?? ""}',
+              ),
+            ),
           if (submission.staffNote != null)
             ListTile(
               title: Text(l10n.taskStaffNote),
@@ -757,7 +842,11 @@ class _LinkedReportCard extends StatelessWidget {
                 ),
                 _InfoChip(
                   icon: Icons.trending_up,
-                  label: context.l10n.priorityValue(report.priorityScore),
+                  label: prioritySnapshotLabel(
+                    context,
+                    report.priorityScore,
+                    report.priorityCalculationStatus,
+                  ),
                 ),
                 _InfoChip(
                   icon: Icons.thumb_up_alt_outlined,
@@ -783,7 +872,7 @@ class _LinkedReportCard extends StatelessWidget {
             _DetailRow(label: context.l10n.taskReportIds, value: report.id),
             _DetailRow(
               label: context.l10n.taskCreatedBy,
-              value: report.anonymous
+              value: (report.anonymous && report.createdBy == null)
                   ? context.l10n.commonAnonymous
                   : report.createdBy?.fullName ?? context.l10n.commonNone,
             ),

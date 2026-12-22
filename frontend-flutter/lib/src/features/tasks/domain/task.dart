@@ -36,7 +36,10 @@ enum TaskStatus {
       this == TaskStatus.done || this == TaskStatus.pendingReview;
 
   bool get canCancel =>
-      this != TaskStatus.closed && this != TaskStatus.cancelled;
+      this == TaskStatus.newTask ||
+      this == TaskStatus.assigned ||
+      this == TaskStatus.inProgress ||
+      this == TaskStatus.denied;
 
   bool get canStart => this == TaskStatus.assigned || this == TaskStatus.denied;
 
@@ -76,6 +79,8 @@ class Task {
     this.denialReason,
     this.workAttemptId,
     this.submissions = const [],
+    this.canDelete = false,
+    this.assignmentHistory = const [],
   });
 
   final String id;
@@ -102,6 +107,8 @@ class Task {
   final String? denialReason;
   final String? workAttemptId;
   final List<TaskSubmission> submissions;
+  final bool canDelete;
+  final List<Map<String, dynamic>> assignmentHistory;
 
   TaskSubmission? get currentSubmission =>
       submissions.isEmpty ? null : submissions.first;
@@ -136,6 +143,7 @@ class Task {
       assignedStaff: _userSummary(json['assignedStaff']),
       createdByOverseer: _userSummary(json['createdByOverseer']),
       staffNote: json['staffNote'] as String?,
+
       aiConfidenceScore: (json['aiConfidenceScore'] as num?)?.toDouble(),
       aiDecision: json['aiDecision'] as String?,
       startedAt: _dateTime(json['startedAt']),
@@ -149,6 +157,10 @@ class Task {
           .toList(growable: false),
       denialReason: json['denialReason'] as String?,
       workAttemptId: json['workAttemptId'] as String?,
+      canDelete: json['canDelete'] as bool? ?? false,
+      assignmentHistory: (json['assignmentHistory'] as List<dynamic>? ?? [])
+          .map((e) => e as Map<String, dynamic>)
+          .toList(),
       submissions: (json['submissions'] as List<dynamic>? ?? const [])
           .map((item) => TaskSubmission.fromJson(item as Map<String, dynamic>))
           .toList(growable: false),
@@ -206,6 +218,8 @@ class Task {
       denialReason: denialReason ?? this.denialReason,
       workAttemptId: workAttemptId ?? this.workAttemptId,
       submissions: submissions ?? this.submissions,
+      canDelete: canDelete,
+      assignmentHistory: assignmentHistory,
     );
   }
 }
@@ -288,6 +302,9 @@ class TaskSubmission {
     required this.photos,
     this.denialReason,
     this.staffNote,
+    this.reviewDecision,
+    this.reviewedBy,
+    this.reviewedAt,
   });
 
   final String id;
@@ -298,6 +315,9 @@ class TaskSubmission {
   final List<SubmissionPhotoPair> photos;
   final String? denialReason;
   final String? staffNote;
+  final String? reviewDecision;
+  final String? reviewedBy;
+  final DateTime? reviewedAt;
 
   factory TaskSubmission.fromJson(Map<String, dynamic> json) => TaskSubmission(
     id: json['id'] as String,
@@ -307,6 +327,9 @@ class TaskSubmission {
     reviewPriority: json['reviewPriority'] as String,
     denialReason: json['denialReason'] as String?,
     staffNote: json['staffNote'] as String?,
+    reviewDecision: json['reviewDecision'] as String?,
+    reviewedBy: json['reviewedBy'] as String?,
+    reviewedAt: DateTime.tryParse(json['reviewedAt'] as String? ?? ''),
     photos: (json['photos'] as List<dynamic>)
         .map(
           (item) => SubmissionPhotoPair.fromJson(item as Map<String, dynamic>),

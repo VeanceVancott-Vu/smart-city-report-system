@@ -14,6 +14,11 @@ public record ReportMapPinResponse(
         double longitude,
         int upvoteCount,
         int priorityScore,
-        UUID creatorId
+        UUID creatorId,
+        boolean isMine, boolean canUpvote, String priorityCalculationStatus, long priorityRevision
 ) {
+    public ReportMapPinResponse(UUID id, String title, IssueCategory category, ReportStatus status,
+            double latitude, double longitude, int upvoteCount, int priorityScore, UUID creatorId) {
+        this(id,title,category,status,latitude,longitude,upvoteCount,priorityScore,creatorId,false,false,"CURRENT",0);
+    }
 }

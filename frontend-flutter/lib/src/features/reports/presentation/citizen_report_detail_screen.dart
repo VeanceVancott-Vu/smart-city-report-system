@@ -1,3 +1,4 @@
+import 'report_cancel_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' hide Path;
@@ -63,6 +64,20 @@ class _CitizenReportDetailScreenState extends State<CitizenReportDetailScreen> {
         surfaceTintColor: colorScheme.surfaceTint,
         elevation: 0,
         scrolledUnderElevation: 1,
+        actions: [
+          FutureBuilder<Report>(
+            future: _reportFuture,
+            builder: (context, snapshot) => snapshot.hasData
+                ? ReportCancelAction(
+                    report: snapshot.requireData,
+                    service: widget.reportApiService,
+                    onChanged: () {
+                      setState(_loadReport);
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
         leading: IconButton(
           tooltip: context.l10n.commonBack,
           icon: const Icon(Icons.arrow_back),
@@ -104,6 +119,7 @@ class _CitizenReportDetailScreenState extends State<CitizenReportDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _buildHeroSection(report, isDesktop),
+                        ReportCancellationInfo(report: report),
                         SizedBox(height: isDesktop ? 28 : 20),
                         if (isDesktop)
                           Row(
@@ -299,7 +315,11 @@ class _CitizenReportDetailScreenState extends State<CitizenReportDetailScreen> {
             ),
             _InfoChip(
               icon: Icons.trending_up,
-              label: context.l10n.priorityValue(report.priorityScore),
+              label: prioritySnapshotLabel(
+                context,
+                report.priorityScore,
+                report.priorityCalculationStatus,
+              ),
             ),
             _InfoChip(
               icon: Icons.thumb_up_alt_outlined,
@@ -442,7 +462,7 @@ class _CitizenReportDetailScreenState extends State<CitizenReportDetailScreen> {
           Row(
             children: [
               Icon(
-                report.anonymous
+                (report.anonymous && report.createdBy == null)
                     ? Icons.visibility_off_outlined
                     : Icons.account_circle_outlined,
                 size: 18,
@@ -451,7 +471,7 @@ class _CitizenReportDetailScreenState extends State<CitizenReportDetailScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  report.anonymous
+                  (report.anonymous && report.createdBy == null)
                       ? context.l10n.reportSubmittedAnonymously
                       : context.l10n.reportSubmittedPublicly,
                   style: theme.textTheme.bodySmall?.copyWith(

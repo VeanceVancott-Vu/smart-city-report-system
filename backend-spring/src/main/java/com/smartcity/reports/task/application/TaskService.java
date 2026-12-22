@@ -36,6 +36,7 @@ import java.util.UUID;
 @Service
 public class TaskService {
 
+    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
     private final TaskRepository taskRepository;
     private final ReportRepository reportRepository;
     private final UserRepository userRepository;
@@ -81,7 +82,7 @@ public class TaskService {
         );
 
         Task savedTask = taskRepository.saveAndFlush(task);
-        syncReports(savedTask, request.reportIds());
+        syncReports(savedTask, request.reportIds(), currentUser);
         return taskMapper.toResponse(savedTask);
     }
 
@@ -96,8 +97,10 @@ public class TaskService {
                 ? taskRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
                 : taskRepository.findByAssignedStaff_IdOrderByCreatedAtDesc(currentUser.getId());
 
+        var histories = submissions.histories(tasks.stream().map(Task::getId).toList(), true);
+        var historicalIds = submissions.historicalTaskIds(tasks.stream().map(Task::getId).toList());
         return new TaskListResponse(tasks.stream()
-                .map(taskMapper::toResponse)
+                .map(task -> taskMapper.toResponse(task, histories.getOrDefault(task.getId(), List.of()), false, historicalIds.contains(task.getId())))
                 .toList());
     }
 
@@ -128,7 +131,7 @@ public class TaskService {
         );
 
         if (request.reportIds() != null) {
-            syncReports(task, request.reportIds());
+            syncReports(task, request.reportIds(), currentUser);
         }
         taskRepository.flush();
         return taskMapper.toResponse(task);
@@ -149,12 +152,13 @@ public class TaskService {
     public TaskResponse startTask(UUID id, User currentUser) {
         requireStaff(currentUser);
         Task task = getTaskForUpdate(id);
+        lockCurrentReports(task);
         ensureAssignedStaff(task, currentUser);
         if (task.getStatus() != TaskStatus.ASSIGNED && task.getStatus() != TaskStatus.DENIED) {
             throw new IllegalArgumentException("Only assigned or denied tasks can be started");
         }
 
-        if (task.getStatus() == TaskStatus.DENIED) {
+        if (task.getStatus() == TaskStatus.DENIED || task.getStatus() == TaskStatus.ASSIGNED) {
             for (Report report : task.getReports()) {
                 String oldPhoto = report.getAfterPhotoUrl();
                 report.updateAfterPhoto(null);
@@ -170,6 +174,7 @@ public class TaskService {
     public TaskResponse completeTask(UUID id, CompleteTaskRequest request, User currentUser) {
         requireStaff(currentUser);
         Task task = getTaskForUpdate(id);
+        lockCurrentReports(task);
         ensureAssignedStaff(task, currentUser);
         UUID expectedAttempt = request == null ? null : request.workAttemptId();
         UUID previousSubmission = submissions.latestId(id);
@@ -202,8 +207,11 @@ public class TaskService {
             throw new IllegalArgumentException("Only done or pending-review tasks can be approved");
         }
         ensureCurrentSubmission(id, submissionId);
-        task.approve(Instant.now(clock));
-        task.getReports().forEach(Report::fix);
+        lockCurrentReports(task);
+        Instant now = Instant.now(clock);
+        submissions.recordDecision(submissionId, id, "APPROVED", currentUser.getId(), now, null);
+        task.approve(now);
+        task.getReports().stream().filter(r -> id.equals(r.getLinkedTaskId()) && r.getStatus() == ReportStatus.IN_PROGRESS).forEach(Report::fix);
         return taskMapper.toResponse(task);
     }
 
@@ -215,8 +223,9 @@ public class TaskService {
             throw new IllegalArgumentException("Only done or pending-review tasks can be denied");
         }
         ensureCurrentSubmission(id, submissionId);
-        task.deny(Instant.now(clock), request.note());
-        submissions.recordDenial(submissionId, task.getDenialReason());
+        Instant now = Instant.now(clock);
+        task.deny(now, request.note());
+        submissions.recordDecision(submissionId, id, "DENIED", currentUser.getId(), now, task.getDenialReason());
         return taskMapper.toResponse(task);
     }
 
@@ -235,6 +244,16 @@ public class TaskService {
     public TaskResponse cancelTask(UUID id, User currentUser) {
         requireOverseer(currentUser);
         Task task = getTaskForUpdate(id);
+        if (task.getStatus() == TaskStatus.CANCELLED) return taskMapper.toResponse(task);
+        if (!(task.getStatus() == TaskStatus.NEW || task.getStatus() == TaskStatus.ASSIGNED ||
+              task.getStatus() == TaskStatus.IN_PROGRESS || task.getStatus() == TaskStatus.DENIED))
+            throw new IllegalArgumentException("Only new, assigned, in-progress or denied tasks can be cancelled");
+        lockCurrentReports(task);
+        for (Report report : List.copyOf(task.getReports())) {
+            submissions.unlinked(id, report.getId(), currentUser.getId(), "TASK_CANCELLED", Instant.now(clock));
+            task.unlinkReport(report);
+            if (id.equals(report.getLinkedTaskId())) report.unlinkFromTask(id);
+        }
         task.cancel();
         return taskMapper.toResponse(task);
     }
@@ -246,6 +265,8 @@ public class TaskService {
         if (!canDelete(task.getStatus())) {
             throw new IllegalArgumentException("Only new, assigned, or in-progress tasks can be deleted");
         }
+        if (submissions.hasHistory(id) || task.getStartedAt() != null || !task.getReports().isEmpty())
+            throw new IllegalArgumentException("Task history must be preserved; cancel the task instead");
         List<Report> linkedReports = List.copyOf(task.getReports());
         for (Report report : linkedReports) {
             task.unlinkReport(report);
@@ -255,12 +276,17 @@ public class TaskService {
         taskRepository.flush();
     }
 
-    private void syncReports(Task task, Collection<UUID> reportIds) {
+    private void syncReports(Task task, Collection<UUID> reportIds, User currentUser) {
         Set<UUID> desiredIds = reportIds == null ? Set.of() : new LinkedHashSet<>(reportIds);
 
+        // All workflow locks follow Task -> Report UUID order. Single-report flows never lock a Task afterwards.
+        var idsToLock = new java.util.TreeSet<UUID>(desiredIds);
+        task.getReports().forEach(r -> idsToLock.add(r.getId()));
+        if (!idsToLock.isEmpty()) refreshLocked(reportRepository.findAllByIdForUpdate(idsToLock));
         List<Report> currentReports = List.copyOf(task.getReports());
         for (Report report : currentReports) {
             if (!desiredIds.contains(report.getId())) {
+                submissions.unlinked(task.getId(), report.getId(), currentUser.getId(), "UNLINKED", Instant.now(clock));
                 task.unlinkReport(report);
                 report.unlinkFromTask(task.getId());
             }
@@ -269,11 +295,19 @@ public class TaskService {
         List<Report> desiredReports = loadReports(desiredIds);
         for (Report report : desiredReports) {
             ensureReportCanLinkToTask(report, task.getId());
+            if (report.getLinkedTaskId() == null) submissions.linked(task.getId(),report.getId(),Instant.now(clock));
             task.linkReport(report);
             report.linkToTask(task.getId());
         }
     }
 
+    private void lockCurrentReports(Task task) {
+        if (!task.getReports().isEmpty()) refreshLocked(reportRepository.findAllByIdForUpdate(task.getReports().stream().map(Report::getId).sorted().toList()));
+    }
+
+    private void refreshLocked(List<Report> reports) {
+        if (entityManager != null) for (Report report : reports) entityManager.refresh(report, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+    }
     private List<Report> loadReports(Set<UUID> reportIds) {
         if (reportIds.isEmpty()) {
             return List.of();

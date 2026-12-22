@@ -34,6 +34,8 @@ public record TaskResponse(
         List<UUID> reportIds,
         String denialReason,
         UUID workAttemptId,
-        List<TaskSubmission> submissions
+        List<TaskSubmission> submissions,
+        List<com.smartcity.reports.task.review.TaskSubmissionStore.Assignment> assignmentHistory,
+        boolean canDelete
 ) {
 }

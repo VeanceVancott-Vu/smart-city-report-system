@@ -5,7 +5,11 @@ import java.util.List;
 import java.util.UUID;
 
 public record TaskSubmission(UUID id, int roundNumber, Instant submittedAt, String staffNote,
-                             String denialReason, List<PhotoPair> photos) {
+                             String denialReason, List<PhotoPair> photos,
+                             String reviewDecision, UUID reviewedBy, Instant reviewedAt) {
+    public TaskSubmission(UUID id, int round, Instant at, String note, String denial, List<PhotoPair> photos) {
+        this(id, round, at, note, denial, photos, null, null, null);
+    }
     public record PhotoPair(UUID reportId, String title, String category, String description,
                             String beforePhotoUrl, String afterPhotoUrl, String aiStatus,
                             String reviewPriority, PhotoAssessment assessment, String errorMessage) {}

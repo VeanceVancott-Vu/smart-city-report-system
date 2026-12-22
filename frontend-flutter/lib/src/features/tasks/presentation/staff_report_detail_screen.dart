@@ -187,8 +187,10 @@ class _StaffReportDetailScreenState extends State<StaffReportDetailScreen> {
                           ),
                           _InfoChip(
                             icon: Icons.trending_up,
-                            label: context.l10n.priorityValue(
+                            label: prioritySnapshotLabel(
+                              context,
                               report.priorityScore,
+                              report.priorityCalculationStatus,
                             ),
                           ),
                         ],
@@ -230,7 +232,7 @@ class _StaffReportDetailScreenState extends State<StaffReportDetailScreen> {
                       _Section(
                         title: context.l10n.reportReporter,
                         child: Text(
-                          report.anonymous
+                          (report.anonymous && report.createdBy == null)
                               ? context.l10n.commonAnonymous
                               : report.createdBy?.fullName ??
                                     context.l10n.commonUnknownUser,

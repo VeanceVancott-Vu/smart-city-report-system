@@ -18,6 +18,9 @@ public class TaskMapper {
     }
 
     public TaskResponse toResponse(Task task) {
+        return toResponse(task, submissions.history(task.getId()), true, submissions.hasHistory(task.getId()));
+    }
+    public TaskResponse toResponse(Task task, java.util.List<com.smartcity.reports.task.review.TaskSubmission> history, boolean detail, boolean hasHistory) {
         return new TaskResponse(
                 task.getId(),
                 task.getTitle(),
@@ -44,7 +47,11 @@ public class TaskMapper {
                         .toList(),
                 task.getDenialReason(),
                 task.getWorkAttemptId(),
-                submissions.history(task.getId())
+                history,
+                detail ? submissions.assignments(task.getId()) : java.util.List.of(),
+                (task.getStatus() == com.smartcity.reports.task.domain.TaskStatus.NEW || task.getStatus() == com.smartcity.reports.task.domain.TaskStatus.ASSIGNED)
+                    && task.getReports().isEmpty() && history.isEmpty() && !hasHistory
+
         );
     }
 

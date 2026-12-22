@@ -56,13 +56,67 @@ public class TaskSubmissionStore {
         }
     }
 
-    public List<TaskSubmission> history(UUID taskId) {
-        return jdbc.query("""
-                SELECT * FROM task_submissions WHERE task_id=? ORDER BY round_number DESC
-                """, (rs, row) -> new TaskSubmission(rs.getObject("id", UUID.class),
-                rs.getInt("round_number"), rs.getTimestamp("submitted_at").toInstant(),
-                rs.getString("staff_note"), rs.getString("denial_reason"),
-                photos(rs.getObject("id", UUID.class))), taskId);
+    public List<TaskSubmission> history(UUID taskId) { return histories(List.of(taskId), false).getOrDefault(taskId, List.of()); }
+
+    // Two queries for the whole list, rather than a query per task and per round.
+    public java.util.Map<UUID,List<TaskSubmission>> histories(List<UUID> taskIds, boolean latestOnly) {
+        if (taskIds.isEmpty()) return java.util.Map.of();
+        var named = new org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate(jdbc);
+        var params = java.util.Map.of("ids", taskIds);
+        String select = latestOnly ? "SELECT DISTINCT ON (task_id) * FROM task_submissions WHERE task_id IN (:ids) ORDER BY task_id,round_number DESC"
+            : "SELECT * FROM task_submissions WHERE task_id IN (:ids) ORDER BY task_id,round_number DESC";
+        var rows = named.queryForList(select, params);
+        if (rows.isEmpty()) return java.util.Map.of();
+        var pairs = new java.util.HashMap<UUID,List<TaskSubmission.PhotoPair>>();
+        named.query("SELECT * FROM task_submission_photos WHERE submission_id IN (:ids) ORDER BY report_id",
+            java.util.Map.of("ids", rows.stream().map(r -> r.get("id")).toList()), rs -> {
+                UUID id = rs.getObject("submission_id",UUID.class);
+                pairs.computeIfAbsent(id, k -> new java.util.ArrayList<>()).add(photo(rs));
+            });
+        var result = new java.util.HashMap<UUID,List<TaskSubmission>>();
+        for (var r : rows) {
+            UUID id = (UUID)r.get("id");
+            result.computeIfAbsent((UUID)r.get("task_id"), k -> new java.util.ArrayList<>()).add(
+                new TaskSubmission(id, ((Number)r.get("round_number")).intValue(), instant(r.get("submitted_at")),
+                    (String)r.get("staff_note"), (String)r.get("denial_reason"), pairs.getOrDefault(id,List.of()),
+                    (String)r.get("review_decision"), (UUID)r.get("reviewed_by"), instant(r.get("reviewed_at"))));
+        }
+        return result;
+    }
+    private Instant instant(Object value) {
+        if (value == null) return null;
+        if (value instanceof java.time.OffsetDateTime v) return v.toInstant();
+        return ((Timestamp)value).toInstant();
+    }
+
+    public record Assignment(UUID reportId, Instant linkedAt, Instant observedAt, Instant endedAt, UUID endedBy, String endReason, String title, String beforePhotoUrl, String afterPhotoUrl) {}
+    public List<Assignment> assignments(UUID taskId) {
+        return jdbc.query("SELECT * FROM task_report_assignments WHERE task_id=? ORDER BY observed_at,id", (rs,n) ->
+            new Assignment(rs.getObject("report_id",UUID.class), instant(rs.getObject("linked_at")),
+                instant(rs.getObject("observed_at")), instant(rs.getObject("ended_at")), rs.getObject("ended_by",UUID.class), rs.getString("end_reason"), rs.getString("title"), rs.getString("before_photo_url"), rs.getString("after_photo_url")), taskId);
+    }
+    public java.util.Set<UUID> historicalTaskIds(List<UUID> ids) {
+        if (ids.isEmpty()) return java.util.Set.of();
+        var named=new org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate(jdbc);
+        return new java.util.HashSet<>(named.query("SELECT task_id FROM task_submissions WHERE task_id IN (:ids) UNION SELECT task_id FROM task_report_assignments WHERE task_id IN (:ids)",java.util.Map.of("ids",ids),(rs,n)->rs.getObject("task_id",UUID.class)));
+    }
+    public boolean hasHistory(UUID taskId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM task_submissions WHERE task_id=?) OR EXISTS(SELECT 1 FROM task_report_assignments WHERE task_id=?)", Boolean.class, taskId, taskId));
+    }
+    public void linked(UUID taskId, UUID reportId, Instant now) {
+        jdbc.update("INSERT INTO task_report_assignments(id,task_id,report_id,linked_at,title,before_photo_url,after_photo_url) SELECT ?,?,?,?,title,before_photo_url,after_photo_url FROM reports WHERE id=? ON CONFLICT (report_id) WHERE ended_at IS NULL DO NOTHING",
+            UUID.randomUUID(),taskId,reportId,Timestamp.from(now),reportId);
+    }
+    public void unlinked(UUID taskId, UUID reportId, UUID actor, String reason, Instant now) {
+        jdbc.update("UPDATE task_report_assignments a SET ended_at=?,ended_by=?,end_reason=?,title=r.title,before_photo_url=r.before_photo_url,after_photo_url=r.after_photo_url FROM reports r WHERE a.task_id=? AND a.report_id=? AND a.ended_at IS NULL AND r.id=a.report_id",
+            Timestamp.from(now),actor,reason,taskId,reportId);
+    }
+    public void recordDecision(UUID submissionId, UUID taskId, String decision, UUID actor, Instant now, String reason) {
+        // Legacy tasks without any submission retain unknown historical decision data.
+        if (submissionId == null) return;
+        int changed = jdbc.update("UPDATE task_submissions SET review_decision=?,reviewed_by=?,reviewed_at=?,denial_reason=? WHERE id=? AND task_id=? AND review_decision IS NULL",
+            decision,actor,Timestamp.from(now),reason,submissionId,taskId);
+        if (changed != 1) throw new IllegalArgumentException("Submission was already reviewed");
     }
 
     public UUID latestId(UUID taskId) {
@@ -71,17 +125,11 @@ public class TaskSubmissionStore {
                 """, (rs, row) -> rs.getObject("id", UUID.class), taskId).stream().findFirst().orElse(null);
     }
 
-    public void recordDenial(UUID submissionId, String reason) {
-        if (submissionId != null) {
-            jdbc.update("UPDATE task_submissions SET denial_reason=? WHERE id=?", reason, submissionId);
-        }
-    }
-
     public boolean referencesPhoto(String url) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS (SELECT 1 FROM task_submission_photos
-                WHERE before_photo_url=? OR after_photo_url=?)
-                """, Boolean.class, url, url));
+                WHERE before_photo_url=? OR after_photo_url=?) OR EXISTS(SELECT 1 FROM task_report_assignments WHERE before_photo_url=? OR after_photo_url=?)
+                """, Boolean.class, url, url, url, url));
     }
 
     private List<TaskSubmission.PhotoPair> photos(UUID submissionId) {
@@ -115,9 +163,13 @@ public class TaskSubmissionStore {
         UUID token = UUID.randomUUID();
         return jdbc.query("""
                 WITH candidate AS (
-                    SELECT submission_id, report_id FROM task_submission_photos
-                    WHERE ai_status IN ('PENDING','RUNNING') AND available_at<=NOW() AND attempts<3
-                    ORDER BY available_at, submission_id, report_id LIMIT 1 FOR UPDATE SKIP LOCKED
+                    SELECT ph.submission_id, ph.report_id FROM tasks t
+                    JOIN task_submissions s ON s.task_id=t.id
+                    JOIN task_submission_photos ph ON ph.submission_id=s.id
+                    WHERE t.status<>'CANCELLED' AND ph.ai_status IN ('PENDING','RUNNING')
+                      AND ph.available_at<=NOW() AND ph.attempts<3
+                    ORDER BY ph.available_at, ph.submission_id, ph.report_id LIMIT 1
+                    FOR UPDATE OF t, ph SKIP LOCKED
                 )
                 UPDATE task_submission_photos p SET ai_status='RUNNING', attempts=p.attempts+1,
                     lease_token=?, available_at=NOW()+INTERVAL '5 minutes', error_message=NULL

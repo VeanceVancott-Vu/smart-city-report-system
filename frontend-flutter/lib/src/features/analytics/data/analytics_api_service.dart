@@ -10,6 +10,14 @@ import '../domain/overseer_analytics.dart';
 
 abstract class AnalyticsApiService {
   Future<OverseerAnalytics> fetchOverseerAnalytics(AnalyticsQuery query);
+  Future<AnalyticsMapPage> fetchMapPage(AnalyticsQuery query, int page) async =>
+      const AnalyticsMapPage([], false);
+}
+
+class AnalyticsMapPage {
+  const AnalyticsMapPage(this.points, this.hasMore);
+  final List<AnalyticsMapPoint> points;
+  final bool hasMore;
 }
 
 class BackendAnalyticsApiService extends ApiService
@@ -49,6 +57,34 @@ class BackendAnalyticsApiService extends ApiService
     return OverseerAnalytics.fromJson(decoded);
   }
 
+  @override
+  Future<AnalyticsMapPage> fetchMapPage(AnalyticsQuery query, int page) async {
+    final token = await _tokenStorage.readToken();
+    if (token == null || token.isEmpty) {
+      throw const AnalyticsApiException('Please log in again.');
+    }
+    final response = await _client.get(
+      _uri('/api/analytics/overseer/map').replace(
+        queryParameters: {
+          ...query.toQueryParameters(),
+          'page': '$page',
+          'size': '200',
+        },
+      ),
+      headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'},
+    );
+    if (response.statusCode != 200) {
+      throw AnalyticsApiException(_errorMessage(response));
+    }
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    return AnalyticsMapPage(
+      (json['points'] as List)
+          .map((e) => AnalyticsMapPoint.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      json['hasMore'] as bool,
+    );
+  }
+
   Uri _uri(String path) {
     final cleanBaseUrl = baseUrl.endsWith('/')
         ? baseUrl.substring(0, baseUrl.length - 1)
@@ -72,7 +108,7 @@ class BackendAnalyticsApiService extends ApiService
   }
 }
 
-class MockAnalyticsApiService implements AnalyticsApiService {
+class MockAnalyticsApiService extends AnalyticsApiService {
   @override
   Future<OverseerAnalytics> fetchOverseerAnalytics(AnalyticsQuery query) async {
     await Future<void>.delayed(const Duration(milliseconds: 100));

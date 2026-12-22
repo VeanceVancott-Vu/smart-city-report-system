@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PrioritySpatialFeatureRepositoryIT {
     private static final double CENTER_LAT = 16.0678;
     private static final double CENTER_LNG = 108.2208;
+    @Autowired private javax.sql.DataSource dataSource;
     @Autowired private ReportRepository reportRepository;
     @Autowired private UserRepository userRepository;
     @Autowired private PrioritySpatialFeatureService spatialFeatureService;
@@ -64,6 +65,21 @@ class PrioritySpatialFeatureRepositoryIT {
         assertThat(features.activeReportCount300m()).isZero();
         assertThat(features.nearbyReportCount500m()).isZero();
         assertThat(features.reportsLast7Days500m()).isZero();
+    }
+
+    @Test void boundedBatchMatchesGeographyAtRadiusEdgesAndKeepsUnavailableDistinct() {
+        Report center=saveReport("edges",CENTER_LAT,CENTER_LNG,IssueCategory.GARBAGE,ReportStatus.SUBMITTED,Instant.now());
+        var jdbc=new org.springframework.jdbc.core.JdbcTemplate(dataSource);
+        for(double meters:new double[]{299,300,301,499,500,501}) {
+            Report neighbor=saveReport("edge-"+meters,CENTER_LAT,CENTER_LNG,IssueCategory.GARBAGE,ReportStatus.SUBMITTED,Instant.now());
+            jdbc.update("UPDATE reports SET location=ST_Project(ST_SetSRID(ST_MakePoint(?,?),4326)::geography,?,0)::geometry WHERE id=?",CENTER_LNG,CENTER_LAT,meters,neighbor.getId());
+        }
+        var actual=spatialFeatureService.featuresFor(java.util.List.of(center.getId()));
+        var baseline=jdbc.queryForMap("SELECT COUNT(*) FILTER(WHERE ST_DWithin(n.location::geography,c.location::geography,300)) a,COUNT(*) FILTER(WHERE ST_DWithin(n.location::geography,c.location::geography,500)) b FROM reports c JOIN reports n ON n.id<>c.id AND n.status='SUBMITTED' WHERE c.id=?",center.getId());
+        assertThat(actual.get(center.getId()).nearbyReportCount300m()).isEqualTo(((Number)baseline.get("a")).intValue());
+        assertThat(actual.get(center.getId()).nearbyReportCount500m()).isEqualTo(((Number)baseline.get("b")).intValue());
+        jdbc.update("UPDATE reports SET location=NULL WHERE id=?",center.getId());
+        assertThat(spatialFeatureService.featuresFor(center.getId()).spatialFeaturesAvailable()).isFalse();
     }
 
     @Test void returnsUnavailableFeaturesForUnknownReport() {

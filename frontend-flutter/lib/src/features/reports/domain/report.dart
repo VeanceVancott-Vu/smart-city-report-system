@@ -61,10 +61,19 @@ class Report {
     required this.anonymous,
     required this.upvoteCount,
     required this.priorityScore,
+    this.priorityCalculationStatus = 'CURRENT',
+    this.priorityRevision = 0,
+    this.priorityLevel,
+
     required this.createdAt,
     required this.updatedAt,
     required this.createdBy,
     this.assignedStaff,
+    this.isMine = false,
+    this.canUpvote = false,
+    this.canCancel = false,
+    this.cancelledAt,
+    this.cancelReason,
   });
 
   final String id;
@@ -80,10 +89,18 @@ class Report {
   final bool anonymous;
   final int upvoteCount;
   final int priorityScore;
+  final String priorityCalculationStatus;
+  final int priorityRevision;
+  final String? priorityLevel;
   final DateTime createdAt;
   final DateTime updatedAt;
   final ReportUserSummary? createdBy;
   final ReportUserSummary? assignedStaff;
+  final bool isMine;
+  final bool canUpvote;
+  final bool canCancel;
+  final DateTime? cancelledAt;
+  final String? cancelReason;
 
   String get photoLabel {
     final value = beforePhotoUrl?.trim();
@@ -105,6 +122,10 @@ class Report {
       anonymous: json['anonymous'] as bool? ?? false,
       upvoteCount: json['upvoteCount'] as int? ?? 0,
       priorityScore: json['priorityScore'] as int? ?? 0,
+      priorityCalculationStatus:
+          json['priorityCalculationStatus'] as String? ?? 'CURRENT',
+      priorityRevision: json['priorityRevision'] as int? ?? 0,
+      priorityLevel: json['priorityLevel'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
       createdBy: json['createdBy'] == null
@@ -112,6 +133,11 @@ class Report {
           : ReportUserSummary.fromJson(
               json['createdBy'] as Map<String, dynamic>,
             ),
+      isMine: json['isMine'] as bool? ?? false,
+      canUpvote: json['canUpvote'] as bool? ?? false,
+      canCancel: json['canCancel'] as bool? ?? false,
+      cancelledAt: DateTime.tryParse(json['cancelledAt'] as String? ?? ''),
+      cancelReason: json['cancelReason'] as String?,
       assignedStaff: json['assignedStaff'] == null
           ? null
           : ReportUserSummary.fromJson(
@@ -134,6 +160,9 @@ class Report {
     bool? anonymous,
     int? upvoteCount,
     int? priorityScore,
+    String? priorityCalculationStatus,
+    int? priorityRevision,
+    String? priorityLevel,
     DateTime? createdAt,
     DateTime? updatedAt,
     ReportUserSummary? createdBy,
@@ -153,10 +182,19 @@ class Report {
       anonymous: anonymous ?? this.anonymous,
       upvoteCount: upvoteCount ?? this.upvoteCount,
       priorityScore: priorityScore ?? this.priorityScore,
+      priorityCalculationStatus:
+          priorityCalculationStatus ?? this.priorityCalculationStatus,
+      priorityRevision: priorityRevision ?? this.priorityRevision,
+      priorityLevel: priorityLevel ?? this.priorityLevel,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       createdBy: createdBy ?? this.createdBy,
       assignedStaff: assignedStaff ?? this.assignedStaff,
+      isMine: isMine,
+      canUpvote: canUpvote,
+      canCancel: canCancel,
+      cancelledAt: cancelledAt,
+      cancelReason: cancelReason,
     );
   }
 }
@@ -242,7 +280,13 @@ class ReportMapPin {
     required this.longitude,
     required this.upvoteCount,
     required this.priorityScore,
-    required this.creatorId,
+    this.priorityCalculationStatus = 'CURRENT',
+    this.priorityRevision = 0,
+    this.priorityLevel,
+
+    this.creatorId = '',
+    this.isMine = false,
+    this.canUpvote = false,
   });
 
   final String id;
@@ -253,7 +297,12 @@ class ReportMapPin {
   final double longitude;
   final int upvoteCount;
   final int priorityScore;
+  final String priorityCalculationStatus;
+  final int priorityRevision;
+  final String? priorityLevel;
   final String creatorId;
+  final bool isMine;
+  final bool canUpvote;
 
   factory ReportMapPin.fromJson(Map<String, dynamic> json) {
     return ReportMapPin(
@@ -265,11 +314,23 @@ class ReportMapPin {
       longitude: (json['longitude'] as num).toDouble(),
       upvoteCount: json['upvoteCount'] as int? ?? 0,
       priorityScore: json['priorityScore'] as int? ?? 0,
+      priorityCalculationStatus:
+          json['priorityCalculationStatus'] as String? ?? 'CURRENT',
+      priorityRevision: json['priorityRevision'] as int? ?? 0,
+      priorityLevel: json['priorityLevel'] as String?,
       creatorId: json['creatorId'] as String? ?? '',
+      isMine: json['isMine'] as bool? ?? false,
+      canUpvote: json['canUpvote'] as bool? ?? false,
     );
   }
 
-  ReportMapPin copyWith({int? upvoteCount, int? priorityScore}) {
+  ReportMapPin copyWith({
+    int? upvoteCount,
+    int? priorityScore,
+    String? priorityCalculationStatus,
+    int? priorityRevision,
+    String? priorityLevel,
+  }) {
     return ReportMapPin(
       id: id,
       title: title,
@@ -279,7 +340,13 @@ class ReportMapPin {
       longitude: longitude,
       upvoteCount: upvoteCount ?? this.upvoteCount,
       priorityScore: priorityScore ?? this.priorityScore,
+      priorityCalculationStatus:
+          priorityCalculationStatus ?? this.priorityCalculationStatus,
+      priorityRevision: priorityRevision ?? this.priorityRevision,
+      priorityLevel: priorityLevel ?? this.priorityLevel,
       creatorId: creatorId,
+      isMine: isMine,
+      canUpvote: canUpvote,
     );
   }
 }
@@ -289,12 +356,19 @@ class ReportUpvoteSummary {
     required this.id,
     required this.upvoteCount,
     required this.priorityScore,
+    this.priorityCalculationStatus = 'CURRENT',
+    this.priorityRevision = 0,
+    this.priorityLevel,
+
     required this.hasUpvoted,
   });
 
   final String id;
   final int upvoteCount;
   final int priorityScore;
+  final String priorityCalculationStatus;
+  final int priorityRevision;
+  final String? priorityLevel;
   final bool hasUpvoted;
 
   factory ReportUpvoteSummary.fromJson(Map<String, dynamic> json) {
@@ -302,6 +376,10 @@ class ReportUpvoteSummary {
       id: json['id'] as String,
       upvoteCount: json['upvoteCount'] as int? ?? 0,
       priorityScore: json['priorityScore'] as int? ?? 0,
+      priorityCalculationStatus:
+          json['priorityCalculationStatus'] as String? ?? 'CURRENT',
+      priorityRevision: json['priorityRevision'] as int? ?? 0,
+      priorityLevel: json['priorityLevel'] as String?,
       hasUpvoted: json['hasUpvoted'] as bool? ?? false,
     );
   }

@@ -57,6 +57,8 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
   final FocusNode _searchFocusNode = FocusNode();
   String _searchQuery = '';
   Timer? _debounceTimer;
+  final Map<String, Timer> _priorityTimers = {};
+  final Map<String, int> _priorityAttempts = {};
 
   List<PlaceSearchResult> _addressSuggestions = [];
   bool _isSearchingAddress = false;
@@ -87,6 +89,10 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
   @override
   void dispose() {
     _debounceTimer?.cancel();
+    for (final timer in _priorityTimers.values) {
+      timer.cancel();
+    }
+    _priorityTimers.clear();
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
@@ -185,24 +191,33 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
 
         _pins = _pins
             .map(
-              (item) => item.id == pin.id
+              (item) =>
+                  item.id == pin.id &&
+                      item.priorityRevision <= summary.priorityRevision
                   ? item.copyWith(
                       upvoteCount: summary.upvoteCount,
                       priorityScore: summary.priorityScore,
+                      priorityCalculationStatus:
+                          summary.priorityCalculationStatus,
+                      priorityRevision: summary.priorityRevision,
                     )
                   : item,
             )
             .toList(growable: false);
 
-        if (_selectedPin?.id == pin.id) {
+        if (_selectedPin?.id == pin.id &&
+            _selectedPin!.priorityRevision <= summary.priorityRevision) {
           _selectedPin = _selectedPin!.copyWith(
             upvoteCount: summary.upvoteCount,
             priorityScore: summary.priorityScore,
+            priorityCalculationStatus: summary.priorityCalculationStatus,
+            priorityRevision: summary.priorityRevision,
           );
         }
 
         _pinsFuture = Future<List<ReportMapPin>>.value(_pins);
       });
+      _pollPriority(pin.id, summary.priorityCalculationStatus, reset: true);
     } on ReportApiException catch (error) {
       _showError(error.message);
     } catch (_) {
@@ -210,17 +225,53 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
     }
   }
 
+  void _pollPriority(String id, String status, {bool reset = false}) {
+    _priorityTimers.remove(id)?.cancel();
+    if (reset) _priorityAttempts[id] = 0;
+    final attempt = _priorityAttempts[id] ?? 0;
+    if (!mounted || status != 'PENDING' || attempt >= 5) return;
+    _priorityAttempts[id] = attempt + 1;
+    _priorityTimers[id] = Timer(Duration(seconds: 1 << attempt), () async {
+      if (!mounted) return;
+      try {
+        final report = await widget.reportApiService.fetchReport(id);
+        if (!mounted) return;
+        setState(() {
+          _pins = _pins
+              .map(
+                (p) =>
+                    p.id == id && p.priorityRevision <= report.priorityRevision
+                    ? p.copyWith(
+                        upvoteCount: report.upvoteCount,
+                        priorityScore: report.priorityScore,
+                        priorityCalculationStatus:
+                            report.priorityCalculationStatus,
+                        priorityRevision: report.priorityRevision,
+                      )
+                    : p,
+              )
+              .toList();
+          if (_selectedPin?.id == id) {
+            _selectedPin = _pins.where((p) => p.id == id).firstOrNull;
+          }
+          _pinsFuture = Future.value(_pins);
+        });
+        _pollPriority(id, report.priorityCalculationStatus);
+      } catch (_) {
+        _pollPriority(id, 'PENDING');
+      }
+    });
+  }
+
   Future<void> _openDetails(ReportMapPin pin) async {
     _searchFocusNode.unfocus();
-    final changed = await Navigator.of(
+    await Navigator.of(
       context,
     ).pushNamed(AppRoutes.citizenReportDetail, arguments: pin.id);
     if (!mounted) {
       return;
     }
-    if (changed == true) {
-      await refresh();
-    }
+    await refresh();
   }
 
   void _showError(String message) {
@@ -331,7 +382,7 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
                         }
                         if (_hideOwnReports &&
                             _currentUser != null &&
-                            pin.creatorId == _currentUser!.id) {
+                            pin.isMine) {
                           return false;
                         }
                         return true;
@@ -374,8 +425,7 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
                                       _openDetails(filteredPins[index]),
                                   showUpvote:
                                       _currentUser == null ||
-                                      filteredPins[index].creatorId !=
-                                          _currentUser!.id,
+                                      filteredPins[index].canUpvote,
                                 ),
                               )
                             : ListView.separated(
@@ -399,8 +449,7 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
                                       _openDetails(filteredPins[index]),
                                   showUpvote:
                                       _currentUser == null ||
-                                      filteredPins[index].creatorId !=
-                                          _currentUser!.id,
+                                      filteredPins[index].canUpvote,
                                 ),
                               ),
                       );
@@ -603,8 +652,7 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
                         setState(() => _selectedPin = null);
                       },
                       showUpvote:
-                          _currentUser == null ||
-                          _selectedPin!.creatorId != _currentUser!.id,
+                          _currentUser == null || _selectedPin!.canUpvote,
                     ),
                   ),
                 ),
@@ -1220,7 +1268,11 @@ class _PinTile extends StatelessWidget {
                   ),
                   _MetaChip(
                     icon: Icons.trending_up,
-                    label: context.l10n.priorityValue(pin.priorityScore),
+                    label: prioritySnapshotLabel(
+                      context,
+                      pin.priorityScore,
+                      pin.priorityCalculationStatus,
+                    ),
                   ),
                   if (showUpvote)
                     TextButton.icon(
@@ -1600,7 +1652,11 @@ class _SelectedPinCard extends StatelessWidget {
                 ),
                 _MiniTag(
                   icon: Icons.trending_up,
-                  label: context.l10n.priorityValue(pin.priorityScore),
+                  label: prioritySnapshotLabel(
+                    context,
+                    pin.priorityScore,
+                    pin.priorityCalculationStatus,
+                  ),
                   color: color,
                 ),
               ],

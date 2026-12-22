@@ -507,21 +507,24 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: colorScheme.outlineVariant),
                       ),
-                      child: SwitchListTile(
-                        value: _anonymous,
-                        onChanged: _isSaving
-                            ? null
-                            : (value) => setState(() => _anonymous = value),
-                        secondary: Icon(
-                          _anonymous
-                              ? Icons.visibility_off_outlined
-                              : Icons.account_circle_outlined,
-                        ),
-                        title: Text(context.l10n.reportSubmitAnonymously),
-                        subtitle: Text(context.l10n.reportAnonymousHelp),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: SwitchListTile(
+                          value: _anonymous,
+                          onChanged: _isSaving
+                              ? null
+                              : (value) => setState(() => _anonymous = value),
+                          secondary: Icon(
+                            _anonymous
+                                ? Icons.visibility_off_outlined
+                                : Icons.account_circle_outlined,
+                          ),
+                          title: Text(context.l10n.reportSubmitAnonymously),
+                          subtitle: Text(context.l10n.reportAnonymousHelp),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
                         ),
                       ),
                     ),

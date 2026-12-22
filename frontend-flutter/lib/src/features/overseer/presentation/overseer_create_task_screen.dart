@@ -1035,8 +1035,10 @@ class _LinkedReportTile extends StatelessWidget {
                         ),
                         _InfoPill(
                           icon: Icons.trending_up,
-                          label: context.l10n.priorityValue(
+                          label: prioritySnapshotLabel(
+                            context,
                             report.priorityScore,
+                            report.priorityCalculationStatus,
                           ),
                           color: const Color(0xFFE67E22),
                         ),

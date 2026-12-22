@@ -1,3 +1,4 @@
+import '../../../core/files/uploaded_photo_view.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_localizations_extension.dart';
@@ -248,6 +249,42 @@ class _StaffTaskDetailScreenState extends State<StaffTaskDetailScreen> {
                   style: const TextStyle(height: 1.65),
                 ),
               ),
+              if (task.submissions.isNotEmpty)
+                ExpansionTile(
+                  title: Text(
+                    context.l10n.photoReviewRound(task.submissions.length),
+                  ),
+                  children: [
+                    for (final submission in task.submissions)
+                      ExpansionTile(
+                        title: Text(
+                          context.l10n.photoReviewRound(submission.roundNumber),
+                        ),
+                        subtitle: Text(
+                          '${submission.reviewDecision ?? ""} ${submission.reviewedBy ?? ""} ${submission.reviewedAt?.toLocal() ?? ""}',
+                        ),
+                        children: [
+                          if (submission.denialReason != null)
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Text(submission.denialReason!),
+                            ),
+                          for (final photo in submission.photos)
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                children: [
+                                  Text(photo.title),
+                                  UploadedPhotoView(
+                                    fileUrl: photo.afterPhotoUrl,
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
               if (task.denialReason != null || task.status == TaskStatus.denied)
                 _Section(
                   icon: Icons.replay_circle_filled_rounded,
@@ -528,7 +565,11 @@ class _LinkedReportTile extends StatelessWidget {
                 ),
                 _SmallMeta(
                   icon: Icons.trending_up,
-                  label: context.l10n.priorityValue(report.priorityScore),
+                  label: prioritySnapshotLabel(
+                    context,
+                    report.priorityScore,
+                    report.priorityCalculationStatus,
+                  ),
                 ),
                 if ((report.addressText ?? '').trim().isNotEmpty)
                   _SmallMeta(

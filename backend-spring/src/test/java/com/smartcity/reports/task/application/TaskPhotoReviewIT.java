@@ -163,6 +163,7 @@ class TaskPhotoReviewIT {
             assertThat(tasks.getTask(taskId, overseer).status()).isEqualTo(TaskStatus.DONE);
         } finally {
             jdbc.update("UPDATE reports SET linked_task_id=NULL WHERE id=?", report.getId());
+            jdbc.update("DELETE FROM task_report_assignments WHERE task_id=?", taskId);
             jdbc.update("DELETE FROM tasks WHERE id=?", taskId);
             jdbc.update("DELETE FROM reports WHERE id=?", report.getId());
             jdbc.update("DELETE FROM users WHERE id IN (?,?,?)", citizen.getId(), staff.getId(), overseer.getId());
