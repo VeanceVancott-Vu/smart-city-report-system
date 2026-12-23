@@ -1,0 +1,890 @@
+{
+  "scenario" : "asyncResponsesKeepContractAndExecuteOnce",
+  "status" : "PASS",
+  "securityContextTrace" : [ {
+    "hasSession" : false,
+    "subject" : "NONE",
+    "authenticated" : false,
+    "dispatch" : "REQUEST",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "stage" : "CONTEXT_LOADED"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "stage" : "AFTER_JWT"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "stage" : "BEFORE_AUTHORIZATION"
+  }, {
+    "hasBearer" : true,
+    "stage" : "CONTAINER_AFTER",
+    "status" : 200,
+    "dispatch" : "REQUEST",
+    "context" : {
+      "hasSession" : false,
+      "subject" : "NONE",
+      "authenticated" : false,
+      "dispatch" : "REQUEST",
+      "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+      "stage" : "CONTAINER_AFTER"
+    }
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "stage" : "CALLABLE_WORKER"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "stage" : "CALLABLE_COMPLETE"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "stage" : "CONTEXT_LOADED"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "stage" : "AFTER_JWT"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "stage" : "BEFORE_AUTHORIZATION"
+  }, {
+    "hasBearer" : true,
+    "stage" : "CONTAINER_AFTER",
+    "status" : 200,
+    "dispatch" : "ASYNC",
+    "context" : {
+      "hasSession" : false,
+      "subject" : "NONE",
+      "authenticated" : false,
+      "dispatch" : "ASYNC",
+      "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+      "stage" : "CONTAINER_AFTER"
+    }
+  }, {
+    "hasSession" : false,
+    "subject" : "NONE",
+    "authenticated" : false,
+    "dispatch" : "REQUEST",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "stage" : "CONTEXT_LOADED"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "stage" : "AFTER_JWT"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "stage" : "BEFORE_AUTHORIZATION"
+  }, {
+    "hasBearer" : true,
+    "stage" : "CONTAINER_AFTER",
+    "status" : 200,
+    "dispatch" : "REQUEST",
+    "context" : {
+      "hasSession" : false,
+      "subject" : "NONE",
+      "authenticated" : false,
+      "dispatch" : "REQUEST",
+      "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+      "stage" : "CONTAINER_AFTER"
+    }
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "stage" : "CALLABLE_WORKER"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "stage" : "CALLABLE_COMPLETE"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "stage" : "CONTEXT_LOADED"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "stage" : "AFTER_JWT"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "stage" : "BEFORE_AUTHORIZATION"
+  }, {
+    "hasBearer" : true,
+    "stage" : "CONTAINER_AFTER",
+    "status" : 200,
+    "dispatch" : "ASYNC",
+    "context" : {
+      "hasSession" : false,
+      "subject" : "NONE",
+      "authenticated" : false,
+      "dispatch" : "ASYNC",
+      "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+      "stage" : "CONTAINER_AFTER"
+    }
+  }, {
+    "hasSession" : false,
+    "subject" : "NONE",
+    "authenticated" : false,
+    "dispatch" : "REQUEST",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "stage" : "CONTEXT_LOADED"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "stage" : "AFTER_JWT"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "stage" : "BEFORE_AUTHORIZATION"
+  }, {
+    "hasBearer" : true,
+    "stage" : "CONTAINER_AFTER",
+    "status" : 200,
+    "dispatch" : "REQUEST",
+    "context" : {
+      "hasSession" : false,
+      "subject" : "NONE",
+      "authenticated" : false,
+      "dispatch" : "REQUEST",
+      "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+      "stage" : "CONTAINER_AFTER"
+    }
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "stage" : "CALLABLE_WORKER"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "stage" : "CALLABLE_COMPLETE"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "stage" : "CONTEXT_LOADED"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "stage" : "AFTER_JWT"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "stage" : "BEFORE_AUTHORIZATION"
+  }, {
+    "hasBearer" : true,
+    "stage" : "CONTAINER_AFTER",
+    "status" : 200,
+    "dispatch" : "ASYNC",
+    "context" : {
+      "hasSession" : false,
+      "subject" : "NONE",
+      "authenticated" : false,
+      "dispatch" : "ASYNC",
+      "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+      "stage" : "CONTAINER_AFTER"
+    }
+  }, {
+    "hasSession" : false,
+    "subject" : "NONE",
+    "authenticated" : false,
+    "dispatch" : "REQUEST",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "stage" : "CONTEXT_LOADED"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "stage" : "AFTER_JWT"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "stage" : "BEFORE_AUTHORIZATION"
+  }, {
+    "hasBearer" : true,
+    "stage" : "CONTAINER_AFTER",
+    "status" : 200,
+    "dispatch" : "REQUEST",
+    "context" : {
+      "hasSession" : false,
+      "subject" : "NONE",
+      "authenticated" : false,
+      "dispatch" : "REQUEST",
+      "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+      "stage" : "CONTAINER_AFTER"
+    }
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "stage" : "CALLABLE_WORKER"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "REQUEST",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "stage" : "CALLABLE_COMPLETE"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "stage" : "CONTEXT_LOADED"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "stage" : "AFTER_JWT"
+  }, {
+    "hasSession" : false,
+    "subject" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "authenticated" : true,
+    "dispatch" : "ASYNC",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "stage" : "BEFORE_AUTHORIZATION"
+  }, {
+    "hasBearer" : true,
+    "stage" : "CONTAINER_AFTER",
+    "status" : 200,
+    "dispatch" : "ASYNC",
+    "context" : {
+      "hasSession" : false,
+      "subject" : "NONE",
+      "authenticated" : false,
+      "dispatch" : "ASYNC",
+      "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+      "stage" : "CONTAINER_AFTER"
+    }
+  } ],
+  "facts" : {
+    "versions" : {
+      "framework" : "6.1.14",
+      "security" : "6.3.4",
+      "boot" : "3.3.5"
+    },
+    "securityFilters" : [ "org.springframework.security.web.session.DisableEncodeUrlFilter", "org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter", "org.springframework.security.web.context.SecurityContextHolderFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.header.HeaderWriterFilter", "org.springframework.web.filter.CorsFilter", "org.springframework.security.web.authentication.logout.LogoutFilter", "com.smartcity.reports.security.JwtAuthenticationFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.savedrequest.RequestCacheAwareFilter", "org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter", "org.springframework.security.web.authentication.AnonymousAuthenticationFilter", "org.springframework.security.web.session.SessionManagementFilter", "org.springframework.security.web.access.ExceptionTranslationFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.access.intercept.AuthorizationFilter" ],
+    "securityContextRepository" : "org.springframework.security.web.context.RequestAttributeSecurityContextRepository",
+    "servletFilters" : [ {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedRequestContextFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "requestContextFilter"
+    }, {
+      "class" : "org.apache.tomcat.websocket.server.WsFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "Tomcat WebSocket (JSR356) Filter"
+    }, {
+      "class" : "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$$Lambda$2743/0x000001f74de35e28",
+      "urlPatterns" : [ "/*" ],
+      "name" : "observeDispatch"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedCharacterEncodingFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "characterEncodingFilter"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.DelegatingFilterProxyRegistrationBean$1",
+      "urlPatterns" : [ "/*" ],
+      "name" : "springSecurityFilterChain"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedFormContentFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "formContentFilter"
+    } ],
+    "servletFilterMappings" : [ {
+      "filter" : "observeDispatch",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "characterEncodingFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "formContentFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "requestContextFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "springSecurityFilterChain",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "Tomcat WebSocket (JSR356) Filter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "REQUEST" ]
+    } ],
+    "aliases" : {
+      "R101" : "2f4636a6-ed2c-4dbf-b268-68471ec23d7a",
+      "Hung" : "10c47975-54f3-4b79-ae64-b15bed3b2127",
+      "CitizenB" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+      "CitizenA" : "2a5f3fd3-cda9-41ab-a72b-516615ac2f85",
+      "Minh" : "8f70d333-e575-4b34-8144-df048a91069e",
+      "Overseer" : "8c503964-45e5-4704-a1a3-463f88733765",
+      "T01" : "9b7ff59b-ce48-46f1-9e84-9f575f83e958"
+    },
+    "uniqueChecks" : [ "2340ed2b-2b66-4040-83d5-6dc5ee144db8", "8f1acaab-0908-44e5-b2aa-e9f5785a58e1", "299a4664-e926-4009-9661-76e954ae96fb", "dcf9649b-5ab4-4b73-b44b-b1bde0901067" ],
+    "newCheckRows" : 4
+  },
+  "events" : [ {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "340e9c34overseer@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "8c503964-45e5-4704-a1a3-463f88733765",
+        "fullName" : "Overseer 340e9c34",
+        "email" : "340e9c34overseer@fixture.invalid",
+        "role" : "OVERSEER"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "340e9c34CitizenA@fixture.invalid",
+      "fullName" : "CitizenA"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "2a5f3fd3-cda9-41ab-a72b-516615ac2f85",
+        "fullName" : "CitizenA",
+        "email" : "340e9c34citizena@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "340e9c34CitizenB@fixture.invalid",
+      "fullName" : "CitizenB"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+        "fullName" : "CitizenB",
+        "email" : "340e9c34citizenb@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "340e9c34Other@fixture.invalid",
+      "fullName" : "Other"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "c8868dd3-e865-4747-aa56-21fbf386920e",
+        "fullName" : "Other",
+        "email" : "340e9c34other@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "fullName" : "Minh",
+      "role" : "STAFF",
+      "email" : "340e9c34Minh@fixture.invalid"
+    },
+    "actor" : "8c503964-45e5-4704-a1a3-463f88733765",
+    "path" : "/api/users",
+    "response" : {
+      "id" : "8f70d333-e575-4b34-8144-df048a91069e",
+      "fullName" : "Minh",
+      "email" : "340e9c34minh@fixture.invalid",
+      "role" : "STAFF"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "340e9c34Minh@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "8f70d333-e575-4b34-8144-df048a91069e",
+        "fullName" : "Minh",
+        "email" : "340e9c34minh@fixture.invalid",
+        "role" : "STAFF"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "fullName" : "Hung",
+      "role" : "STAFF",
+      "email" : "340e9c34Hung@fixture.invalid"
+    },
+    "actor" : "8c503964-45e5-4704-a1a3-463f88733765",
+    "path" : "/api/users",
+    "response" : {
+      "id" : "10c47975-54f3-4b79-ae64-b15bed3b2127",
+      "fullName" : "Hung",
+      "email" : "340e9c34hung@fixture.invalid",
+      "role" : "STAFF"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "340e9c34Hung@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "10c47975-54f3-4b79-ae64-b15bed3b2127",
+        "fullName" : "Hung",
+        "email" : "340e9c34hung@fixture.invalid",
+        "role" : "STAFF"
+      }
+    }
+  }, {
+    "status" : 200,
+    "path" : "/api/files/report-before",
+    "response" : {
+      "fileUrl" : "/uploads/report-before/786ca44b-beed-42cf-80a7-ed6b6de860e4.jpg"
+    },
+    "actor" : "2a5f3fd3-cda9-41ab-a72b-516615ac2f85",
+    "method" : "POST multipart"
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "title" : "340e9c34 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "latitude" : 17.16,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/786ca44b-beed-42cf-80a7-ed6b6de860e4.jpg",
+      "anonymous" : true
+    },
+    "actor" : "2a5f3fd3-cda9-41ab-a72b-516615ac2f85",
+    "path" : "/api/reports",
+    "response" : {
+      "id" : "2f4636a6-ed2c-4dbf-b268-68471ec23d7a",
+      "title" : "340e9c34 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "SUBMITTED",
+      "latitude" : 17.16,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/786ca44b-beed-42cf-80a7-ed6b6de860e4.jpg",
+      "afterPhotoUrl" : null,
+      "anonymous" : true,
+      "upvoteCount" : 0,
+      "priorityScore" : 0,
+      "createdAt" : "2026-12-23T04:50:40.729047400Z",
+      "updatedAt" : "2026-12-23T04:50:40.729047400Z",
+      "createdBy" : {
+        "id" : "2a5f3fd3-cda9-41ab-a72b-516615ac2f85",
+        "displayName" : "CitizenA",
+        "role" : "CITIZEN"
+      },
+      "assignedStaff" : null,
+      "priorityLevel" : "LOW",
+      "priorityConfidence" : null,
+      "priorityModelVersion" : null,
+      "prioritySource" : "BACKFILL",
+      "priorityCalculatedAt" : null,
+      "priorityRequiresReview" : false,
+      "priorityConfirmationStatus" : "UNREVIEWED",
+      "confirmedPriorityLevel" : null,
+      "priorityConfirmedByUserId" : null,
+      "priorityConfirmedByName" : null,
+      "priorityConfirmedAt" : null,
+      "priorityOverrideReason" : null,
+      "isMine" : true,
+      "canUpvote" : false,
+      "canCancel" : true,
+      "cancelledAt" : null,
+      "cancelReason" : null,
+      "priorityRevision" : 1,
+      "priorityAppliedRevision" : 0,
+      "priorityCalculationStatus" : "PENDING"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "title" : "340e9c34 T01",
+      "reportIds" : [ "2f4636a6-ed2c-4dbf-b268-68471ec23d7a" ],
+      "assignedStaffId" : "8f70d333-e575-4b34-8144-df048a91069e",
+      "priorityScore" : 7,
+      "longitude" : 108.2022,
+      "category" : "ROAD_DAMAGE",
+      "latitude" : 17.16,
+      "description" : "Repair potholes"
+    },
+    "actor" : "8c503964-45e5-4704-a1a3-463f88733765",
+    "path" : "/api/tasks",
+    "response" : {
+      "id" : "9b7ff59b-ce48-46f1-9e84-9f575f83e958",
+      "title" : "340e9c34 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "ASSIGNED",
+      "latitude" : 17.16,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "8f70d333-e575-4b34-8144-df048a91069e",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "8c503964-45e5-4704-a1a3-463f88733765",
+        "displayName" : "Overseer 340e9c34",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : null,
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:40.743962100Z",
+      "updatedAt" : "2026-12-23T04:50:40.743962100Z",
+      "reportIds" : [ "2f4636a6-ed2c-4dbf-b268-68471ec23d7a" ],
+      "denialReason" : null,
+      "workAttemptId" : null,
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "2f4636a6-ed2c-4dbf-b268-68471ec23d7a",
+        "linkedAt" : "2026-12-23T04:50:40.752903Z",
+        "observedAt" : "2026-12-23T04:50:40.743111Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "340e9c34 R101",
+        "beforePhotoUrl" : "/uploads/report-before/786ca44b-beed-42cf-80a7-ed6b6de860e4.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : { },
+    "actor" : "8f70d333-e575-4b34-8144-df048a91069e",
+    "path" : "/api/tasks/9b7ff59b-ce48-46f1-9e84-9f575f83e958/start",
+    "response" : {
+      "id" : "9b7ff59b-ce48-46f1-9e84-9f575f83e958",
+      "title" : "340e9c34 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.16,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "8f70d333-e575-4b34-8144-df048a91069e",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "8c503964-45e5-4704-a1a3-463f88733765",
+        "displayName" : "Overseer 340e9c34",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:40.780909500Z",
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:40.743962Z",
+      "updatedAt" : "2026-12-23T04:50:40.743111Z",
+      "reportIds" : [ "2f4636a6-ed2c-4dbf-b268-68471ec23d7a" ],
+      "denialReason" : null,
+      "workAttemptId" : "f5dac129-cd11-4a9e-9571-0d70dca99586",
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "2f4636a6-ed2c-4dbf-b268-68471ec23d7a",
+        "linkedAt" : "2026-12-23T04:50:40.752903Z",
+        "observedAt" : "2026-12-23T04:50:40.743111Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "340e9c34 R101",
+        "beforePhotoUrl" : "/uploads/report-before/786ca44b-beed-42cf-80a7-ed6b6de860e4.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "path" : "/api/reports/public/2f4636a6-ed2c-4dbf-b268-68471ec23d7a",
+    "response" : {
+      "id" : "2f4636a6-ed2c-4dbf-b268-68471ec23d7a",
+      "title" : "340e9c34 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.16,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/786ca44b-beed-42cf-80a7-ed6b6de860e4.jpg",
+      "afterPhotoUrl" : null,
+      "upvoteCount" : 0,
+      "createdAt" : "2026-12-23T04:50:40.729047Z",
+      "updatedAt" : "2026-12-23T04:50:40.743111Z",
+      "isMine" : false,
+      "hasConfirmed" : false,
+      "canConfirm" : true,
+      "canUpvote" : true
+    }
+  }, {
+    "status" : 200,
+    "path" : "/api/files/report-before",
+    "response" : {
+      "fileUrl" : "/uploads/report-before/6760a819-69d6-4a4f-9b96-4adc3677766a.jpg"
+    },
+    "actor" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "method" : "POST multipart"
+  }, {
+    "method" : "POST",
+    "traceId" : "f66ee607-9bfc-41c4-aa9b-c0e52e958a68",
+    "status" : 200,
+    "request" : {
+      "draft" : {
+        "title" : "340e9c34 async contract",
+        "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+        "category" : "ROAD_DAMAGE",
+        "latitude" : 17.16,
+        "longitude" : 108.2022,
+        "addressText" : "20 Nguyễn Huệ",
+        "beforePhotoUrl" : "/uploads/report-before/6760a819-69d6-4a4f-9b96-4adc3677766a.jpg",
+        "anonymous" : true
+      },
+      "draftRevision" : 1
+    },
+    "actor" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "path" : "/api/reports/duplicate-checks",
+    "response" : {
+      "suggestions" : [ {
+        "reason" : "Fixture: cung mot o ga truoc so 20",
+        "report" : {
+          "id" : "2f4636a6-ed2c-4dbf-b268-68471ec23d7a",
+          "title" : "340e9c34 R101",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "category" : "ROAD_DAMAGE",
+          "status" : "IN_PROGRESS",
+          "latitude" : 17.16,
+          "longitude" : 108.2022,
+          "addressText" : "20 Nguyễn Huệ",
+          "beforePhotoUrl" : "/uploads/report-before/786ca44b-beed-42cf-80a7-ed6b6de860e4.jpg",
+          "afterPhotoUrl" : null,
+          "upvoteCount" : 0,
+          "createdAt" : "2026-12-23T04:50:40.729047Z",
+          "updatedAt" : "2026-12-23T04:50:40.743111Z",
+          "isMine" : false,
+          "hasConfirmed" : false,
+          "canConfirm" : true,
+          "canUpvote" : true
+        }
+      } ],
+      "expiresAt" : "2026-12-23T05:05:41.249294400Z",
+      "draftRevision" : 1,
+      "checkId" : "2340ed2b-2b66-4040-83d5-6dc5ee144db8",
+      "truncated" : false,
+      "status" : "MATCHES"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "746dac7a-4900-44f4-a256-9f36a145129a",
+    "status" : 200,
+    "request" : {
+      "draft" : {
+        "title" : "340e9c34 async contract",
+        "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+        "category" : "ROAD_DAMAGE",
+        "latitude" : 17.16,
+        "longitude" : 108.2022,
+        "addressText" : "20 Nguyễn Huệ",
+        "beforePhotoUrl" : "/uploads/report-before/6760a819-69d6-4a4f-9b96-4adc3677766a.jpg",
+        "anonymous" : true
+      },
+      "draftRevision" : 1
+    },
+    "actor" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "path" : "/api/reports/duplicate-checks",
+    "response" : {
+      "suggestions" : [ ],
+      "expiresAt" : "2026-12-23T05:05:41.426220500Z",
+      "draftRevision" : 1,
+      "checkId" : "299a4664-e926-4009-9661-76e954ae96fb",
+      "truncated" : false,
+      "status" : "NO_MATCH"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "82ebb842-1243-4d82-a98e-10296fa11267",
+    "status" : 200,
+    "request" : {
+      "draft" : {
+        "title" : "340e9c34 async contract",
+        "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+        "category" : "ROAD_DAMAGE",
+        "latitude" : 17.16,
+        "longitude" : 108.2022,
+        "addressText" : "20 Nguyễn Huệ",
+        "beforePhotoUrl" : "/uploads/report-before/6760a819-69d6-4a4f-9b96-4adc3677766a.jpg",
+        "anonymous" : true
+      },
+      "draftRevision" : 1
+    },
+    "actor" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "path" : "/api/reports/duplicate-checks",
+    "response" : {
+      "suggestions" : [ ],
+      "expiresAt" : "2026-12-23T05:05:41.600502800Z",
+      "draftRevision" : 1,
+      "checkId" : "dcf9649b-5ab4-4b73-b44b-b1bde0901067",
+      "truncated" : false,
+      "status" : "INSUFFICIENT_EVIDENCE"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "9ba524a9-b2cb-43e4-a61d-0717a190cb45",
+    "status" : 200,
+    "request" : {
+      "draft" : {
+        "title" : "340e9c34 async contract",
+        "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+        "category" : "ROAD_DAMAGE",
+        "latitude" : 17.16,
+        "longitude" : 108.2022,
+        "addressText" : "20 Nguyễn Huệ",
+        "beforePhotoUrl" : "/uploads/report-before/6760a819-69d6-4a4f-9b96-4adc3677766a.jpg",
+        "anonymous" : true
+      },
+      "draftRevision" : 1
+    },
+    "actor" : "eea212f8-f2c9-44ed-a723-c1a5fd57093a",
+    "path" : "/api/reports/duplicate-checks",
+    "response" : {
+      "suggestions" : [ ],
+      "expiresAt" : "2026-12-23T05:05:41.774980600Z",
+      "draftRevision" : 1,
+      "checkId" : "8f1acaab-0908-44e5-b2aa-e9f5785a58e1",
+      "truncated" : false,
+      "status" : "UNAVAILABLE"
+    }
+  } ]
+}

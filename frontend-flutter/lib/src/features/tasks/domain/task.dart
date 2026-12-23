@@ -81,6 +81,7 @@ class Task {
     this.submissions = const [],
     this.canDelete = false,
     this.assignmentHistory = const [],
+    this.membershipRevision,
   });
 
   final String id;
@@ -109,6 +110,7 @@ class Task {
   final List<TaskSubmission> submissions;
   final bool canDelete;
   final List<Map<String, dynamic>> assignmentHistory;
+  final int? membershipRevision;
 
   TaskSubmission? get currentSubmission =>
       submissions.isEmpty ? null : submissions.first;
@@ -157,6 +159,7 @@ class Task {
           .toList(growable: false),
       denialReason: json['denialReason'] as String?,
       workAttemptId: json['workAttemptId'] as String?,
+      membershipRevision: json['membershipRevision'] as int?,
       canDelete: json['canDelete'] as bool? ?? false,
       assignmentHistory: (json['assignmentHistory'] as List<dynamic>? ?? [])
           .map((e) => e as Map<String, dynamic>)
@@ -220,6 +223,7 @@ class Task {
       submissions: submissions ?? this.submissions,
       canDelete: canDelete,
       assignmentHistory: assignmentHistory,
+      membershipRevision: membershipRevision,
     );
   }
 }
@@ -236,6 +240,7 @@ class TaskDraft {
     required this.assignedStaffId,
     required this.staffNote,
     required this.reportIds,
+    this.expectedMembershipRevision,
   });
 
   final String title;
@@ -248,6 +253,7 @@ class TaskDraft {
   final String? assignedStaffId;
   final String? staffNote;
   final List<String> reportIds;
+  final int? expectedMembershipRevision;
 
   Map<String, Object?> toCreateJson() {
     return <String, Object?>{
@@ -273,21 +279,28 @@ class TaskDraft {
       'addressText': addressText,
       'priorityScore': priorityScore,
       'staffNote': staffNote,
+      'expectedMembershipRevision': expectedMembershipRevision,
       'reportIds': reportIds,
     };
   }
 }
 
 class TaskCompletionDraft {
-  const TaskCompletionDraft({required this.staffNote, this.workAttemptId});
+  const TaskCompletionDraft({
+    required this.staffNote,
+    this.workAttemptId,
+    this.expectedMembershipRevision,
+  });
 
   final String? staffNote;
   final String? workAttemptId;
+  final int? expectedMembershipRevision;
 
   Map<String, Object?> toJson() {
     return <String, Object?>{
       'staffNote': staffNote,
       'workAttemptId': workAttemptId,
+      'expectedMembershipRevision': expectedMembershipRevision,
     };
   }
 }

@@ -80,6 +80,11 @@ class OverseerAnalyticsQueryIT {
 
         persistReports(List.of(submitted,fixed));
         persistTasks(List.of(unassigned,stale,closed));
+        // Creating later fixtures flushes earlier managed entities and runs @PreUpdate.
+        // Set the intended stale clock after the last fixture flush, then verify it.
+        jdbc.update("UPDATE tasks SET updated_at=? WHERE id=?",java.sql.Timestamp.from(NOW.minusSeconds(9*86400L)),stale.getId());
+        assertThat(jdbc.queryForObject("SELECT updated_at FROM tasks WHERE id=?",java.sql.Timestamp.class,stale.getId()).toInstant())
+            .isEqualTo(NOW.minusSeconds(9*86400L));
 
         var response = analyticsService.getAnalytics(
                 NOW.minusSeconds(30 * 86400L),
@@ -205,10 +210,16 @@ class OverseerAnalyticsQueryIT {
     }
 
     private void persistReports(List<Report> reports) {
-        for(var r:reports) { var at=r.getUpdatedAt(); reportRepository.saveAndFlush(r); jdbc.update("UPDATE reports SET updated_at=? WHERE id=?",java.sql.Timestamp.from(at),r.getId()); }
+        // Any flush runs @PreUpdate on ALL managed dirty fixtures. Capture every
+        // intended timestamp before the first flush, not one row at a time.
+        var times=new java.util.HashMap<UUID,Instant>();reports.forEach(r->times.put(r.getId(),r.getUpdatedAt()));
+        reportRepository.saveAllAndFlush(reports);
+        for(var r:reports) jdbc.update("UPDATE reports SET updated_at=? WHERE id=?",java.sql.Timestamp.from(times.get(r.getId())),r.getId());
     }
     private void persistTasks(List<Task> tasks) {
-        for(var t:tasks) { var at=t.getUpdatedAt(); taskRepository.saveAndFlush(t); jdbc.update("UPDATE tasks SET updated_at=? WHERE id=?",java.sql.Timestamp.from(at),t.getId()); }
+        var times=new java.util.HashMap<UUID,Instant>();tasks.forEach(t->times.put(t.getId(),t.getUpdatedAt()));
+        taskRepository.saveAllAndFlush(tasks);
+        for(var t:tasks) jdbc.update("UPDATE tasks SET updated_at=? WHERE id=?",java.sql.Timestamp.from(times.get(t.getId())),t.getId());
     }
 
     private Report report(

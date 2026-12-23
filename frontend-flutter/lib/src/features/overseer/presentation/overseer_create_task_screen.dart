@@ -240,6 +240,7 @@ class _OverseerCreateTaskScreenState extends State<OverseerCreateTaskScreen> {
             priorityScore: int.parse(_priorityController.text.trim()),
             assignedStaffId: _selectedStaffId,
             staffNote: _loadedTask?.staffNote,
+            expectedMembershipRevision: _loadedTask?.membershipRevision,
             reportIds: _reportIds(),
           );
 

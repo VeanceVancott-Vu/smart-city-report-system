@@ -30,6 +30,16 @@ jwt:
   expiration-minutes: ${JWT_EXPIRATION_MINUTES}
 
 app:
+  duplicates:
+    enabled: ${AI_DUPLICATE_ENABLED:false}
+    radius-meters: ${AI_DUPLICATE_RADIUS_METERS:200}
+    max-candidates: ${AI_DUPLICATE_MAX_CANDIDATES:20}
+    display-limit: ${AI_DUPLICATE_DISPLAY_LIMIT:3}
+    deadline: ${AI_DUPLICATE_DEADLINE:10s}
+    session-ttl: ${AI_DUPLICATE_SESSION_TTL:15m}
+    draft-ttl: ${DRAFT_FILE_TTL:24h}
+    base-url: ${AI_SERVICE_BASE_URL:http://127.0.0.1:8000}
+    internal-api-key: ${AI_INTERNAL_API_KEY:}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS}
   files:

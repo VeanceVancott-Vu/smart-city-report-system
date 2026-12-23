@@ -36,6 +36,30 @@ import java.util.UUID;
 @Service
 public class TaskService {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.smartcity.reports.files.application.FileAccessService fileAccess;
+
+    private void requireMembership(Task task, Long expected) {
+        if (expected == null || expected != task.getMembershipRevision())
+            throw new com.smartcity.reports.common.WorkflowConflictException("Task scope changed or client needs updating. Reload the task.");
+    }
+
+    @Transactional
+    public TaskResponse addReports(UUID id, java.util.List<UUID> ids, Long revision, User user) {
+        requireOverseer(user);
+        Task task = getTaskForUpdate(id);
+        requireMembership(task, revision);
+        if (task.getStatus() != TaskStatus.NEW && task.getStatus() != TaskStatus.ASSIGNED && task.getStatus() != TaskStatus.IN_PROGRESS)
+            throw new com.smartcity.reports.common.WorkflowConflictException("Task cannot accept reports. Keep the report separate for additional work.");
+        if (ids == null || ids.isEmpty() || ids.size() > 100) throw new IllegalArgumentException("Select 1-100 reports");
+        var wanted = new LinkedHashSet<UUID>();
+        task.getReports().forEach(r -> wanted.add(r.getId()));
+        wanted.addAll(ids);
+        syncReports(task, wanted, user);
+        taskRepository.flush();
+        return taskMapper.toResponse(task);
+    }
+
     @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
     private final TaskRepository taskRepository;
     private final ReportRepository reportRepository;
@@ -131,6 +155,7 @@ public class TaskService {
         );
 
         if (request.reportIds() != null) {
+            requireMembership(task, request.expectedMembershipRevision());
             syncReports(task, request.reportIds(), currentUser);
         }
         taskRepository.flush();
@@ -177,6 +202,7 @@ public class TaskService {
         lockCurrentReports(task);
         ensureAssignedStaff(task, currentUser);
         UUID expectedAttempt = request == null ? null : request.workAttemptId();
+        requireMembership(task, request == null ? null : request.expectedMembershipRevision());
         UUID previousSubmission = submissions.latestId(id);
         if (expectedAttempt != null && !Objects.equals(expectedAttempt, task.getWorkAttemptId())) {
             throw new IllegalArgumentException("Work attempt changed. Reload the task.");
@@ -254,6 +280,7 @@ public class TaskService {
             task.unlinkReport(report);
             if (id.equals(report.getLinkedTaskId())) report.unlinkFromTask(id);
         }
+        task.membershipChanged();
         task.cancel();
         return taskMapper.toResponse(task);
     }
@@ -277,6 +304,8 @@ public class TaskService {
     }
 
     private void syncReports(Task task, Collection<UUID> reportIds, User currentUser) {
+        if (reportIds != null && reportIds.stream().anyMatch(Objects::isNull))
+            throw new IllegalArgumentException("Report IDs must not contain null");
         Set<UUID> desiredIds = reportIds == null ? Set.of() : new LinkedHashSet<>(reportIds);
 
         // All workflow locks follow Task -> Report UUID order. Single-report flows never lock a Task afterwards.
@@ -284,6 +313,7 @@ public class TaskService {
         task.getReports().forEach(r -> idsToLock.add(r.getId()));
         if (!idsToLock.isEmpty()) refreshLocked(reportRepository.findAllByIdForUpdate(idsToLock));
         List<Report> currentReports = List.copyOf(task.getReports());
+        boolean changed = !desiredIds.equals(currentReports.stream().map(Report::getId).collect(java.util.stream.Collectors.toSet()));
         for (Report report : currentReports) {
             if (!desiredIds.contains(report.getId())) {
                 submissions.unlinked(task.getId(), report.getId(), currentUser.getId(), "UNLINKED", Instant.now(clock));
@@ -295,10 +325,16 @@ public class TaskService {
         List<Report> desiredReports = loadReports(desiredIds);
         for (Report report : desiredReports) {
             ensureReportCanLinkToTask(report, task.getId());
-            if (report.getLinkedTaskId() == null) submissions.linked(task.getId(),report.getId(),Instant.now(clock));
+            if (report.getLinkedTaskId() == null) {
+                // A photo from a previous assignment is never evidence for this assignment.
+                report.updateAfterPhoto(null);
+                reportRepository.flush();
+                submissions.linked(task.getId(),report.getId(),Instant.now(clock));
+            }
             task.linkReport(report);
             report.linkToTask(task.getId());
         }
+        if (changed) task.membershipChanged();
     }
 
     private void lockCurrentReports(Task task) {
@@ -338,6 +374,8 @@ public class TaskService {
                     "Every linked report must have an after photo before completing the task"
             );
         }
+        if (fileAccess != null) for (Report report : task.getReports())
+            fileAccess.validateAfter(report.getAfterPhotoUrl(), task.getAssignedStaff(), task.getStartedAt(), task.getId(), report.getId());
     }
 
     private User resolveStaff(UUID staffId) {

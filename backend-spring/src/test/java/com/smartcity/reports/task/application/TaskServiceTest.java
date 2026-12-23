@@ -75,6 +75,42 @@ class TaskServiceTest {
     }
 
     @Test
+    void oldClientCannotCompleteWithoutRevision() {
+        var staff=user(UserRole.STAFF);var overseer=user(UserRole.OVERSEER);
+        var task=taskFor(overseer,staff);var id=UUID.randomUUID();task.setId(id);task.start(NOW);
+        when(taskRepository.findByIdForUpdate(id)).thenReturn(Optional.of(task));
+        assertThatThrownBy(()->taskService.completeTask(id,new CompleteTaskRequest("Done"),staff))
+            .isInstanceOf(com.smartcity.reports.common.WorkflowConflictException.class);
+        verify(submissions,never()).submit(any(),any());
+    }
+
+    @Test
+    void oldClientCannotReplaceMembershipWithoutRevision() {
+        var overseer=user(UserRole.OVERSEER);var task=taskFor(overseer,user(UserRole.STAFF));var id=UUID.randomUUID();task.setId(id);
+        when(taskRepository.findByIdForUpdate(id)).thenReturn(Optional.of(task));
+        var request=new UpdateTaskRequest("Updated","Description",IssueCategory.GARBAGE,16.0,108.0,null,1,null,List.of());
+        assertThatThrownBy(()->taskService.updateTask(id,request,overseer))
+            .isInstanceOf(com.smartcity.reports.common.WorkflowConflictException.class);
+        verify(reportRepository,never()).findAllByIdForUpdate(any());
+    }
+
+    @Test
+    void addingToAnInProgressTaskDoesNotRestartWorkAndRejectsStaleRevision() {
+        var staff=user(UserRole.STAFF);var overseer=user(UserRole.OVERSEER);
+        var task=taskFor(overseer,staff);var id=UUID.randomUUID();task.setId(id);task.start(NOW);
+        var attempt=task.getWorkAttemptId();var report=reportFor(user(UserRole.CITIZEN));report.setId(UUID.randomUUID());
+        report.updateAfterPhoto("/uploads/report-after/old-assignment.jpg");
+        when(taskRepository.findByIdForUpdate(id)).thenReturn(Optional.of(task));
+        when(reportRepository.findAllById(any())).thenReturn(List.of(report));
+        when(reportRepository.findAllByIdForUpdate(any())).thenReturn(List.of(report));
+        var result=taskService.addReports(id,List.of(report.getId()),0L,overseer);
+        assertThat(result.membershipRevision()).isEqualTo(1);assertThat(result.workAttemptId()).isEqualTo(attempt);
+        assertThat(report.getAfterPhotoUrl()).isNull();assertThat(report.getLinkedTaskId()).isEqualTo(id);
+        assertThatThrownBy(()->taskService.addReports(id,List.of(report.getId()),0L,overseer))
+            .isInstanceOf(com.smartcity.reports.common.WorkflowConflictException.class);
+    }
+
+    @Test
     void createTaskWithAssignedStaffSetsAssignedStatusAndLinksReports() {
         User overseer = user(UserRole.OVERSEER);
         User staff = user(UserRole.STAFF);
@@ -310,7 +346,7 @@ class TaskServiceTest {
 
         TaskResponse response = taskService.completeTask(
                 taskId,
-                new CompleteTaskRequest("Done"),
+                new CompleteTaskRequest("Done", null, 0L),
                 staff
         );
 
@@ -331,7 +367,7 @@ class TaskServiceTest {
         task.start(NOW.minusSeconds(60));
         when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
         when(submissions.latestId(taskId)).thenReturn(null, UUID.randomUUID());
-        var request = new CompleteTaskRequest("Done", task.getWorkAttemptId());
+        var request = new CompleteTaskRequest("Done", task.getWorkAttemptId(), task.getMembershipRevision());
 
         assertThat(taskService.completeTask(taskId, request, staff).status()).isEqualTo(TaskStatus.DONE);
         assertThat(taskService.completeTask(taskId, request, staff).status()).isEqualTo(TaskStatus.DONE);
@@ -377,16 +413,16 @@ class TaskServiceTest {
         TaskResponse restarted = taskService.startTask(taskId, staff);
         assertThat(restarted.workAttemptId()).isNotEqualTo(oldAttempt);
         assertThat(report.getAfterPhotoUrl()).isNull();
-        assertThatThrownBy(() -> taskService.completeTask(taskId, new CompleteTaskRequest(null, oldAttempt), staff))
+        assertThatThrownBy(() -> taskService.completeTask(taskId, new CompleteTaskRequest(null, oldAttempt, task.getMembershipRevision()), staff))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Work attempt changed");
         assertThatThrownBy(() -> taskService.completeTask(taskId,
-                new CompleteTaskRequest(null, restarted.workAttemptId()), staff))
+                new CompleteTaskRequest(null, restarted.workAttemptId(), restarted.membershipRevision()), staff))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("after photo");
         verify(submissions, never()).submit(any(), any());
     }
 
     @Test
-    void completeTaskAllowsStaffNoteOnly() {
+    void completeTaskAllowsEmptyStaffNoteWithMembershipRevision() {
         User staff = user(UserRole.STAFF);
         Task task = taskFor(user(UserRole.OVERSEER), staff);
         UUID taskId = UUID.randomUUID();
@@ -394,7 +430,7 @@ class TaskServiceTest {
 
         when(taskRepository.findByIdForUpdate(taskId)).thenReturn(Optional.of(task));
 
-        TaskResponse response = taskService.completeTask(taskId, null, staff);
+        TaskResponse response = taskService.completeTask(taskId, new CompleteTaskRequest(null, null, 0L), staff);
 
         assertThat(response.status()).isEqualTo(TaskStatus.DONE);
         assertThat(response.staffNote()).isNull();
@@ -412,7 +448,7 @@ class TaskServiceTest {
 
         assertThatThrownBy(() -> taskService.completeTask(
                 taskId,
-                new CompleteTaskRequest("Done"),
+                new CompleteTaskRequest("Done", null, 0L),
                 otherStaff
         ))
                 .isInstanceOf(AccessDeniedException.class)
@@ -429,7 +465,7 @@ class TaskServiceTest {
 
         assertThatThrownBy(() -> taskService.completeTask(
                 taskId,
-                new CompleteTaskRequest("Done"),
+                new CompleteTaskRequest("Done", null, 0L),
                 staff
         ))
                 .isInstanceOf(IllegalArgumentException.class)

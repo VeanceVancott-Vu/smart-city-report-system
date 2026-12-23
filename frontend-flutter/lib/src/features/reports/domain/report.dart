@@ -36,7 +36,8 @@ enum ReportStatus {
 
   bool get canCitizenCancel => this == ReportStatus.submitted;
 
-  bool get canUpvote => this == ReportStatus.submitted;
+  bool get canUpvote =>
+      this == ReportStatus.submitted || this == ReportStatus.inProgress;
 
   static ReportStatus fromJson(String value) {
     return ReportStatus.values.firstWhere(
@@ -233,6 +234,8 @@ class ReportDraft {
     required this.addressText,
     required this.beforePhotoUrl,
     required this.anonymous,
+    this.checkId,
+    this.requestKey,
   });
 
   final String title;
@@ -243,6 +246,21 @@ class ReportDraft {
   final String? addressText;
   final String? beforePhotoUrl;
   final bool anonymous;
+  final String? checkId;
+  final String? requestKey;
+
+  ReportDraft checked(String? id, String key) => ReportDraft(
+    title: title,
+    description: description,
+    category: category,
+    latitude: latitude,
+    longitude: longitude,
+    addressText: addressText,
+    beforePhotoUrl: beforePhotoUrl,
+    anonymous: anonymous,
+    checkId: id,
+    requestKey: key,
+  );
 
   Map<String, Object?> toCreateJson() {
     return <String, Object?>{
@@ -254,6 +272,8 @@ class ReportDraft {
       'addressText': addressText,
       'beforePhotoUrl': beforePhotoUrl,
       'anonymous': anonymous,
+      if (checkId != null) 'checkId': checkId,
+      if (requestKey != null) 'requestKey': requestKey,
     };
   }
 

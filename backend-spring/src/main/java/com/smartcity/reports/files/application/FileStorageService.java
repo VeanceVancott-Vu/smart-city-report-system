@@ -110,6 +110,12 @@ public class FileStorageService {
         }
     }
 
+    /** Only the collector calls this after metadata deletion has committed. */
+    public void deleteBytes(String fileUrl) {
+        try { Files.deleteIfExists(resolveStoragePath(storageKeyOf(fileUrl))); }
+        catch (IOException error) { throw new FileStorageException("Unable to delete expired file",error); }
+    }
+
     private FileUploadResponse store(
             MultipartFile file,
             String directoryName,

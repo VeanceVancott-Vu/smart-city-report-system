@@ -41,6 +41,7 @@ public class ReportController {
     private final ReportService reportService;
     private final PriorityHistoryService priorityHistoryService;
     private PriorityConfirmationService priorityConfirmationService;
+    @Autowired private com.smartcity.reports.report.application.PublicReportService publicReports;
 
     public ReportController(ReportService reportService, PriorityHistoryService priorityHistoryService) {
         this.reportService = reportService;
@@ -96,10 +97,14 @@ public class ReportController {
     }
 
     @GetMapping("/{id}")
-    public ReportResponse getReport(
+    public Object getReport(
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser
     ) {
+        if (currentUser != null && currentUser.getRole() == com.smartcity.reports.user.domain.UserRole.CITIZEN) {
+            var view = publicReports.get(id,currentUser);
+            if (!Boolean.TRUE.equals(view.get("isMine"))) return view;
+        }
         return reportService.getReport(id, currentUser);
     }
     @PutMapping("/{reportId}/priority-confirmation")

@@ -1,0 +1,16 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: duplicate_test
+      POSTGRES_DB: smart_city_duplicate_system_test
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:55439:5432"
+    labels:
+      com.smartcity.purpose: duplicate-system-test-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U duplicate_test -d smart_city_duplicate_system_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30

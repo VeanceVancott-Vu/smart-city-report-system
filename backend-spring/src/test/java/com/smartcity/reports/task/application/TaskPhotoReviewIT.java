@@ -69,7 +69,7 @@ class TaskPhotoReviewIT {
         var started = tasks.startTask(taskId, staff);
         var firstAfter = attach(first, "old-one", staff);
         var secondAfter = attach(second, "old-two", staff);
-        var request = new CompleteTaskRequest("First attempt", started.workAttemptId());
+        var request = new CompleteTaskRequest("First attempt", started.workAttemptId(), started.membershipRevision());
         var completed = tasks.completeTask(taskId, request, staff);
         assertThat(completed.status()).isEqualTo(TaskStatus.DONE);
         TaskSubmission roundOne = completed.submissions().get(0);
@@ -102,7 +102,7 @@ class TaskPhotoReviewIT {
         verify(files, never()).delete(secondAfter);
         var newAfter = attach(first, "new-one", staff);
         attach(second, "new-two", staff);
-        var resubmitted = tasks.completeTask(taskId, new CompleteTaskRequest("Second attempt", restarted.workAttemptId()), staff);
+        var resubmitted = tasks.completeTask(taskId, new CompleteTaskRequest("Second attempt", restarted.workAttemptId(), started.membershipRevision()), staff);
         assertThat(resubmitted.submissions()).hasSize(2);
         UUID currentId = resubmitted.submissions().get(0).id();
 
@@ -138,7 +138,7 @@ class TaskPhotoReviewIT {
                 IssueCategory.GARBAGE, 16.0, 108.0, null, 1, staff.getId(), List.of(report.getId())), overseer).id();
         var started = tasks.startTask(taskId, staff);
         attach(report, UUID.randomUUID().toString(), staff);
-        var done = tasks.completeTask(taskId, new CompleteTaskRequest("Done", started.workAttemptId()), staff);
+        var done = tasks.completeTask(taskId, new CompleteTaskRequest("Done", started.workAttemptId(), started.membershipRevision()), staff);
         UUID submissionId = done.submissions().get(0).id();
         var separate = new TransactionTemplate(transactionManager);
         separate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -166,12 +166,14 @@ class TaskPhotoReviewIT {
             jdbc.update("DELETE FROM task_report_assignments WHERE task_id=?", taskId);
             jdbc.update("DELETE FROM tasks WHERE id=?", taskId);
             jdbc.update("DELETE FROM reports WHERE id=?", report.getId());
+            jdbc.update("DELETE FROM file_metadata WHERE uploaded_by_user_id IN (?,?,?)", citizen.getId(), staff.getId(), overseer.getId());
             jdbc.update("DELETE FROM users WHERE id IN (?,?,?)", citizen.getId(), staff.getId(), overseer.getId());
         }
     }
 
     private String attach(Report report, String name, User staff) {
         String url = "/uploads/report-after/" + name + ".jpg";
+        jdbc.update("INSERT INTO file_metadata(id,storage_key,original_filename,content_type,size_bytes,uploaded_by_user_id,created_at) VALUES(?,?,?,'image/jpeg',3,?,clock_timestamp())",UUID.randomUUID(),url.substring(9),name,staff.getId());
         reports.updateAfterPhoto(report.getId(), new UpdateReportAfterPhotoRequest(url), staff);
         return url;
     }

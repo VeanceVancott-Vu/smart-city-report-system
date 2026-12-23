@@ -1,0 +1,59 @@
+{
+  "database": "smart_city_duplicate_system_test",
+  "marker": "codex-duplicate-validation-20261222",
+  "reports": [
+    {
+      "id": "eb9cf22d-dfd7-4ed4-a139-736e00fd433f",
+      "status": "FIXED",
+      "created_by_user_id": "feaa1b20-8128-48d0-b937-f672e370f117",
+      "linked_task_id": "76fabbbd-5f5e-485c-af64-d2ed25c7da62",
+      "upvote_count": 1
+    }
+  ],
+  "tasks": [
+    {
+      "id": "76fabbbd-5f5e-485c-af64-d2ed25c7da62",
+      "status": "APPROVED",
+      "assigned_staff_id": "dba20d70-4d8b-424a-b518-c702be6b4eef",
+      "membership_revision": 1,
+      "work_attempt_id": "2c8ea71d-947c-4e4c-95b9-264db2955305"
+    }
+  ],
+  "assignments": [
+    {
+      "task_id": "76fabbbd-5f5e-485c-af64-d2ed25c7da62",
+      "report_id": "eb9cf22d-dfd7-4ed4-a139-736e00fd433f",
+      "ended_at": null,
+      "end_reason": null
+    }
+  ],
+  "submissions": [
+    {
+      "id": "c68615df-5ed5-4e0b-8b99-ce23e3cb8d11",
+      "task_id": "76fabbbd-5f5e-485c-af64-d2ed25c7da62",
+      "round_number": 1,
+      "review_decision": "APPROVED",
+      "reviewed_by": "60bfbf4f-d7e6-4c77-932a-2afbdb45541c"
+    }
+  ],
+  "photos": [
+    {
+      "submission_id": "c68615df-5ed5-4e0b-8b99-ce23e3cb8d11",
+      "report_id": "eb9cf22d-dfd7-4ed4-a139-736e00fd433f",
+      "ai_status": "COMPLETED",
+      "has_before": true,
+      "has_after": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "96179db5-e24e-4b52-ae2d-3558b7c08a73",
+      "user_id": "b3edbda8-db97-4b52-a8dc-761a7cfa2a42",
+      "draft_revision": 1,
+      "status": "MATCHES"
+    }
+  ],
+  "relations": [],
+  "decisions": [],
+  "audits": []
+}

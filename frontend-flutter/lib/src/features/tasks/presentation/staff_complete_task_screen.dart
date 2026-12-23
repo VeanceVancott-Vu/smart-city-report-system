@@ -20,6 +20,7 @@ class _StaffCompleteTaskScreenState extends State<StaffCompleteTaskScreen> {
   bool _isSaving = false;
   String? _taskId;
   String? _workAttemptId;
+  int? _membershipRevision;
   bool _didReadArgs = false;
 
   @override
@@ -33,6 +34,7 @@ class _StaffCompleteTaskScreenState extends State<StaffCompleteTaskScreen> {
     if (arguments is Map) {
       _taskId = arguments['taskId'] as String?;
       _workAttemptId = arguments['workAttemptId'] as String?;
+      _membershipRevision = arguments['membershipRevision'] as int?;
     } else {
       _taskId = arguments as String?;
     }
@@ -62,6 +64,7 @@ class _StaffCompleteTaskScreenState extends State<StaffCompleteTaskScreen> {
       final draft = TaskCompletionDraft(
         staffNote: _nullableText(_staffNoteController),
         workAttemptId: _workAttemptId,
+        expectedMembershipRevision: _membershipRevision,
       );
       final task = await widget.taskApiService.completeTask(taskId, draft);
       if (!mounted) {
@@ -71,8 +74,10 @@ class _StaffCompleteTaskScreenState extends State<StaffCompleteTaskScreen> {
         SnackBar(content: Text(context.l10n.staffTaskCompleted(task.title))),
       );
       Navigator.of(context).pop(true);
-    } on TaskApiException catch (_) {
-      _showError(context.l10n.taskUpdateFailed);
+    } on TaskApiException catch (error) {
+      _showError(
+        '${error.message}\nTải lại Task để kiểm tra phạm vi và ảnh sau mới nhất.',
+      );
     } catch (_) {
       if (!mounted) {
         return;

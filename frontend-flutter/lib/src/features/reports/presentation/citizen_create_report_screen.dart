@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/localization/app_localizations_extension.dart';
 import '../../../core/ui/app_feedback.dart';
 import '../data/report_api_service.dart';
+import '../data/duplicate_api_service.dart';
 import '../domain/report.dart';
 import 'citizen_report_form.dart';
 
@@ -104,6 +105,7 @@ class CitizenCreateReportScreen extends StatelessWidget {
           onSubmit: (draft) => _createReport(context, draft),
           onUploadBeforePhoto: reportApiService.uploadBeforePhoto,
           reportApiService: reportApiService,
+          duplicateApi: reportApiService is BackendReportApiService ? DuplicateApiService() : null,
         ),
       ),
     );

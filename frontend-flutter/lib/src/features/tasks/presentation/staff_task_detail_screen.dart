@@ -129,6 +129,7 @@ class _StaffTaskDetailScreenState extends State<StaffTaskDetailScreen> {
         arguments: {
           'taskId': taskId,
           'workAttemptId': detail.task.workAttemptId,
+          'membershipRevision': detail.task.membershipRevision,
         },
       );
       if (!mounted) {
@@ -231,6 +232,14 @@ class _StaffTaskDetailScreenState extends State<StaffTaskDetailScreen> {
 
     final detail = snapshot.requireData;
     final task = detail.task;
+    final additions = task.assignmentHistory.where((assignment) {
+      final linked = DateTime.tryParse(assignment['linkedAt'] as String? ?? '');
+      return assignment['endedAt'] == null &&
+          task.reportIds.contains(assignment['reportId']) &&
+          linked != null &&
+          task.startedAt != null &&
+          linked.isAfter(task.startedAt!);
+    }).toList();
     return RefreshIndicator(
       onRefresh: _refresh,
       child: Center(
@@ -240,6 +249,15 @@ class _StaffTaskDetailScreenState extends State<StaffTaskDetailScreen> {
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
             children: [
               _TaskHero(task: task),
+              if (additions.isNotEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      'Phản ánh bổ sung trong lượt xử lý này: ${additions.map((a) => a['title'] ?? a['reportId']).join(', ')}. Cần gửi ảnh sau mới cho từng phản ánh.',
+                    ),
+                  ),
+                ),
               const SizedBox(height: 28),
               _Section(
                 icon: Icons.notes_rounded,

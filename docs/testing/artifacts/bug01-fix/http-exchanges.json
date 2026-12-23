@@ -1,0 +1,447 @@
+{
+  "scenarioA_confirmationThroughApproval": {
+    "before": [
+      {
+        "request": {
+          "draft": {
+            "title": "4dea21f1 draft B",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 16.67,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/bb540f01-bd27-4e73-90c9-cfb217f840e6.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "b565e623-ebd9-49cf-a6ed-ee08200e835a",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "status": 401,
+          "message": "Authentication required",
+          "errors": {}
+        },
+        "method": "POST",
+        "traceId": "dea22f6d-ea1f-4489-a088-4510c421c68a",
+        "status": 401
+      }
+    ],
+    "after": [
+      {
+        "method": "POST",
+        "traceId": "fbaf9a32-b980-4cf4-b91a-38adf8da54ab",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "8afaffcc draft B",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.17,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/4e9c69e6-d5cb-4a5f-b5d9-e30cccfcf559.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "b3edbda8-db97-4b52-a8dc-761a7cfa2a42",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [
+            {
+              "reason": "Fixture: cung mot o ga truoc so 20",
+              "report": {
+                "id": "eb9cf22d-dfd7-4ed4-a139-736e00fd433f",
+                "title": "8afaffcc R101",
+                "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+                "category": "ROAD_DAMAGE",
+                "status": "IN_PROGRESS",
+                "latitude": 17.17,
+                "longitude": 108.2022,
+                "addressText": "20 Nguyễn Huệ",
+                "beforePhotoUrl": "/uploads/report-before/aad23ac3-04bc-406f-af50-0bf661a67af6.jpg",
+                "afterPhotoUrl": null,
+                "upvoteCount": 0,
+                "createdAt": "2026-12-23T04:50:42.953935Z",
+                "updatedAt": "2026-12-23T04:50:42.963293Z",
+                "isMine": false,
+                "hasConfirmed": false,
+                "canConfirm": true,
+                "canUpvote": true
+              }
+            }
+          ],
+          "expiresAt": "2026-12-23T05:05:43.440349100Z",
+          "draftRevision": 1,
+          "checkId": "96179db5-e24e-4b52-ae2d-3558b7c08a73",
+          "truncated": false,
+          "status": "MATCHES"
+        }
+      }
+    ]
+  },
+  "scenarioB_sendNewThenAddToRunningTask": {
+    "before": [
+      {
+        "request": {
+          "draft": {
+            "title": "28fb1a12 R102",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 16.7,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/90849ecf-a4f8-41a6-9cfa-54e66e07915c.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "278e21b8-c03a-40a7-b79b-0ed037192f96",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "status": 401,
+          "message": "Authentication required",
+          "errors": {}
+        },
+        "method": "POST",
+        "traceId": "62635dc7-bedf-48a4-9729-0d13ff9efa2e",
+        "status": 401
+      }
+    ],
+    "after": [
+      {
+        "method": "POST",
+        "traceId": "b37f0903-c591-45f4-b7a7-39312347bfee",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "6c20e2bb R102",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.27,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/f9cbcd89-4313-41e5-a098-52ae32bf4333.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "ca30a2b3-26bb-40f0-9972-b1924d674093",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [
+            {
+              "reason": "Fixture: cung mot o ga truoc so 20",
+              "report": {
+                "id": "fb78a20b-9839-4db5-bb0d-550f0694ea9e",
+                "title": "6c20e2bb R101",
+                "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+                "category": "ROAD_DAMAGE",
+                "status": "IN_PROGRESS",
+                "latitude": 17.27,
+                "longitude": 108.2022,
+                "addressText": "20 Nguyễn Huệ",
+                "beforePhotoUrl": "/uploads/report-before/dee5b4bf-6513-4918-a608-75e36aa37511.jpg",
+                "afterPhotoUrl": null,
+                "upvoteCount": 0,
+                "createdAt": "2026-12-23T04:51:11.067239Z",
+                "updatedAt": "2026-12-23T04:51:11.088455Z",
+                "isMine": false,
+                "hasConfirmed": false,
+                "canConfirm": true,
+                "canUpvote": true
+              }
+            }
+          ],
+          "expiresAt": "2026-12-23T05:06:11.663730400Z",
+          "draftRevision": 1,
+          "checkId": "e65f905d-a956-44f3-9225-7075ccc77d55",
+          "truncated": false,
+          "status": "MATCHES"
+        }
+      }
+    ]
+  },
+  "scenarioC_nearbyDistinctIncidentsStayIndependent": {
+    "before": [
+      {
+        "request": {
+          "draft": {
+            "title": "1c17c470 R102 no28",
+            "description": "Ổ gà khác trước số 28",
+            "category": "ROAD_DAMAGE",
+            "latitude": 16.6801,
+            "longitude": 108.20240000000001,
+            "addressText": "28 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/7d024d07-9071-46e9-8551-b43c0eab9794.jpg",
+            "anonymous": false
+          },
+          "draftRevision": 1
+        },
+        "actor": "4da4bbc8-f2a0-4012-8151-c660bb003d90",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "status": 401,
+          "message": "Authentication required",
+          "errors": {}
+        },
+        "method": "POST",
+        "traceId": "aefe0215-2702-4871-8559-e7017005838b",
+        "status": 401
+      }
+    ],
+    "after": [
+      {
+        "method": "POST",
+        "traceId": "985f4d1f-d6b5-412d-9c14-49fa80b985d0",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "345e8275 R102 no28",
+            "description": "Ổ gà khác trước số 28",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.2001,
+            "longitude": 108.20240000000001,
+            "addressText": "28 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/d95d9615-2525-4377-a492-5812fc40019a.jpg",
+            "anonymous": false
+          },
+          "draftRevision": 1
+        },
+        "actor": "c4dbbd1c-d622-4160-a266-806fefb6428b",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [
+            {
+              "reason": "Fixture: cung mot o ga truoc so 20",
+              "report": {
+                "id": "582e008a-bdee-45f6-9ba6-556f584070a9",
+                "title": "345e8275 R101",
+                "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+                "category": "ROAD_DAMAGE",
+                "status": "IN_PROGRESS",
+                "latitude": 17.2,
+                "longitude": 108.2022,
+                "addressText": "20 Nguyễn Huệ",
+                "beforePhotoUrl": "/uploads/report-before/28b6f116-5485-4935-873e-ff278df8387a.jpg",
+                "afterPhotoUrl": null,
+                "upvoteCount": 0,
+                "createdAt": "2026-12-23T04:50:50.547618Z",
+                "updatedAt": "2026-12-23T04:50:50.557048Z",
+                "isMine": false,
+                "hasConfirmed": false,
+                "canConfirm": true,
+                "canUpvote": true
+              }
+            }
+          ],
+          "expiresAt": "2026-12-23T05:05:51.109543400Z",
+          "draftRevision": 1,
+          "checkId": "f2307044-2a3c-4636-8656-2bd8406d9b81",
+          "truncated": false,
+          "status": "MATCHES"
+        }
+      }
+    ]
+  },
+  "providerStatesAndPhotoAccessRemainDistinct": {
+    "before": [
+      {
+        "request": {
+          "draft": {
+            "title": "5c9633a2 private",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 16.69,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/f32c1405-c93e-4824-9c0e-8ca2e1322258.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "e25adbc9-3d4e-4d5f-9858-e7f1752ae9be",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "status": 401,
+          "message": "Authentication required",
+          "errors": {}
+        },
+        "method": "POST",
+        "traceId": "226414b6-4fc5-4207-927c-dd9ab20f1a79",
+        "status": 401
+      }
+    ],
+    "after": [
+      {
+        "method": "POST",
+        "traceId": "6756e1af-16db-48ca-889b-06a3ccb1b9df",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "7b221871 private",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.23,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/edca742a-c3c5-4067-8529-50acc03767ba.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "6ea95de3-893c-462b-bca3-d19339a1722b",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [],
+          "expiresAt": "2026-12-23T05:06:00.274697500Z",
+          "draftRevision": 1,
+          "checkId": "72195059-cee1-4d2e-90db-bbc63e904386",
+          "truncated": false,
+          "status": "NO_MATCH"
+        }
+      },
+      {
+        "method": "POST",
+        "traceId": "53ffd132-e8a5-4bd2-b85a-4f2d9376e1fd",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "7b221871 private",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.23,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/edca742a-c3c5-4067-8529-50acc03767ba.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "6ea95de3-893c-462b-bca3-d19339a1722b",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [],
+          "expiresAt": "2026-12-23T05:06:00.439945200Z",
+          "draftRevision": 1,
+          "checkId": "545b4e01-cd9b-4dca-bc84-64c3f6764f23",
+          "truncated": false,
+          "status": "INSUFFICIENT_EVIDENCE"
+        }
+      },
+      {
+        "method": "POST",
+        "traceId": "7dd5816f-1027-4d5d-b0f3-80b79a8c7736",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "7b221871 private",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.23,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/edca742a-c3c5-4067-8529-50acc03767ba.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "6ea95de3-893c-462b-bca3-d19339a1722b",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [],
+          "expiresAt": "2026-12-23T05:06:00.609811800Z",
+          "draftRevision": 1,
+          "checkId": "d1005dbd-c292-4022-9c87-65a4f377aa1a",
+          "truncated": false,
+          "status": "UNAVAILABLE"
+        }
+      },
+      {
+        "method": "POST",
+        "traceId": "be5593fa-ed43-4b6a-be29-5b7e94cc7c20",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "7b221871 private",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.23,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/edca742a-c3c5-4067-8529-50acc03767ba.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "6ea95de3-893c-462b-bca3-d19339a1722b",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [],
+          "expiresAt": "2026-12-23T05:06:00.771190900Z",
+          "draftRevision": 1,
+          "checkId": "9be33ecd-0196-41e8-9bf0-dfa872b947a7",
+          "truncated": false,
+          "status": "UNAVAILABLE"
+        }
+      },
+      {
+        "method": "POST",
+        "traceId": "71b15131-f7fb-43e2-9779-b072e9c8e171",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "7b221871 private",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.23,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/edca742a-c3c5-4067-8529-50acc03767ba.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "6ea95de3-893c-462b-bca3-d19339a1722b",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [],
+          "expiresAt": "2026-12-23T05:06:00.935101800Z",
+          "draftRevision": 1,
+          "checkId": "bdf806db-3261-467d-98e3-be561f00860b",
+          "truncated": false,
+          "status": "UNAVAILABLE"
+        }
+      },
+      {
+        "method": "POST",
+        "traceId": "e482b03c-4cb1-4fee-b033-d9dd586b6add",
+        "status": 200,
+        "request": {
+          "draft": {
+            "title": "7b221871 private",
+            "description": "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+            "category": "ROAD_DAMAGE",
+            "latitude": 17.23,
+            "longitude": 108.2022,
+            "addressText": "20 Nguyễn Huệ",
+            "beforePhotoUrl": "/uploads/report-before/edca742a-c3c5-4067-8529-50acc03767ba.jpg",
+            "anonymous": true
+          },
+          "draftRevision": 1
+        },
+        "actor": "6ea95de3-893c-462b-bca3-d19339a1722b",
+        "path": "/api/reports/duplicate-checks",
+        "response": {
+          "suggestions": [],
+          "expiresAt": "2026-12-23T05:06:01.087026900Z",
+          "draftRevision": 1,
+          "checkId": "90ffa86b-e240-4d55-8890-0d0bbc27b4e2",
+          "truncated": false,
+          "status": "UNAVAILABLE"
+        }
+      }
+    ]
+  }
+}

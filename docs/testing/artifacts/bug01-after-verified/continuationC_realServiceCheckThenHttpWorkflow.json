@@ -1,0 +1,2535 @@
+{
+  "scenario" : "continuationC_realServiceCheckThenHttpWorkflow",
+  "status" : "PASS",
+  "securityContextTrace" : [ ],
+  "facts" : {
+    "versions" : {
+      "framework" : "6.1.14",
+      "security" : "6.3.4",
+      "boot" : "3.3.5"
+    },
+    "securityFilters" : [ "org.springframework.security.web.session.DisableEncodeUrlFilter", "org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter", "org.springframework.security.web.context.SecurityContextHolderFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.header.HeaderWriterFilter", "org.springframework.web.filter.CorsFilter", "org.springframework.security.web.authentication.logout.LogoutFilter", "com.smartcity.reports.security.JwtAuthenticationFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.savedrequest.RequestCacheAwareFilter", "org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter", "org.springframework.security.web.authentication.AnonymousAuthenticationFilter", "org.springframework.security.web.session.SessionManagementFilter", "org.springframework.security.web.access.ExceptionTranslationFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.access.intercept.AuthorizationFilter" ],
+    "securityContextRepository" : "org.springframework.security.web.context.RequestAttributeSecurityContextRepository",
+    "servletFilters" : [ {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedRequestContextFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "requestContextFilter"
+    }, {
+      "class" : "org.apache.tomcat.websocket.server.WsFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "Tomcat WebSocket (JSR356) Filter"
+    }, {
+      "class" : "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$$Lambda$2743/0x000001f74de35e28",
+      "urlPatterns" : [ "/*" ],
+      "name" : "observeDispatch"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedCharacterEncodingFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "characterEncodingFilter"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.DelegatingFilterProxyRegistrationBean$1",
+      "urlPatterns" : [ "/*" ],
+      "name" : "springSecurityFilterChain"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedFormContentFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "formContentFilter"
+    } ],
+    "servletFilterMappings" : [ {
+      "filter" : "observeDispatch",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "characterEncodingFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "formContentFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "requestContextFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "springSecurityFilterChain",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "Tomcat WebSocket (JSR356) Filter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "REQUEST" ]
+    } ],
+    "aliases" : {
+      "R101" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+      "Hung" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+      "CitizenB" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+      "CitizenA" : "225ec534-53d3-4242-a8ad-1a17c2233fb3",
+      "Minh" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+      "Overseer" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+      "T01" : "88bfbbc5-f89c-42af-b328-fd743632fcb5"
+    },
+    "baseline" : {
+      "votesR101" : 0,
+      "tasks" : 1,
+      "reports" : 1
+    },
+    "distanceMeters" : 23.9788821,
+    "R102" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+    "T02" : "f2b3ebfc-058c-41da-a025-477b02570483",
+    "final" : {
+      "votesR101" : 0,
+      "tasks" : 2,
+      "reports" : 2
+    },
+    "task1" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "APPROVED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130378Z",
+      "reviewedAt" : "2026-12-23T04:50:58.424294Z",
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:58.421190Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "COMPLETED",
+          "reviewPriority" : "LOW",
+          "assessment" : {
+            "model" : "deterministic-test-vision",
+            "location" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "resolution" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "quality" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            }
+          },
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : "APPROVED",
+        "reviewedBy" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "reviewedAt" : "2026-12-23T04:50:58.424294Z",
+        "aiStatus" : "COMPLETED",
+        "reviewPriority" : "LOW"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    },
+    "task2" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "APPROVED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922Z",
+      "reviewedAt" : "2026-12-23T04:50:58.765412Z",
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:58.761850Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "COMPLETED",
+          "reviewPriority" : "LOW",
+          "assessment" : {
+            "model" : "deterministic-test-vision",
+            "location" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "resolution" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "quality" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            }
+          },
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : "APPROVED",
+        "reviewedBy" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "reviewedAt" : "2026-12-23T04:50:58.765412Z",
+        "aiStatus" : "COMPLETED",
+        "reviewPriority" : "LOW"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  },
+  "events" : [ {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "6d24ba02overseer@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "fullName" : "Overseer 6d24ba02",
+        "email" : "6d24ba02overseer@fixture.invalid",
+        "role" : "OVERSEER"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "6d24ba02CitizenA@fixture.invalid",
+      "fullName" : "CitizenA"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "225ec534-53d3-4242-a8ad-1a17c2233fb3",
+        "fullName" : "CitizenA",
+        "email" : "6d24ba02citizena@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "6d24ba02CitizenB@fixture.invalid",
+      "fullName" : "CitizenB"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+        "fullName" : "CitizenB",
+        "email" : "6d24ba02citizenb@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "6d24ba02Other@fixture.invalid",
+      "fullName" : "Other"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "c07544fc-f9d4-4b47-ad66-d41cfc7a5f1b",
+        "fullName" : "Other",
+        "email" : "6d24ba02other@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "fullName" : "Minh",
+      "role" : "STAFF",
+      "email" : "6d24ba02Minh@fixture.invalid"
+    },
+    "actor" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+    "path" : "/api/users",
+    "response" : {
+      "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+      "fullName" : "Minh",
+      "email" : "6d24ba02minh@fixture.invalid",
+      "role" : "STAFF"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "6d24ba02Minh@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "fullName" : "Minh",
+        "email" : "6d24ba02minh@fixture.invalid",
+        "role" : "STAFF"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "fullName" : "Hung",
+      "role" : "STAFF",
+      "email" : "6d24ba02Hung@fixture.invalid"
+    },
+    "actor" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+    "path" : "/api/users",
+    "response" : {
+      "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+      "fullName" : "Hung",
+      "email" : "6d24ba02hung@fixture.invalid",
+      "role" : "STAFF"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "6d24ba02Hung@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "fullName" : "Hung",
+        "email" : "6d24ba02hung@fixture.invalid",
+        "role" : "STAFF"
+      }
+    }
+  }, {
+    "status" : 200,
+    "path" : "/api/files/report-before",
+    "response" : {
+      "fileUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg"
+    },
+    "actor" : "225ec534-53d3-4242-a8ad-1a17c2233fb3",
+    "method" : "POST multipart"
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "title" : "6d24ba02 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+      "anonymous" : true
+    },
+    "actor" : "225ec534-53d3-4242-a8ad-1a17c2233fb3",
+    "path" : "/api/reports",
+    "response" : {
+      "id" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+      "title" : "6d24ba02 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "SUBMITTED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+      "afterPhotoUrl" : null,
+      "anonymous" : true,
+      "upvoteCount" : 0,
+      "priorityScore" : 0,
+      "createdAt" : "2026-12-23T04:50:56.552106600Z",
+      "updatedAt" : "2026-12-23T04:50:56.552106600Z",
+      "createdBy" : {
+        "id" : "225ec534-53d3-4242-a8ad-1a17c2233fb3",
+        "displayName" : "CitizenA",
+        "role" : "CITIZEN"
+      },
+      "assignedStaff" : null,
+      "priorityLevel" : "LOW",
+      "priorityConfidence" : null,
+      "priorityModelVersion" : null,
+      "prioritySource" : "BACKFILL",
+      "priorityCalculatedAt" : null,
+      "priorityRequiresReview" : false,
+      "priorityConfirmationStatus" : "UNREVIEWED",
+      "confirmedPriorityLevel" : null,
+      "priorityConfirmedByUserId" : null,
+      "priorityConfirmedByName" : null,
+      "priorityConfirmedAt" : null,
+      "priorityOverrideReason" : null,
+      "isMine" : true,
+      "canUpvote" : false,
+      "canCancel" : true,
+      "cancelledAt" : null,
+      "cancelReason" : null,
+      "priorityRevision" : 1,
+      "priorityAppliedRevision" : 0,
+      "priorityCalculationStatus" : "PENDING"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "title" : "6d24ba02 T01",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "assignedStaffId" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+      "priorityScore" : 7,
+      "longitude" : 108.2022,
+      "category" : "ROAD_DAMAGE",
+      "latitude" : 17.22,
+      "description" : "Repair potholes"
+    },
+    "actor" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+    "path" : "/api/tasks",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "ASSIGNED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : null,
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:56.561200Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : null,
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : { },
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5/start",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580858700Z",
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:56.561587Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+    "path" : "/api/reports/public/e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+    "response" : {
+      "id" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+      "title" : "6d24ba02 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+      "afterPhotoUrl" : null,
+      "upvoteCount" : 0,
+      "createdAt" : "2026-12-23T04:50:56.552107Z",
+      "updatedAt" : "2026-12-23T04:50:56.561587Z",
+      "isMine" : false,
+      "hasConfirmed" : false,
+      "canConfirm" : true,
+      "canUpvote" : true
+    }
+  }, {
+    "status" : 200,
+    "path" : "/api/files/report-before",
+    "response" : {
+      "fileUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg"
+    },
+    "actor" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+    "method" : "POST multipart"
+  }, {
+    "response" : {
+      "suggestions" : [ {
+        "reason" : "Fixture: cung mot o ga truoc so 20",
+        "report" : {
+          "id" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "category" : "ROAD_DAMAGE",
+          "status" : "IN_PROGRESS",
+          "latitude" : 17.22,
+          "longitude" : 108.2022,
+          "addressText" : "20 Nguyễn Huệ",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : null,
+          "upvoteCount" : 0,
+          "createdAt" : 1798001456.552107,
+          "updatedAt" : 1798001456.561587,
+          "isMine" : false,
+          "hasConfirmed" : false,
+          "canConfirm" : true,
+          "canUpvote" : true
+        }
+      } ],
+      "expiresAt" : 1798002357.0156235,
+      "draftRevision" : 1,
+      "checkId" : "4aca38e0-0e32-45e2-ba1c-266336d3583f",
+      "truncated" : false,
+      "status" : "MATCHES"
+    },
+    "boundary" : "REAL DuplicateService.check; controller skipped due to separately failing HTTP test"
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "title" : "6d24ba02 R102 no28",
+      "description" : "Ổ gà khác trước số 28",
+      "category" : "ROAD_DAMAGE",
+      "latitude" : 17.2201,
+      "longitude" : 108.20240000000001,
+      "addressText" : "28 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+      "anonymous" : false,
+      "checkId" : "4aca38e0-0e32-45e2-ba1c-266336d3583f",
+      "requestKey" : "ccdc17b2-40fa-481d-8f37-2c041a9b83d4"
+    },
+    "actor" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+    "path" : "/api/reports",
+    "response" : {
+      "id" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+      "title" : "6d24ba02 R102 no28",
+      "description" : "Ổ gà khác trước số 28",
+      "category" : "ROAD_DAMAGE",
+      "status" : "SUBMITTED",
+      "latitude" : 17.2201,
+      "longitude" : 108.20240000000001,
+      "addressText" : "28 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+      "afterPhotoUrl" : null,
+      "anonymous" : false,
+      "upvoteCount" : 0,
+      "priorityScore" : 0,
+      "createdAt" : "2026-12-23T04:50:57.186217900Z",
+      "updatedAt" : "2026-12-23T04:50:57.186217900Z",
+      "createdBy" : {
+        "id" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+        "displayName" : "CitizenB",
+        "role" : "CITIZEN"
+      },
+      "assignedStaff" : null,
+      "priorityLevel" : "LOW",
+      "priorityConfidence" : null,
+      "priorityModelVersion" : null,
+      "prioritySource" : "BACKFILL",
+      "priorityCalculatedAt" : null,
+      "priorityRequiresReview" : false,
+      "priorityConfirmationStatus" : "UNREVIEWED",
+      "confirmedPriorityLevel" : null,
+      "priorityConfirmedByUserId" : null,
+      "priorityConfirmedByName" : null,
+      "priorityConfirmedAt" : null,
+      "priorityOverrideReason" : null,
+      "isMine" : true,
+      "canUpvote" : false,
+      "canCancel" : true,
+      "cancelledAt" : null,
+      "cancelReason" : null,
+      "priorityRevision" : 1,
+      "priorityAppliedRevision" : 0,
+      "priorityCalculationStatus" : "PENDING"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "reason" : "Fixture comparison at distinct street numbers",
+      "decision" : "DIFFERENT_INCIDENT",
+      "expectedRevision" : 0
+    },
+    "actor" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+    "path" : "/api/reports/duplicate-relations/e6716f02-dcd0-4e3f-a824-1b23c5490d88/decisions",
+    "response" : {
+      "relation" : {
+        "id" : "e6716f02-dcd0-4e3f-a824-1b23c5490d88",
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "candidateId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "aiEvidence" : {
+          "model" : "deterministic-test-duplicate",
+          "status" : "MATCHES",
+          "matches" : [ {
+            "id" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+            "reason" : "Fixture: cung mot o ga truoc so 20"
+          } ],
+          "promptVersion" : "duplicate-text-v1"
+        },
+        "citizenContinued" : true,
+        "decision" : "DIFFERENT_INCIDENT",
+        "revision" : 1,
+        "createdAt" : "2026-12-23T04:50:57.183772Z"
+      },
+      "checks" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "checkId" : "4aca38e0-0e32-45e2-ba1c-266336d3583f",
+        "actorId" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+        "checkedAt" : "2026-12-23T04:50:57.016719Z",
+        "draftRevision" : 1,
+        "status" : "MATCHES",
+        "truncated" : false,
+        "result" : {
+          "model" : "deterministic-test-duplicate",
+          "status" : "MATCHES",
+          "matches" : [ {
+            "id" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+            "reason" : "Fixture: cung mot o ga truoc so 20"
+          } ],
+          "promptVersion" : "duplicate-text-v1"
+        }
+      } ],
+      "history" : [ {
+        "id" : "d9a7526e-dfbf-4add-b8b9-f48b53f9d916",
+        "relationId" : "e6716f02-dcd0-4e3f-a824-1b23c5490d88",
+        "revision" : 1,
+        "decision" : "DIFFERENT_INCIDENT",
+        "actorId" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "decidedAt" : "2026-12-23T04:50:57.203280Z",
+        "reason" : "Fixture comparison at distinct street numbers"
+      } ]
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "title" : "6d24ba02 T02",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "assignedStaffId" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+      "priorityScore" : 7,
+      "longitude" : 108.2022,
+      "category" : "ROAD_DAMAGE",
+      "latitude" : 17.22,
+      "description" : "Repair potholes"
+    },
+    "actor" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+    "path" : "/api/tasks",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "ASSIGNED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : null,
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209943700Z",
+      "updatedAt" : "2026-12-23T04:50:57.209943700Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : null,
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : { },
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483/start",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087100Z",
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:57.212897Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:56.578502Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "status" : 200,
+    "path" : "/api/reports/e1bef31d-f6b0-489a-a4b4-8072aa599f5c/after-photo/upload",
+    "response" : {
+      "id" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+      "title" : "6d24ba02 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+      "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+      "anonymous" : true,
+      "upvoteCount" : 0,
+      "priorityScore" : 0,
+      "createdAt" : "2026-12-23T04:50:56.552107Z",
+      "updatedAt" : "2026-12-23T04:50:57.656687200Z",
+      "createdBy" : null,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "priorityLevel" : "LOW",
+      "priorityConfidence" : null,
+      "priorityModelVersion" : null,
+      "prioritySource" : "BACKFILL",
+      "priorityCalculatedAt" : null,
+      "priorityRequiresReview" : false,
+      "priorityConfirmationStatus" : "UNREVIEWED",
+      "confirmedPriorityLevel" : null,
+      "priorityConfirmedByUserId" : null,
+      "priorityConfirmedByName" : null,
+      "priorityConfirmedAt" : null,
+      "priorityOverrideReason" : null,
+      "isMine" : false,
+      "canUpvote" : false,
+      "canCancel" : false,
+      "cancelledAt" : null,
+      "cancelReason" : null,
+      "priorityRevision" : 2,
+      "priorityAppliedRevision" : 0,
+      "priorityCalculationStatus" : "STALE"
+    },
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "method" : "POST multipart"
+  }, {
+    "status" : 200,
+    "path" : "/api/reports/25ab1892-de14-4364-9c84-6cef1635e1d6/after-photo/upload",
+    "response" : {
+      "id" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+      "title" : "6d24ba02 R102 no28",
+      "description" : "Ổ gà khác trước số 28",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.2201,
+      "longitude" : 108.20240000000001,
+      "addressText" : "28 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+      "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+      "anonymous" : false,
+      "upvoteCount" : 0,
+      "priorityScore" : 0,
+      "createdAt" : "2026-12-23T04:50:57.186218Z",
+      "updatedAt" : "2026-12-23T04:50:58.091816Z",
+      "createdBy" : {
+        "id" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+        "displayName" : "CitizenB",
+        "role" : "CITIZEN"
+      },
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "priorityLevel" : "LOW",
+      "priorityConfidence" : null,
+      "priorityModelVersion" : null,
+      "prioritySource" : "BACKFILL",
+      "priorityCalculatedAt" : null,
+      "priorityRequiresReview" : false,
+      "priorityConfirmationStatus" : "UNREVIEWED",
+      "confirmedPriorityLevel" : null,
+      "priorityConfirmedByUserId" : null,
+      "priorityConfirmedByName" : null,
+      "priorityConfirmedAt" : null,
+      "priorityOverrideReason" : null,
+      "isMine" : false,
+      "canUpvote" : false,
+      "canCancel" : false,
+      "cancelledAt" : null,
+      "cancelReason" : null,
+      "priorityRevision" : 2,
+      "priorityAppliedRevision" : 0,
+      "priorityCalculationStatus" : "STALE"
+    },
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "method" : "POST multipart"
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 403,
+    "request" : {
+      "expectedMembershipRevision" : 1,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a"
+    },
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483/complete",
+    "response" : {
+      "timestamp" : "2026-12-23T04:50:58.105649200Z",
+      "status" : 403,
+      "message" : "Task is not assigned to this staff user",
+      "errors" : { }
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 403,
+    "request" : {
+      "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg"
+    },
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/reports/25ab1892-de14-4364-9c84-6cef1635e1d6/after-photo",
+    "response" : {
+      "timestamp" : "2026-12-23T04:50:58.112057800Z",
+      "status" : 403,
+      "message" : "Only staff assigned to the linked task can upload report after photos",
+      "errors" : { }
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 403,
+    "request" : {
+      "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg"
+    },
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/reports/e1bef31d-f6b0-489a-a4b4-8072aa599f5c/after-photo",
+    "response" : {
+      "timestamp" : "2026-12-23T04:50:58.118435800Z",
+      "status" : 403,
+      "message" : "Only staff assigned to the linked task can upload report after photos",
+      "errors" : { }
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "staffNote" : "Fixture completed",
+      "expectedMembershipRevision" : 1
+    },
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5/complete",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130377700Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:56.578502Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "PENDING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "PENDING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130378Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:58.124187Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "PENDING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "PENDING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130378Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:58.124187Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "RUNNING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "RUNNING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130378Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:58.124187Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "RUNNING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "RUNNING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130378Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:58.124187Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "RUNNING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "RUNNING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130378Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:58.124187Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "COMPLETED",
+          "reviewPriority" : "LOW",
+          "assessment" : {
+            "model" : "deterministic-test-vision",
+            "location" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "resolution" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "quality" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            }
+          },
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "COMPLETED",
+        "reviewPriority" : "LOW"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : { },
+    "actor" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5/approve?submissionId=623bbe13-304e-4482-9950-867bd74a9b49",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "APPROVED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130378Z",
+      "reviewedAt" : "2026-12-23T04:50:58.424294100Z",
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:58.124187Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "COMPLETED",
+          "reviewPriority" : "LOW",
+          "assessment" : {
+            "model" : "deterministic-test-vision",
+            "location" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "resolution" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "quality" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            }
+          },
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : "APPROVED",
+        "reviewedBy" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "reviewedAt" : "2026-12-23T04:50:58.424294Z",
+        "aiStatus" : "COMPLETED",
+        "reviewPriority" : "LOW"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "225ec534-53d3-4242-a8ad-1a17c2233fb3",
+    "path" : "/api/reports/public/e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+    "response" : {
+      "id" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+      "title" : "6d24ba02 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "FIXED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+      "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+      "upvoteCount" : 0,
+      "createdAt" : "2026-12-23T04:50:56.552107Z",
+      "updatedAt" : "2026-12-23T04:50:58.421190Z",
+      "isMine" : true,
+      "hasConfirmed" : false,
+      "canConfirm" : false,
+      "canUpvote" : false
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+    "path" : "/api/reports/public/25ab1892-de14-4364-9c84-6cef1635e1d6",
+    "response" : {
+      "id" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+      "title" : "6d24ba02 R102 no28",
+      "description" : "Ổ gà khác trước số 28",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.2201,
+      "longitude" : 108.20240000000001,
+      "addressText" : "28 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+      "afterPhotoUrl" : null,
+      "upvoteCount" : 0,
+      "createdAt" : "2026-12-23T04:50:57.186218Z",
+      "updatedAt" : "2026-12-23T04:50:57.715385Z",
+      "isMine" : true,
+      "hasConfirmed" : false,
+      "canConfirm" : false,
+      "canUpvote" : false
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:57.231304Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "staffNote" : "Fixture completed",
+      "expectedMembershipRevision" : 1
+    },
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483/complete",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922300Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:57.231304Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "PENDING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "PENDING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:58.458408Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "PENDING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "PENDING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:58.458408Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "RUNNING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "RUNNING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:58.458408Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "RUNNING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "RUNNING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:58.458408Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "RUNNING",
+          "reviewPriority" : null,
+          "assessment" : null,
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "RUNNING",
+        "reviewPriority" : "UNASSESSED"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "DONE",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922Z",
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:58.458408Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "COMPLETED",
+          "reviewPriority" : "LOW",
+          "assessment" : {
+            "model" : "deterministic-test-vision",
+            "location" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "resolution" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "quality" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            }
+          },
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : null,
+        "reviewedBy" : null,
+        "reviewedAt" : null,
+        "aiStatus" : "COMPLETED",
+        "reviewPriority" : "LOW"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : { },
+    "actor" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483/approve?submissionId=326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "APPROVED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922Z",
+      "reviewedAt" : "2026-12-23T04:50:58.765412200Z",
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:58.458408Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "COMPLETED",
+          "reviewPriority" : "LOW",
+          "assessment" : {
+            "model" : "deterministic-test-vision",
+            "location" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "resolution" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "quality" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            }
+          },
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : "APPROVED",
+        "reviewedBy" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "reviewedAt" : "2026-12-23T04:50:58.765412Z",
+        "aiStatus" : "COMPLETED",
+        "reviewPriority" : "LOW"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "d67170be-c061-480d-b5fc-d1ac4d9253dc",
+    "path" : "/api/reports/public/25ab1892-de14-4364-9c84-6cef1635e1d6",
+    "response" : {
+      "id" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+      "title" : "6d24ba02 R102 no28",
+      "description" : "Ổ gà khác trước số 28",
+      "category" : "ROAD_DAMAGE",
+      "status" : "FIXED",
+      "latitude" : 17.2201,
+      "longitude" : 108.20240000000001,
+      "addressText" : "28 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+      "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+      "upvoteCount" : 0,
+      "createdAt" : "2026-12-23T04:50:57.186218Z",
+      "updatedAt" : "2026-12-23T04:50:58.761850Z",
+      "isMine" : true,
+      "hasConfirmed" : false,
+      "canConfirm" : false,
+      "canUpvote" : false
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+    "path" : "/api/tasks/88bfbbc5-f89c-42af-b328-fd743632fcb5",
+    "response" : {
+      "id" : "88bfbbc5-f89c-42af-b328-fd743632fcb5",
+      "title" : "6d24ba02 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "APPROVED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "45b2b65d-7ea4-490d-ad46-c7681e4fc26d",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:56.580859Z",
+      "submittedAt" : "2026-12-23T04:50:58.130378Z",
+      "reviewedAt" : "2026-12-23T04:50:58.424294Z",
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:56.561200Z",
+      "updatedAt" : "2026-12-23T04:50:58.421190Z",
+      "reportIds" : [ "e1bef31d-f6b0-489a-a4b4-8072aa599f5c" ],
+      "denialReason" : null,
+      "workAttemptId" : "d9b4fc84-9c9e-42ea-9cfe-56e50bc9096a",
+      "submissions" : [ {
+        "id" : "623bbe13-304e-4482-9950-867bd74a9b49",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.130378Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+          "title" : "6d24ba02 R101",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/a59797ca-e7c1-443e-8a32-96d6055ab414.jpg",
+          "aiStatus" : "COMPLETED",
+          "reviewPriority" : "LOW",
+          "assessment" : {
+            "model" : "deterministic-test-vision",
+            "location" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "resolution" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "quality" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            }
+          },
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : "APPROVED",
+        "reviewedBy" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "reviewedAt" : "2026-12-23T04:50:58.424294Z",
+        "aiStatus" : "COMPLETED",
+        "reviewPriority" : "LOW"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "e1bef31d-f6b0-489a-a4b4-8072aa599f5c",
+        "linkedAt" : "2026-12-23T04:50:56.565861Z",
+        "observedAt" : "2026-12-23T04:50:56.561587Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R101",
+        "beforePhotoUrl" : "/uploads/report-before/6421d771-e004-4a62-bf57-d33520d08f2a.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+    "path" : "/api/tasks/f2b3ebfc-058c-41da-a025-477b02570483",
+    "response" : {
+      "id" : "f2b3ebfc-058c-41da-a025-477b02570483",
+      "title" : "6d24ba02 T02",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "APPROVED",
+      "latitude" : 17.22,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b621c7bc-7cfd-4215-aa41-493deb9b0526",
+        "displayName" : "Hung",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "displayName" : "Overseer 6d24ba02",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : "Fixture completed",
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:50:57.234087Z",
+      "submittedAt" : "2026-12-23T04:50:58.463922Z",
+      "reviewedAt" : "2026-12-23T04:50:58.765412Z",
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:50:57.209944Z",
+      "updatedAt" : "2026-12-23T04:50:58.761850Z",
+      "reportIds" : [ "25ab1892-de14-4364-9c84-6cef1635e1d6" ],
+      "denialReason" : null,
+      "workAttemptId" : "044936f3-0889-42b6-be08-a037184c691a",
+      "submissions" : [ {
+        "id" : "326faa4b-d57d-4a26-aa0a-94bddb5f013a",
+        "roundNumber" : 1,
+        "submittedAt" : "2026-12-23T04:50:58.463922Z",
+        "staffNote" : "Fixture completed",
+        "denialReason" : null,
+        "photos" : [ {
+          "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+          "title" : "6d24ba02 R102 no28",
+          "category" : "ROAD_DAMAGE",
+          "description" : "Ổ gà khác trước số 28",
+          "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+          "afterPhotoUrl" : "/uploads/report-after/7865f5a6-70f1-4c0a-9f94-e9f34552f978.jpg",
+          "aiStatus" : "COMPLETED",
+          "reviewPriority" : "LOW",
+          "assessment" : {
+            "model" : "deterministic-test-vision",
+            "location" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "resolution" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            },
+            "quality" : {
+              "outcome" : "PASS",
+              "reason" : "Deterministic fixture assessment"
+            }
+          },
+          "errorMessage" : null
+        } ],
+        "reviewDecision" : "APPROVED",
+        "reviewedBy" : "7d49fe49-d8ef-4a3d-8b88-fc622e4f8b04",
+        "reviewedAt" : "2026-12-23T04:50:58.765412Z",
+        "aiStatus" : "COMPLETED",
+        "reviewPriority" : "LOW"
+      } ],
+      "assignmentHistory" : [ {
+        "reportId" : "25ab1892-de14-4364-9c84-6cef1635e1d6",
+        "linkedAt" : "2026-12-23T04:50:57.215461Z",
+        "observedAt" : "2026-12-23T04:50:57.212897Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "6d24ba02 R102 no28",
+        "beforePhotoUrl" : "/uploads/report-before/6882d7f4-29e6-41a5-9050-76ca01a03a40.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  } ]
+}

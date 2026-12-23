@@ -15,6 +15,7 @@ from app.services import (
 )
 from app.image_quality import normalize_and_check, router as image_quality_router
 from app.photo_review import assess_photos
+from app.duplicate_review import DuplicateRequest, compare
 
 app = FastAPI(
     title="Smart City AI Service",
@@ -22,6 +23,10 @@ app = FastAPI(
     version="0.2.0",
 )
 app.include_router(image_quality_router)
+
+@app.post("/ai/duplicates")
+def duplicates(request: DuplicateRequest, internal_api_key: str | None = Header(default=None, alias="X-Internal-Api-Key")):
+    return compare(request, internal_api_key)
 app.add_api_route("/internal/v1/images/normalize-and-check", normalize_and_check, methods=["POST"])
 
 

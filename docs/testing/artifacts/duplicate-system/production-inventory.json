@@ -1,0 +1,1157 @@
+[
+  {
+    "path": "backend-spring/src/main/resources/application.yml",
+    "sha256": "4401c7a1b568e932d3bf94377eb684137336565210c0bb4466365727b766e643",
+    "lastWriteUtc": "2026-12-22T10:18:39.314928+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/SmartCityReportApplication.java",
+    "sha256": "f1bb8d4dc8c9fc568e35ca456f12589244593632ca6e5fba6ae5b87393ff994b",
+    "lastWriteUtc": "2026-07-29T14:42:32.417769+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/common/ApiErrorResponse.java",
+    "sha256": "25bcef7c1dc8bf33024ef77b24dfa27a4068e887e5625fc2c538a922aa296c91",
+    "lastWriteUtc": "2026-07-08T06:58:38.221045+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/common/ApiExceptionHandler.java",
+    "sha256": "fc6f1f730ea72028d01c59242f5ee15cf593ff3206e162f486119f405c5647e5",
+    "lastWriteUtc": "2026-12-22T10:07:44.038598+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/common/DuplicateResourceException.java",
+    "sha256": "5e2f945be5e9224fc64160fe4551bc6953a75464eeb95e992c368dcefef9b417",
+    "lastWriteUtc": "2026-07-08T06:58:38.222044+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/common/ResourceNotFoundException.java",
+    "sha256": "df2ec185f05e1e7274600d65c0b1ed879ef3ed0a3e28a82ea30c973e3cef2406",
+    "lastWriteUtc": "2026-07-08T06:58:38.222044+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/common/WorkflowConflictException.java",
+    "sha256": "74eb2c7a91598fc48efb05e5b0f7aacd9acf0f8292b6563ea95aa80238a9f371",
+    "lastWriteUtc": "2026-12-22T10:07:43.174754+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/config/ClockConfig.java",
+    "sha256": "d0143c9726efce4f1a57f4f57e0854c636e1e4bd72f24c40cd20097d83834603",
+    "lastWriteUtc": "2026-07-08T06:58:38.222044+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/config/CorsProperties.java",
+    "sha256": "b4a15d9c25ec04e10ebd7bbc618f826ac76367e901ab8674c126d52a1564e4bb",
+    "lastWriteUtc": "2026-07-08T06:58:38.222044+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/config/SecurityConfig.java",
+    "sha256": "f0d888b5bf38703d692bcad90ef47b7c8b1c0366323b5a5808eb49e1fede9260",
+    "lastWriteUtc": "2026-07-27T13:45:40.077207+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/dev/DevDemoDataSeeder.java",
+    "sha256": "0a38e32e96d15e0184778a17db95a448049438eb84fa5b635ca5351f393e7601",
+    "lastWriteUtc": "2026-07-27T12:25:54.313470+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/dev/DevUserSeeder.java",
+    "sha256": "d3f4db21a240b21ba619064be909bb5125737faf1f3a452cf6fea62e9ba6d925",
+    "lastWriteUtc": "2026-07-23T14:14:19.016925+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/duplicates/DuplicateClient.java",
+    "sha256": "26afabca3f6716c2914bcdea949e558b945badc839f9ae67fbbeae7a4cc5da9d",
+    "lastWriteUtc": "2026-12-22T10:10:27.657461+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/duplicates/DuplicateController.java",
+    "sha256": "84b1d0038e7ba73011a9923503431ce1329f97012c5dcf2e2e01826780f85a3f",
+    "lastWriteUtc": "2026-12-22T10:31:45.499461+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/duplicates/DuplicateProperties.java",
+    "sha256": "9266e2e80d2bf49549914fa1de2b79d42243be6968b580181ecd9ee44d3c04de",
+    "lastWriteUtc": "2026-12-22T10:10:26.638586+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/duplicates/DuplicateService.java",
+    "sha256": "2b9e469ad9368dd00568eacd46a458d9e898589b0b01c9f06aefbdb26be19c94",
+    "lastWriteUtc": "2026-12-22T10:33:04.173442+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/FastApiImageQualityClient.java",
+    "sha256": "14f098e568c6b526369a9ed305383d21c28e97620254f679123ebd44245e2f57",
+    "lastWriteUtc": "2026-07-28T08:19:28.666661+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/ImageNormalizationException.java",
+    "sha256": "56e78e7f481f0a7bbcf44063998082aa2f0ad638a8d4daadb587280a1a6ed417",
+    "lastWriteUtc": "2026-07-28T08:19:15.596275+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/ImageQualityContext.java",
+    "sha256": "e74dc7bec712af28e4943dd6edfcefb5467e6ecc16ecd9ca31ae466d2507899f",
+    "lastWriteUtc": "2026-07-27T13:45:36.647761+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/ImageQualityController.java",
+    "sha256": "6d994106f0663054838dbe5d0accdd620ced0b00599f3e13a5ba805ca875d5a3",
+    "lastWriteUtc": "2026-07-27T13:45:39.566257+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/ImageQualityMultipartResponseParser.java",
+    "sha256": "61d8352ca8ef01123e6bf22be8dd94a05cf2d8bd25baa40fd90ee02541a46011",
+    "lastWriteUtc": "2026-07-28T07:36:16.462811+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/ImageQualityProperties.java",
+    "sha256": "9f6d14f8b83d157338e3d9bc9f4918439d1baaa7a46579f0e77f5469534d77e2",
+    "lastWriteUtc": "2026-07-27T13:45:37.621633+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/ImageQualityResponse.java",
+    "sha256": "dbfa2fe265e2904ed62f9d965aed11e4668dac1a6e00de9e0a38fc80ecbb7fff",
+    "lastWriteUtc": "2026-07-27T13:45:37.124992+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/ImageQualityService.java",
+    "sha256": "e3f869166f87d9aaa9f1f819692a750fc45954399aabe4601e25b2547d136889",
+    "lastWriteUtc": "2026-07-28T08:08:46.662246+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/ImageQualityUnavailableException.java",
+    "sha256": "3f737f4a380d68ea3a4c3d1cd4b4a1cc256cf07ca0fc8d658242836443008bea",
+    "lastWriteUtc": "2026-07-27T13:45:38.107162+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/InvalidImageQualityResponseException.java",
+    "sha256": "5317b452ee76748b8c836ba118eb17101b13fe877edb39974ad1d827d0b15aec",
+    "lastWriteUtc": "2026-07-28T07:09:03.496770+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/imagequality/NormalizedImageQualityResult.java",
+    "sha256": "768e3dfb5b096eb53ba04b9767ebc4b06890fb8eb67131be32d6c5920f9d03a1",
+    "lastWriteUtc": "2026-07-28T07:51:21.391984+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/issue/IssueCategory.java",
+    "sha256": "bd3e9fcbc97abbb1b386f4210785c07a5a87ce1a8d2cfe9ff95b33460a27b2af",
+    "lastWriteUtc": "2026-07-08T06:58:38.225062+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/security/InvalidJwtException.java",
+    "sha256": "1233a8965a60721ad6da6b15d58b347bc94a7218a3a2991e5cc11f904f3db944",
+    "lastWriteUtc": "2026-07-08T06:58:38.229045+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/security/JwtAuthenticationFilter.java",
+    "sha256": "f5abbd9ac100e9d3c444fb3b82464b96d18ae2cced763212f9cdc7566a49d9fe",
+    "lastWriteUtc": "2026-07-14T07:14:58.573966+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/security/JwtClaims.java",
+    "sha256": "19ffdda5e39ffca14cad10c4130531f9a5cfbdeea144a402c4e039aa87d56489",
+    "lastWriteUtc": "2026-07-14T07:14:58.573966+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/security/JwtProperties.java",
+    "sha256": "5f0422940879d729fdf34ea043c1ad02fa5a2d6639dcc42345a63857f761c7fb",
+    "lastWriteUtc": "2026-07-08T06:58:38.229045+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/security/JwtService.java",
+    "sha256": "fd9219c290a76f8dba395cb7f8460df00f82c2df4d7fe2b3d3de122d5660a4b8",
+    "lastWriteUtc": "2026-07-14T07:14:58.574971+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/analytics/api/OverseerAnalyticsController.java",
+    "sha256": "5fed6e2f128c44afd77687aa3c7386254e9bb97d42a76edeb69bbefa8a3f860a",
+    "lastWriteUtc": "2026-12-22T03:18:26.996948+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/analytics/api/OverseerAnalyticsResponse.java",
+    "sha256": "c70edfe253d5d928e0f9cab851fc8f41a273240fc45e23854ab3c7ed7e6f8ca2",
+    "lastWriteUtc": "2026-07-23T14:14:19.014973+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/analytics/application/AnalyticsQueryRepository.java",
+    "sha256": "e9d05029cbdb8504bbb4608193fac152cffb9b70ea8544ace4850727d4b4047a",
+    "lastWriteUtc": "2026-12-22T03:26:25.822275+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/analytics/application/OverseerAnalyticsService.java",
+    "sha256": "9acbd900d7442da1b318fa351d34fe97bd3cd31d1f49396fb6e637eb75277c99",
+    "lastWriteUtc": "2026-12-22T03:18:26.996948+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/auth/api/AuthController.java",
+    "sha256": "33c06d3b5c372546fc503b9aab833ceb956e5d01b2924cc0cff93c6850b580b5",
+    "lastWriteUtc": "2026-07-14T07:14:58.561503+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/auth/api/AuthResponse.java",
+    "sha256": "d08532aa3d832a1d58b5b7ac7fc384d4d5b30265f761e23776c23eacd3265b71",
+    "lastWriteUtc": "2026-07-14T07:14:58.561503+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/auth/api/CurrentUserResponse.java",
+    "sha256": "cbaccc23d587ab4a3f78eccb96f3329d96c314dc1c6642863f4f46f43a0bc33c",
+    "lastWriteUtc": "2026-07-14T07:14:58.561503+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/auth/api/LoginRequest.java",
+    "sha256": "3525d3c9965c81fad4a7552fcd62193e9f80622b18d9e615937513571ea880a0",
+    "lastWriteUtc": "2026-07-14T07:14:58.561503+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/auth/api/RegisterRequest.java",
+    "sha256": "17a5411448d1d8994491e494e73df1e87fdab4fafad5319f26b0ece6331796d4",
+    "lastWriteUtc": "2026-07-14T07:14:58.561503+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/auth/application/AuthService.java",
+    "sha256": "fa7a0ed67b69db49129e8cfa5530cba7294907e051db2080d21ee8f4e0685994",
+    "lastWriteUtc": "2026-07-14T07:14:58.562954+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/api/FileController.java",
+    "sha256": "672668cf80e8c2bdb1c4a7f542822e383ed057d534d68e41bcbb85e43ade0dab",
+    "lastWriteUtc": "2026-07-18T00:57:18.967853+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/api/FileDownloadController.java",
+    "sha256": "c218768bf262ff89a501aa5f546783e2bb0467849410cf72071121da652d990b",
+    "lastWriteUtc": "2026-12-22T10:08:52.716202+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/api/FileUploadResponse.java",
+    "sha256": "95ce9c7bc5a8f6e758757ea6494fd36dce55c6284f74ea8fdc7f63c4577e3205",
+    "lastWriteUtc": "2026-07-14T07:14:58.564964+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/application/DraftFileCleanup.java",
+    "sha256": "9ba5955709450e4822e0de4a9c2922aad086b2083280737d7c5a375c8c3e143d",
+    "lastWriteUtc": "2026-12-22T10:26:18.133887+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/application/FileAccessService.java",
+    "sha256": "f59ec1c24382a7e261a1de4673e50f80b71f6eb4420e93a821ed063c1e72f0a1",
+    "lastWriteUtc": "2026-12-22T10:45:15.967607+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/application/FileDownload.java",
+    "sha256": "ab8551a9d764c6ceb1572bf723785749d619f5af1a8278209a03c33b8b7cda15",
+    "lastWriteUtc": "2026-07-14T07:14:58.566347+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/application/FileReferenceCleanupService.java",
+    "sha256": "b194e9aabefd3bd9b33548d652aeeb7b985a48a6811dc109186d1bfeb07104b0",
+    "lastWriteUtc": "2026-12-22T10:17:02.134188+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/application/FileStorageException.java",
+    "sha256": "647345061a41e206426e363683ff0b1a0eda0a1e2faf791041afbd7b5f3835ba",
+    "lastWriteUtc": "2026-07-14T07:14:58.566347+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/application/FileStorageService.java",
+    "sha256": "e319e29e0aa4dd50c3007ef04ce28c5e5e91c0338f35b6e6f27db0b50d0b9b86",
+    "lastWriteUtc": "2026-12-22T10:26:17.263070+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/config/FileResourceConfig.java",
+    "sha256": "bcf6752d8bb58ca39c14388d055464ffbabbc016d33c2a1522c8afdb0e4031c7",
+    "lastWriteUtc": "2026-07-14T07:14:58.566347+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/config/FileStorageProperties.java",
+    "sha256": "6a51a9580a7c9bf15fcda68d3d0497c3f46d4478589746bb654d782b6819e4a4",
+    "lastWriteUtc": "2026-07-14T07:14:58.567728+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/domain/FileMetadata.java",
+    "sha256": "5eb4a59da36dcd8e2c4ef9900fbccca6b313cbc8f0c8b1596e1c8ab3b6807ffe",
+    "lastWriteUtc": "2026-07-14T07:14:58.567728+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/files/persistence/FileMetadataRepository.java",
+    "sha256": "59cd8999f446c23cd01a1300e961d21ad5038052c04477c645dad1e30be522e7",
+    "lastWriteUtc": "2026-07-14T07:14:58.567728+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/api/PriorityConfirmationRequest.java",
+    "sha256": "15b5769d229e87be3a831481c3e0174edfac80db549d22a7c0bef0ed31603421",
+    "lastWriteUtc": "2026-07-30T09:51:49.955881+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/api/PriorityConfirmationResponse.java",
+    "sha256": "463a36774f17dfc4a9b75198efc6688cbe30bf68bfe82ab0eb4e147992182bf6",
+    "lastWriteUtc": "2026-07-30T09:51:50.431537+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/api/PriorityPredictionHistoryResponse.java",
+    "sha256": "4be8a1e615cf4e2e86e331861bd8642b643f1332843e4045f84e46bf77cd0f08",
+    "lastWriteUtc": "2026-07-29T14:53:51.724644+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/DefaultPriorityScoringService.java",
+    "sha256": "2788c299807e36c8f9e42249bf9e77069c23a9dd655b64e46079105f17c4ff6a",
+    "lastWriteUtc": "2026-12-22T03:15:57.895843+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PriorityConfirmationService.java",
+    "sha256": "d0cc946b622d4ce5105226a466c2ccf2cea4823f060dfa61df90f298f87d8a09",
+    "lastWriteUtc": "2026-07-30T09:56:34.871507+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PriorityHistoryService.java",
+    "sha256": "02f36b1c2591de434059f9393c6def724583d76ad8a42b81d68f6b07264de9f7",
+    "lastWriteUtc": "2026-07-29T14:53:52.300434+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PriorityPredictionPersistenceService.java",
+    "sha256": "738ac2289e905c619940463c0111ada89c4c8fa9bcdd6d058c449fa71bc45557",
+    "lastWriteUtc": "2026-12-22T03:15:57.895843+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PriorityRecalculationScheduler.java",
+    "sha256": "88ef54a3abe2baca6919939efcf71a30926b4375caccbf515a17bdc93e404c31",
+    "lastWriteUtc": "2026-07-29T14:46:30.369797+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PriorityScoringClient.java",
+    "sha256": "eae13b7b1e779b2423b5c1865168c45eccd27f9b7472bcdb9e8210ebd5027933",
+    "lastWriteUtc": "2026-12-22T03:15:57.895843+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PriorityScoringEventListener.java",
+    "sha256": "0ebd6c9dbb93f51e8add17435c193b3434958ee87a4dee7b249d3f13c3d21eee",
+    "lastWriteUtc": "2026-07-29T14:42:35.534149+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PriorityScoringRequestedEvent.java",
+    "sha256": "efbc5af2e22d049fb5897108b380a0f52e94dffbc699d531087cce4a80313ac2",
+    "lastWriteUtc": "2026-07-29T14:42:35.020401+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PriorityScoringService.java",
+    "sha256": "0d842be1dbdb8cbabfa25033916088a45f71e3bbb5647808c4ec7ff4ce7569dd",
+    "lastWriteUtc": "2026-07-29T14:42:33.985548+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PrioritySpatialFeatures.java",
+    "sha256": "06c373872f4f72f1f84a0f681b0e66f0ea1d2019bdf3db8379bdbc042ef08336",
+    "lastWriteUtc": "2026-07-30T08:22:05.830446+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/application/PrioritySpatialFeatureService.java",
+    "sha256": "7f54c15b0fc241787ce261a65e87dd3f9a19470047e744d4f9736a2621c61472",
+    "lastWriteUtc": "2026-12-22T03:15:57.911875+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/config/PriorityAiProperties.java",
+    "sha256": "190369963da45afc03ea64172b6ad212e82c5331b330e0c3b4537978e51ec6a3",
+    "lastWriteUtc": "2026-07-23T14:14:19.016925+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/config/PrioritySchedulingProperties.java",
+    "sha256": "94a312fcd8add8df67aadb685ffcef1d21c6b72cca8e14f1353aa368e596569b",
+    "lastWriteUtc": "2026-07-29T14:42:36.572036+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/config/PriorityScoringConfiguration.java",
+    "sha256": "cc9ecf45629405c2101d6ff91480b2eaa2462aaede5c1c1cc54214425f9e641b",
+    "lastWriteUtc": "2026-07-29T14:42:36.055222+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/domain/PriorityConfirmationAction.java",
+    "sha256": "b1895568f6d5099b6236e30a3e330e065371c6cc5c7db63d849a8d27596bcb48",
+    "lastWriteUtc": "2026-07-30T09:51:49.437357+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/domain/PriorityConfirmationStatus.java",
+    "sha256": "b6ea5a2a3f617352b1c24fdaa06a45de36f3122a0cdf1e8e88ff890a0503f720",
+    "lastWriteUtc": "2026-07-30T09:51:48.988581+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/domain/PriorityLevel.java",
+    "sha256": "f970686a953b10ffb87295093487356cad6c04ec9175968542e21784c3062f85",
+    "lastWriteUtc": "2026-07-29T14:52:49.782631+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/domain/PrioritySource.java",
+    "sha256": "6cadc0de94660d677a72400d37f223f10ab0ee5c6370d57859bd4a0fb28d09f8",
+    "lastWriteUtc": "2026-07-29T14:52:50.386552+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/domain/ReportPriorityConfirmation.java",
+    "sha256": "a30815b83ce44b2927e7f281186c76495086afc37e425395d8bb4a7bf696de3c",
+    "lastWriteUtc": "2026-07-30T09:56:10.785466+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/domain/ReportPriorityPrediction.java",
+    "sha256": "236196ecfe5b09d57a37fd1d073d62a5f196262267178320aed01c7502aa2dda",
+    "lastWriteUtc": "2026-07-30T09:07:17.299912+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/infrastructure/FastApiPriorityScoringClient.java",
+    "sha256": "1a8ea77fe0a4b087a96bfe1b01c31ff421aeb1f9e383d48e4642a569342f4beb",
+    "lastWriteUtc": "2026-12-22T03:46:29.787084+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/persistence/ReportPriorityConfirmationRepository.java",
+    "sha256": "43445c444195955710d694182175a46b5127f7067837524b781f21127ecdfd90",
+    "lastWriteUtc": "2026-07-30T09:56:11.279793+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/priority/persistence/ReportPriorityPredictionRepository.java",
+    "sha256": "29f4e305ede1e1dd923d13a8b6f0224a2fc3fe1de9cfcc767d3f0961e996bb84",
+    "lastWriteUtc": "2026-07-29T14:52:51.943354+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/CreateReportRequest.java",
+    "sha256": "5280c8dcfa23d8251ac38d2f7e10bdeb1f4c50b5851ac450920d4fba85be929e",
+    "lastWriteUtc": "2026-12-22T10:11:09.019781+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/ReportController.java",
+    "sha256": "8715ede661d4b74954640fa22b5a31c3c5ed49d45db4e08b25645bd545a7216b",
+    "lastWriteUtc": "2026-12-22T10:23:11.323001+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/ReportListResponse.java",
+    "sha256": "5bee373386426ae176e4674852a8dff5d9e75e974fcb82a745790cdd4d0338bc",
+    "lastWriteUtc": "2026-07-14T07:14:58.568977+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/ReportMapPinResponse.java",
+    "sha256": "bd37ff17e6e6617d75e0f557b7f4c111c700d2784b2bd35b7ab88fc74c31da85",
+    "lastWriteUtc": "2026-12-22T03:29:12.774880+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/ReportPhotoUrls.java",
+    "sha256": "9627f531e19a280da64db4f8e6e2c626f7cb7ab598399f98a5c00c47f30f61d4",
+    "lastWriteUtc": "2026-07-15T12:54:49.619332+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/ReportResponse.java",
+    "sha256": "e12d15083a73047b05efb3e5927410ebe2611ff8ac4f61a3a2732029f44800cf",
+    "lastWriteUtc": "2026-12-22T03:13:27.037194+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/ReportUpvoteResponse.java",
+    "sha256": "ecee07850cdbe3cfa5096e29bf3d6b06318b51ac0a736d48391476b627febd4b",
+    "lastWriteUtc": "2026-12-22T03:13:27.037194+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/UpdateReportAfterPhotoRequest.java",
+    "sha256": "373dc1447a68507afaeb8ff1664ef70804130d0c6d638516c0ef8bd34d43eedd",
+    "lastWriteUtc": "2026-07-15T12:54:49.619332+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/api/UpdateReportRequest.java",
+    "sha256": "4e7e7210eeafa0f7f12a82821e1d0822937722bf288394d3dc90541bb63630a1",
+    "lastWriteUtc": "2026-07-14T07:14:58.570470+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/application/PublicReportService.java",
+    "sha256": "09fd94b73aa31d86ce5412ba5a1cbb11e3a143b467cfc1246f611bf69f8e736c",
+    "lastWriteUtc": "2026-12-22T10:38:04.228869+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/application/ReportMapper.java",
+    "sha256": "37b8ad64da107251c9bdf294b7b8fc149809be3984fd321505efa588cbd6769d",
+    "lastWriteUtc": "2026-12-22T10:17:00.146024+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/application/ReportService.java",
+    "sha256": "8eb5e29147992f5c1b10c2047ee2bd62592a1bf08fa7e8d96b76b1bb7fecbad6",
+    "lastWriteUtc": "2026-12-22T10:17:01.110526+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/domain/Report.java",
+    "sha256": "3dede2517d78104c38e76c323f601b93f7d5e69ab0f081ba55f8b4ad3552624e",
+    "lastWriteUtc": "2026-12-22T03:45:29.991048+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/domain/ReportStatus.java",
+    "sha256": "2d3f8d7e79fcab9c47ae284421f2f633fda72d1498558095752b973c4ea7bfec",
+    "lastWriteUtc": "2026-07-14T07:14:58.572968+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/domain/ReportUpvote.java",
+    "sha256": "63fb0e5a1bbe2b0245b02838394aeed09275f185603f7eb59bfa63ec10f5e9c8",
+    "lastWriteUtc": "2026-07-14T07:14:58.572968+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/persistence/ReportRepository.java",
+    "sha256": "daaa8422aef9f4b409a16e702c5055f8d2e1e1e05a4000197512b15710fc5a91",
+    "lastWriteUtc": "2026-12-22T10:11:10.861660+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/report/persistence/ReportUpvoteRepository.java",
+    "sha256": "5e414cf671e74fdd1cf914f059831e131dc57f252d3807eab94e705f768e8855",
+    "lastWriteUtc": "2026-07-14T07:14:58.573966+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/api/AssignTaskRequest.java",
+    "sha256": "673481a6dc61735d97d4e0f4c1f8ea15b866a20377148086931854e0c54a114a",
+    "lastWriteUtc": "2026-07-14T07:14:58.574971+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/api/CompleteTaskRequest.java",
+    "sha256": "7a0713380afa47879a3a8fa3556babb01a27e8ab121e42485c3a906f7b53be09",
+    "lastWriteUtc": "2026-12-22T10:07:46.635525+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/api/CreateTaskRequest.java",
+    "sha256": "747d29e2e2c1c08e6a1cb436e3aaa218a3ebed22b1d1ce6ea443b4b8c44d25b3",
+    "lastWriteUtc": "2026-07-18T00:57:18.969930+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/api/DenyTaskRequest.java",
+    "sha256": "0c01cac68b1c7967412146acdb3d26c26c0d5d13888867b0780e0df6577b58f9",
+    "lastWriteUtc": "2026-07-18T00:57:18.969930+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/api/TaskController.java",
+    "sha256": "39455ffc72a0496f3ca54c015badb5e1e69a8fad3f8da1617d6572ccb4acbffa",
+    "lastWriteUtc": "2026-12-22T10:08:49.965888+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/api/TaskListResponse.java",
+    "sha256": "6deb33e87cd3512dfec770010887eec653ca2dbbeb50175c51e97f612d2def3c",
+    "lastWriteUtc": "2026-07-14T07:14:58.575964+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/api/TaskResponse.java",
+    "sha256": "27266e504a685a65d86e06c90b7e90833670940de8c4dcec32ce312389fc441f",
+    "lastWriteUtc": "2026-12-22T10:07:47.517717+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/api/UpdateTaskRequest.java",
+    "sha256": "65c9b47830c61714b0ff52d62176e4185ba2ab3a116e1d03d9b66abfff61ebec",
+    "lastWriteUtc": "2026-12-22T10:07:45.776419+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/application/TaskMapper.java",
+    "sha256": "55021d787a2e1943995970b68f41f7919ae2384507d88131871cbc866b746f32",
+    "lastWriteUtc": "2026-12-22T10:07:48.386088+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/application/TaskService.java",
+    "sha256": "5e216e23a0221a9a3a94a8cd19669ee38652fce2cc59da691358bfea12acc476",
+    "lastWriteUtc": "2026-12-22T10:44:12.102077+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/domain/Task.java",
+    "sha256": "aa9db2e4bffe0e783ae31577fa6397d97868168b3b58a63d723c4de89f955bca",
+    "lastWriteUtc": "2026-12-22T10:07:44.897510+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/domain/TaskStatus.java",
+    "sha256": "e4fca326517c635dc68f7827196c00c8723ec9a5b743c508fa122ac0d3d42638",
+    "lastWriteUtc": "2026-07-18T00:57:18.972269+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/persistence/TaskRepository.java",
+    "sha256": "065d8de1467436696dbcd741b4f0f89b9b010eaae32f229c1f2e8c88acb8e87d",
+    "lastWriteUtc": "2026-12-19T12:54:41.773360+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/review/PhotoAssessment.java",
+    "sha256": "0bb207863633f47bca85cce19a1b9d6f7fe26d3c94ca2fc7466b1478ac94d89c",
+    "lastWriteUtc": "2026-12-19T12:53:56.815675+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/review/PhotoReviewClient.java",
+    "sha256": "f53ec55188bc7d7386bae5f0727abd940c628322f67d3189e5bec2520a01badb",
+    "lastWriteUtc": "2026-12-21T14:37:11.796742+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/review/PhotoReviewConfiguration.java",
+    "sha256": "d126384a7ec8b8542687e5ce745ae2997de175d2535c270d7d88ba016f162d60",
+    "lastWriteUtc": "2026-12-19T12:56:36.239075+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/review/PhotoReviewWorker.java",
+    "sha256": "00f354c86e81136417d29c1ef31b85c3aadd93c61233fb5a5d3185313f2fd19d",
+    "lastWriteUtc": "2026-12-19T12:54:40.427348+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/review/TaskSubmission.java",
+    "sha256": "50276e8436f91ba0de92d44cf719357924f2bf18f48f23eed3e1ede7391bed95",
+    "lastWriteUtc": "2026-12-22T03:14:28.721036+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/task/review/TaskSubmissionStore.java",
+    "sha256": "f877c1ab5e04a3b439e49a12cc768dd0ce2c03023707189271d1c35e89d13540",
+    "lastWriteUtc": "2026-12-22T03:46:29.787084+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/CitizenReportAnalyticsResponse.java",
+    "sha256": "62041e05e2cc1a8c9160a57b13c308e23546c9106760d545fff8b008c4d95c49",
+    "lastWriteUtc": "2026-07-23T14:14:19.020005+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/CreateUserRequest.java",
+    "sha256": "197639a1472a4fb6b70bc0caf8a52075754bfe9ad2eff2a4a90402c1b5b5af36",
+    "lastWriteUtc": "2026-07-14T07:14:58.578969+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/StaffDetailProfileResponse.java",
+    "sha256": "59eaac4049b6ab7ed2056bdbc23209cf75fe1e10f2cbd9bde4c652156bc51a73",
+    "lastWriteUtc": "2026-07-23T14:14:19.020005+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/StaffListResponse.java",
+    "sha256": "eb174c2f5715a523316f6e9d0d521177c8f2ee0c990020a26290a1ec66afd3c0",
+    "lastWriteUtc": "2026-07-14T07:14:58.578969+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/StaffPublicProfileResponse.java",
+    "sha256": "76c2b7f237d82e1fa9947c5e9bf51ebe27f656d8dc52a4fa46901751e51a621f",
+    "lastWriteUtc": "2026-07-23T14:14:19.020005+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/StaffSummaryResponse.java",
+    "sha256": "1d879149b7b1c724508ac8778f78093ffbbbd85ff49c8bc2ac0a391634d08a02",
+    "lastWriteUtc": "2026-07-14T07:14:58.579966+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/StaffTaskAnalyticsResponse.java",
+    "sha256": "e52b7645536b117e05ccc99517ade201058f3ad87219315805200cb297b7e8b4",
+    "lastWriteUtc": "2026-07-23T14:14:19.020005+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/UserController.java",
+    "sha256": "88e528494f044437e925df27d8793d3f44deae84f5004d7249a0801bb352d844",
+    "lastWriteUtc": "2026-07-23T14:14:19.021009+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/UserListResponse.java",
+    "sha256": "0c97c08b19b1bd5cc9a91b37f4fa8799839da210d018bec952491892549ead98",
+    "lastWriteUtc": "2026-07-14T07:14:58.579966+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/UserProfileResponse.java",
+    "sha256": "ac20e301f026cea5af30fac79a1b31e6bf6d72aaf4b68a948dbb8ad8f4cbedbf",
+    "lastWriteUtc": "2026-07-23T14:14:19.021009+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/UserResponse.java",
+    "sha256": "d2239600167a0a8e6e0a649f0592d520a21dfcc6473f28bdc635142e83d41bc7",
+    "lastWriteUtc": "2026-07-14T07:14:58.579966+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/api/UserSummaryResponse.java",
+    "sha256": "76a6b15178f813719903185013c6404e59b96c84ce650ff9be926327ac69337d",
+    "lastWriteUtc": "2026-07-14T07:14:58.580975+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/application/UserService.java",
+    "sha256": "2ac6343f013d512b4a0113c19edf24c7dceb2008eab41c228bc3c82d62d69c5c",
+    "lastWriteUtc": "2026-07-23T14:14:19.021009+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/domain/User.java",
+    "sha256": "1343f670d0e28aa6e957b9b0453b2d43f435428456c6db0b81d26281797a1df1",
+    "lastWriteUtc": "2026-07-14T07:14:58.580975+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/domain/UserRole.java",
+    "sha256": "f2b324b81d351abb967422a3a0ee64b6c2ad668fdbf3317e38820f026514537a",
+    "lastWriteUtc": "2026-07-14T07:14:58.581971+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/java/com/smartcity/reports/user/persistence/UserRepository.java",
+    "sha256": "c1fe4fef74ca7eb97e2d3d6c4c5f65e400c75f0fea9093588667e92c108854de",
+    "lastWriteUtc": "2026-07-14T07:14:58.581971+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V10__remove_task_photo_urls.sql",
+    "sha256": "e1ab6224e8b46308ddd7a63b965fb0ff73ad76345ffac35811d5aa41f5ece39d",
+    "lastWriteUtc": "2026-07-18T00:57:18.973264+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V11__add_denied_task_status.sql",
+    "sha256": "31f17c06b29b3df9c620f168b5d4b7cbbe1423469632ed12132c0ab95388eaad",
+    "lastWriteUtc": "2026-07-18T00:57:18.973264+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V12__add_priority_metadata_and_prediction_history.sql",
+    "sha256": "23185f825baece8b058a10fe4fad80003033d1ebdca90c1c2a844f5190924416",
+    "lastWriteUtc": "2026-07-29T14:52:48.827791+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V13__add_priority_confirmations.sql",
+    "sha256": "6ad67cf0897b32e3d639ccf2c51150ab06b7b33ab385d1536c02a63c7f605762",
+    "lastWriteUtc": "2026-07-30T10:01:56.522247+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V14__task_photo_review.sql",
+    "sha256": "f93aeef44f06aff90615ea38bb0e1e71864b7f12819e1558acfa4087e7b5e755",
+    "lastWriteUtc": "2026-12-19T12:56:35.235219+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V15__workflow_audit_and_priority_revision.sql",
+    "sha256": "81edf42b0f85fd62aeb975c62856ac7179f8bb0f1c3e08d153f3b3b4fb4760bc",
+    "lastWriteUtc": "2026-12-22T03:40:49.242053+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V16__duplicate_review_and_membership.sql",
+    "sha256": "c985801d74378d46ab73bb1d81c9cbff883c356f6572411f5b956c1a758b0847",
+    "lastWriteUtc": "2026-12-22T10:26:16.379277+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V1__create_users_and_reports.sql",
+    "sha256": "4c4543fccea265e2897c52112e18d0ffba849782d5ea45b0a05caa748b52aea0",
+    "lastWriteUtc": "2026-07-08T06:58:38.235046+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V2__ensure_report_location_spatial_index.sql",
+    "sha256": "7b6ac9588dd92b21b1c4813150294e62dcd4f16b3b7c9dcb03ffcfeb199a2ad8",
+    "lastWriteUtc": "2026-07-08T06:58:38.235046+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V3__allow_ai_task_completion_statuses.sql",
+    "sha256": "690751284d1b8d54a720f57c5ccb7add46c4ed9c44e43b949994919d2b3a445b",
+    "lastWriteUtc": "2026-07-08T06:58:38.235046+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V4__core_crud_schema.sql",
+    "sha256": "e442ea6cf99de6ed149ac5bb035dcefe6f9666a1e8d3474d48d494394c29f0f8",
+    "lastWriteUtc": "2026-07-08T06:58:38.235046+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V5__remove_unconditional_demo_user.sql",
+    "sha256": "7015d8a89178b0385eb2fdba2d735ccb65618c78a3629e8dcc032da4bc447359",
+    "lastWriteUtc": "2026-07-08T06:58:38.236052+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V6__set_demo_citizen_password.sql",
+    "sha256": "e5b1466363cfc4f187896ff6198c0bcd39f1b7205165039c8bd9b0f50880853f",
+    "lastWriteUtc": "2026-07-08T06:58:38.236052+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V7__add_report_in_progress_status.sql",
+    "sha256": "2a5376d1144ea56c422c6267fe86da50b945412ae5292f17fadeefd2a37689cc",
+    "lastWriteUtc": "2026-07-14T07:14:58.581971+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V8__create_file_metadata.sql",
+    "sha256": "87f5a6334caf19abcc3421c57e9cab28e69651f4b6f6ed44550bafe65a67e52f",
+    "lastWriteUtc": "2026-07-14T07:14:58.581971+00:00"
+  },
+  {
+    "path": "backend-spring/src/main/resources/db/migration/V9__add_report_after_photo.sql",
+    "sha256": "db66b18df754eb2c6b35951c80418283a42b75508b2a30c4fb78c8d3b59d6812",
+    "lastWriteUtc": "2026-07-15T12:54:49.621664+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/main.dart",
+    "sha256": "479680a8807c42f6c0156025c3a762326526c54d9ff96e0c4c54ad2eb0247c3c",
+    "lastWriteUtc": "2026-07-15T12:54:49.624884+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/l10n/app_en.arb",
+    "sha256": "6902b85847e557a8c1a71044c01377df7fac5ff896559a0f2debfe880092741a",
+    "lastWriteUtc": "2026-12-19T12:59:02.052203+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/l10n/app_localizations.dart",
+    "sha256": "f900b00bb6b7bfdf9ce09625566bdf08661a66a07d8430a4c110a89c2e1f410a",
+    "lastWriteUtc": "2026-12-22T03:49:11.830974+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/l10n/app_localizations_en.dart",
+    "sha256": "52b1097c26b8f26985efcfe992b196c3c1cef9a18bb4e8092d4f1dcd6e721ccd",
+    "lastWriteUtc": "2026-12-22T03:49:11.810648+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/l10n/app_localizations_vi.dart",
+    "sha256": "a9b3bfb4f76507f4fb7a0cf2632f8f2eacf5095d43ddad85605236f9e1186bb0",
+    "lastWriteUtc": "2026-12-22T03:49:11.819852+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/l10n/app_vi.arb",
+    "sha256": "649be1b796fc2f3b2c5ddc0809a6ea9bdd1bb5f56f2bf9d0651ae87f73ca5ac8",
+    "lastWriteUtc": "2026-12-19T12:59:02.383946+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/app.dart",
+    "sha256": "5128ec5ffd6cb5979a767f7a5da8bc5be6442612d18cc22dd281e3403ec597b6",
+    "lastWriteUtc": "2026-12-19T12:58:45.108112+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/config/api_config.dart",
+    "sha256": "cda6a8e3c8d2063d1df00297a023a32d07a7d6c67948bad6dbf3890e166e66a0",
+    "lastWriteUtc": "2026-12-21T14:13:16.037132+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/files/image_quality_api_service.dart",
+    "sha256": "34fef3aec4b2d42fb6c9bcb526c4db6a6e87029cba7bfaec1395be99015ed896",
+    "lastWriteUtc": "2026-07-27T13:47:51.392543+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/files/uploaded_photo_view.dart",
+    "sha256": "e861e432716521a61ca5ae3afa352e9891a2d4ba6df4458c8bcf7ebac62121dd",
+    "lastWriteUtc": "2026-07-23T14:14:19.029116+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/files/upload_content_type.dart",
+    "sha256": "8b22b746f92cc8ac5ab7f0b4ab7fc4cc1f14d8499cb9f7031d658b31e567bc24",
+    "lastWriteUtc": "2026-07-28T08:22:27.475045+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/files/upload_file_picker.dart",
+    "sha256": "4b647fc69d36748c55672e5e756a8ca73a00d6f1f62b05e3e65a426f3a23b8f0",
+    "lastWriteUtc": "2026-07-28T08:22:27.021506+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/localization/app_localizations_extension.dart",
+    "sha256": "cc0332f9eb1b58a205e7a6b75963f15ce5299956a2c18cc503f7a209bec57c39",
+    "lastWriteUtc": "2026-07-15T12:54:49.625888+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/localization/domain_localizations.dart",
+    "sha256": "c83dda9d7ab01784951a604b1840c8573f829a037a4ab7a37141afe583426694",
+    "lastWriteUtc": "2026-12-22T03:31:03.319560+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/localization/language_menu_button.dart",
+    "sha256": "ccf3c30c9b6aca8f46288ec120532cceb263d6cdd364d35c5257ea39c5b8d627",
+    "lastWriteUtc": "2026-07-15T12:54:49.625888+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/localization/locale_controller.dart",
+    "sha256": "4ec7fff4d793fa9cdf6efa2ca3883999447df54ef4b1dde69cf9975cec810df3",
+    "lastWriteUtc": "2026-07-15T12:54:49.625888+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/localization/locale_scope.dart",
+    "sha256": "3f4a75e0c717b5bb7239ce89b91597aaf3d5c4a145e3cca7151f2453cf8b90e2",
+    "lastWriteUtc": "2026-07-15T12:54:49.627398+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/localization/locale_storage.dart",
+    "sha256": "8938a45dbed909ae98307e669f8fd7f4f1ec3600ce8b38a9c1f4caceb76c68cf",
+    "lastWriteUtc": "2026-07-15T12:54:49.628404+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/location/current_location_map_layer.dart",
+    "sha256": "cb414d9108e81392ff0111a2ba0f3375eb05e44b2bfab21a3e1e5d3c44d6c745",
+    "lastWriteUtc": "2026-07-27T12:25:54.314609+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/location/geocoding_service.dart",
+    "sha256": "f490878d42327cca55907b63f88dc4e8ef5857f8990a3c9c0d5fd3199f8debc0",
+    "lastWriteUtc": "2026-07-15T12:54:49.628404+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/routing/app_routes.dart",
+    "sha256": "5b5ea0fb1e026a9e8f1b75d854383771acf2c7df58e27fcde37fa50709736311",
+    "lastWriteUtc": "2026-07-23T14:14:19.030121+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/services/api_service.dart",
+    "sha256": "57f3bef3196860528b145820f6a9bccf78b7b925accf80d17c8aa83845743848",
+    "lastWriteUtc": "2026-07-08T06:58:38.252262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/core/ui/app_feedback.dart",
+    "sha256": "b160ce48f83f6584551eec5e03b7eefe430cff08d5a042a5905c08d689a73e20",
+    "lastWriteUtc": "2026-07-23T14:14:19.030121+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/analytics/data/analytics_api_service.dart",
+    "sha256": "1f0c54eed62dec074c91d5ce5249e6d11c45b3af0fc8138f61eac0ea03dfe3f8",
+    "lastWriteUtc": "2026-12-22T03:48:43.038492+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/analytics/domain/overseer_analytics.dart",
+    "sha256": "642e15b61d6a826d00a2bc410ebdeff9b3b0c0902b87f965760f7b1d5257bc0a",
+    "lastWriteUtc": "2026-07-23T14:14:19.031116+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/analytics/presentation/overseer_analytics_screen.dart",
+    "sha256": "7e05ed5cdfcce2b797860df82e41a4ea750d1ef86e1c44b22b7b0f4af1aac978",
+    "lastWriteUtc": "2026-12-22T03:31:28.957654+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/auth/data/auth_api_service.dart",
+    "sha256": "361e7dca042c892def6a5a79aba59e4b66a3fd824d52954f759efa052dcef338",
+    "lastWriteUtc": "2026-07-08T06:58:38.253262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/auth/data/token_storage.dart",
+    "sha256": "e6fae8d3b4262c536dfe57d95aeca01488642cf2d02df24674e72c7ccf8b1656",
+    "lastWriteUtc": "2026-07-08T06:58:38.253262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/auth/domain/auth_session.dart",
+    "sha256": "0c7b439cf7941bb86a5a35a49f208606c6fcdd56a0ea8bd093cb429ad5179142",
+    "lastWriteUtc": "2026-07-08T06:58:38.253262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/auth/domain/current_user.dart",
+    "sha256": "519cf80da52b30c744886672841dc720085db1f4694d6218b7c0107048227090",
+    "lastWriteUtc": "2026-07-08T06:58:38.253262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/auth/presentation/login_screen.dart",
+    "sha256": "e9d3705e323d77ee3c3f9686d5b45c678e1221a770a3e9d16625d62d882655d4",
+    "lastWriteUtc": "2026-12-22T03:20:29.845430+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/auth/presentation/register_screen.dart",
+    "sha256": "d28d6d3d2494e816eb66cede85a738a8e55bdcd4ec09df1de4a87d4f2b4bbe95",
+    "lastWriteUtc": "2026-12-22T03:20:29.845430+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/home/presentation/citizen_home_screen.dart",
+    "sha256": "909052b5c22ce3a4794ee603259e2741ebf831a359ca9e938c1f8a24f9addcf1",
+    "lastWriteUtc": "2026-12-22T10:24:37.578300+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/home/presentation/overseer_home_screen.dart",
+    "sha256": "5068e974afdcc33aab88110e9627621e5f266e1e4fbe96a5d726c8e1de33faf6",
+    "lastWriteUtc": "2026-12-22T10:24:37.578300+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/home/presentation/staff_home_screen.dart",
+    "sha256": "b839fdf5bd10c30847cde4300a96c5dccfa08610b273685af3b113646e709b75",
+    "lastWriteUtc": "2026-12-22T03:20:29.853488+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/map/presentation/overseer_map_screen.dart",
+    "sha256": "b9d503797c2c23f805df4ff8f376d0fb5865729f1148de850722970df35e4c14",
+    "lastWriteUtc": "2026-12-22T03:20:29.853488+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/overseer/presentation/duplicate_review_screen.dart",
+    "sha256": "397e535a2a085627cff3eb3b74d14de5bf400bbdd93d8048b583ab4d9f7e2ad2",
+    "lastWriteUtc": "2026-12-22T10:47:01.744805+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/overseer/presentation/overseer_assign_staff_screen.dart",
+    "sha256": "6bb2c4266d1f8df2e38f1cc91426a2f212f4534bc0ce9a15f9b01ed03ed6b44e",
+    "lastWriteUtc": "2026-12-22T03:20:29.853488+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/overseer/presentation/overseer_create_task_screen.dart",
+    "sha256": "6b45072347ff342f464d16077b1e94639e7f8393abffb56b813a82c8fba686e0",
+    "lastWriteUtc": "2026-12-22T10:15:27.163586+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/overseer/presentation/overseer_report_dashboard_screen.dart",
+    "sha256": "4447fb7da64bb27ca3782fb76fbbc5fbe021141c8e96564dccb0fb2a5ea85cf1",
+    "lastWriteUtc": "2026-12-22T03:48:43.095030+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/overseer/presentation/overseer_report_detail_screen.dart",
+    "sha256": "1d83adebe47a4c78d94126d51afa307d44e363f8d7d2f050126e832ccb9cb66d",
+    "lastWriteUtc": "2026-12-22T03:44:58.773794+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/overseer/presentation/overseer_task_detail_screen.dart",
+    "sha256": "b3fcfa679aadaca6a00ba8dfc96660171d95fd50a25437f55d8653ead976435e",
+    "lastWriteUtc": "2026-12-22T03:44:58.798148+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/overseer/presentation/overseer_task_list_screen.dart",
+    "sha256": "94e9d0c6491b2cad31c2c9f7306fddf92825c0c0bae83919563c797a7a0a1100",
+    "lastWriteUtc": "2026-12-22T03:20:29.853488+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/data/duplicate_api_service.dart",
+    "sha256": "82b9f093bfc488aecd64daa8251c0c3a144d5e1040514dfdbfc29d736e0985de",
+    "lastWriteUtc": "2026-12-22T10:24:37.416433+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/data/report_api_service.dart",
+    "sha256": "272e35d643f831a6607af222d8cfc71105a5c68c0f117ab8c26857182c2c4533",
+    "lastWriteUtc": "2026-12-22T03:48:43.148436+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/domain/priority_confirmation.dart",
+    "sha256": "051b93613210f8feceedb88ae7c16960862cef2d8c135cd20f2be12138449f5f",
+    "lastWriteUtc": "2026-07-30T09:59:19.582139+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/domain/report.dart",
+    "sha256": "c6f13f3dcafbd47769ef2c95de638239de195980c73549b6d6a27bbe2e994d00",
+    "lastWriteUtc": "2026-12-22T10:24:37.433344+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/citizen_create_report_screen.dart",
+    "sha256": "fed95c54cadc3b6e5352e5bf34442f5a68b7053659a8d0b08f70620d9083f03e",
+    "lastWriteUtc": "2026-12-22T10:14:09.381845+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/citizen_edit_report_screen.dart",
+    "sha256": "2ed77c41632922015a32c1c0abea73590f0bd8c60d988cb69ddf7e3ee7d01cba",
+    "lastWriteUtc": "2026-12-22T03:20:29.853488+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/citizen_map_screen.dart",
+    "sha256": "cce65e40db5f2be3d4d3d88b263acff042a1d78941294e63a6a5cc8eef0b2e83",
+    "lastWriteUtc": "2026-12-22T03:48:42.952274+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/citizen_report_detail_screen.dart",
+    "sha256": "f9da447fbc61aa44bcef0c4ef721106eb555c6f3103bd89157bb64a758697bc2",
+    "lastWriteUtc": "2026-12-22T03:40:49.242053+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/citizen_report_form.dart",
+    "sha256": "5c81d0057f45153c580d7a4dd4aa83e1c6f185436a9e61b8ed725e68bfa062d7",
+    "lastWriteUtc": "2026-12-22T10:39:25.722461+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/citizen_report_list_screen.dart",
+    "sha256": "cc3604d661e7a3ea4e9a8242d33939ea2674e7aa136a09a7b7a1e5246b110bd3",
+    "lastWriteUtc": "2026-12-22T03:48:42.952274+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/citizen_report_map_picker.dart",
+    "sha256": "e9d5523d1a93a7c9143ec8449719763a1790a5527e7aee9ca7ed32a828edc265",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/confirmed_reports_screen.dart",
+    "sha256": "e7a34f6bb8abf200b7675ade104099cbb729ed7c8c6c3deb3dfdd4cbfee312b8",
+    "lastWriteUtc": "2026-12-22T10:39:26.379637+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/report_cancel_action.dart",
+    "sha256": "7a449c36b26af6f02ec10bff954f72d6ce653ffd2439d8ba0adbb2a4bb59506c",
+    "lastWriteUtc": "2026-12-22T03:46:28.628405+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/reports/presentation/report_category_visuals.dart",
+    "sha256": "482302eba8e88e9780a8d3d192a557e23cb07b5056e99e7bb8538944e23ad5ac",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/data/task_api_service.dart",
+    "sha256": "713bb78d65914d8439a80b66dcd732747919c719128e967d989ef1d6568502f1",
+    "lastWriteUtc": "2026-12-19T12:57:37.951703+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/domain/staff_task.dart",
+    "sha256": "0a185f6b8958493fbd30c6a34c3539df814706145cce00a83134d99ca5de154c",
+    "lastWriteUtc": "2026-07-18T00:57:18.984267+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/domain/staff_task_query.dart",
+    "sha256": "0d4281513f3f0b341c61a99625976cde70fbe61a1a5ffc177e9122f2969989c5",
+    "lastWriteUtc": "2026-07-18T00:57:18.984267+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/domain/task.dart",
+    "sha256": "cbc1c402e517f678070bdc7e4aa0e8af8ef135f5c9528e56ebb11ddefbf5d14a",
+    "lastWriteUtc": "2026-12-22T10:24:37.564613+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/presentation/staff_complete_task_screen.dart",
+    "sha256": "b911d2f302102a4058ff5b4ff69dbc86edb07e48f5fbf32e87d7fa42a694fb71",
+    "lastWriteUtc": "2026-12-22T10:24:37.615440+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/presentation/staff_report_detail_screen.dart",
+    "sha256": "260ed14e9976e5dad06d07ab44883db2daeaec9d407070f3d99627bbb0cbec56",
+    "lastWriteUtc": "2026-12-22T03:29:54.265932+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/presentation/staff_task_detail_screen.dart",
+    "sha256": "29eff5a851b423553391c50c0a01ba6e181a13130c927110009b6527a0e1f73f",
+    "lastWriteUtc": "2026-12-22T10:43:34.208178+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/presentation/staff_task_inbox_screen.dart",
+    "sha256": "8c14037a2fa275495d04de5ea450d67c0437d6ec9ffbf5a340aea1f368c704f1",
+    "lastWriteUtc": "2026-12-22T03:29:54.296525+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/presentation/staff_task_list_screen.dart",
+    "sha256": "6385b9d4218f23e35f3936a9dd39c13142b9a0241f3027d3707b268d9e85f30b",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/tasks/presentation/staff_task_route_map_screen.dart",
+    "sha256": "3402f90c69ea9ea18c1bc825b1b6c70a5bbb19974a580f2739a928ece708aa58",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/users/data/user_api_service.dart",
+    "sha256": "148ea04c2031c02c19f839381d01e5e4b32fc54e97502c0cdab0bf1418442556",
+    "lastWriteUtc": "2026-07-27T12:25:54.320664+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/users/domain/app_user.dart",
+    "sha256": "bd8a575f8dc169cd9af16c2842cf6687d6562d43b499f5bbf1e0277e4f50ae59",
+    "lastWriteUtc": "2026-07-23T14:14:19.044482+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/users/presentation/my_profile_screen.dart",
+    "sha256": "8f1c32b673e1a0d4d251e2a8501e550370c85d3967b6a47d630df044d8122563",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/users/presentation/overseer_create_user_screen.dart",
+    "sha256": "8a8c4f19cc61851e37472d7f53ef6575cd57aa2274582237a2b87ded03606ed4",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/users/presentation/overseer_staff_list_screen.dart",
+    "sha256": "28114367cf3d10ad5b1d3e4cf9f028f8d7081cbdcf63193ab838d5bd9be314f0",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/users/presentation/overseer_staff_profile_screen.dart",
+    "sha256": "046ab6e7e83799e49d467df69814ba3c07a3ae95c326140786c4e16ed0bdaabf",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "frontend-flutter/lib/src/features/users/presentation/staff_public_profile_screen.dart",
+    "sha256": "c26b78da04d709a2e5db3ad0d5276dcc9f933842d3367e55d0608e186495ef4a",
+    "lastWriteUtc": "2026-12-22T03:20:29.869262+00:00"
+  },
+  {
+    "path": "ai-service-fastapi/app/duplicate_review.py",
+    "sha256": "ab6c1739fee43f22bc869a68094c55e1a981aa0390612595a5dc89c57e15cfae",
+    "lastWriteUtc": "2026-12-22T10:12:04.759461+00:00"
+  },
+  {
+    "path": "ai-service-fastapi/app/image_quality.py",
+    "sha256": "516d565c71c5c691aea5f1563d48747cb2b72eadd494af7b60506f0ec38c3509",
+    "lastWriteUtc": "2026-08-10T14:32:41.163107+00:00"
+  },
+  {
+    "path": "ai-service-fastapi/app/main.py",
+    "sha256": "a805bbeba114745a7989d34a75dd47dcd0b805e7075344f90dbf3e3f15243f89",
+    "lastWriteUtc": "2026-12-22T10:12:05.623865+00:00"
+  },
+  {
+    "path": "ai-service-fastapi/app/models.py",
+    "sha256": "795b0284afafa7ea93631022f16a8125c0b26491ebca70f11b6cbe4a7c2b31d1",
+    "lastWriteUtc": "2026-12-19T12:56:36.574030+00:00"
+  },
+  {
+    "path": "ai-service-fastapi/app/photo_review.py",
+    "sha256": "27b7f8f9e3b16abc85cea4dbfa08b88d923700781f1bd64085486706fb80d81a",
+    "lastWriteUtc": "2026-12-19T12:56:37.598427+00:00"
+  },
+  {
+    "path": "ai-service-fastapi/app/services.py",
+    "sha256": "bf096ce26e28d2842b6ebc3fb992969276e3305fe5cc523db281422594792a8f",
+    "lastWriteUtc": "2026-12-19T12:56:36.914132+00:00"
+  },
+  {
+    "path": "ai-service-fastapi/app/__init__.py",
+    "sha256": "1cec5e9211274a4d0a1c72c72b8ae9e13d863a11fbdc0986bc7a263584b1cb5c",
+    "lastWriteUtc": "2026-07-08T06:58:38.214045+00:00"
+  }
+]

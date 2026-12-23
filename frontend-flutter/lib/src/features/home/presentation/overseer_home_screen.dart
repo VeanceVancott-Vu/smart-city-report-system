@@ -8,6 +8,7 @@ import '../../analytics/presentation/overseer_analytics_screen.dart';
 import '../../auth/data/auth_api_service.dart';
 import '../../overseer/presentation/overseer_report_dashboard_screen.dart';
 import '../../overseer/presentation/overseer_task_list_screen.dart';
+import '../../overseer/presentation/duplicate_review_screen.dart';
 import '../../reports/data/report_api_service.dart';
 import '../../tasks/data/task_api_service.dart';
 import '../../users/data/user_api_service.dart';
@@ -53,6 +54,18 @@ class _OverseerHomeScreenState extends State<OverseerHomeScreen> {
       appBar: AppBar(
         title: Text(titles[_selectedIndex]),
         actions: [
+          IconButton(
+            tooltip: 'Đối chiếu nghi trùng',
+            icon: const Icon(Icons.compare_arrows),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => DuplicateReviewScreen(
+                  reports: widget.reportApiService,
+                  tasks: widget.taskApiService,
+                ),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: context.l10n.profileTitle,
             onPressed: () =>

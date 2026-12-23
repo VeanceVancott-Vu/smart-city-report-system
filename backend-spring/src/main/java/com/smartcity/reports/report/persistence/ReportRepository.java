@@ -64,7 +64,7 @@ public interface ReportRepository extends JpaRepository<Report, UUID>, JpaSpecif
     @Query(value = """
             SELECT *
             FROM reports
-            WHERE status = 'SUBMITTED'
+            WHERE status IN ('SUBMITTED','IN_PROGRESS')
               AND ST_Intersects(
                 location,
                 ST_MakeEnvelope(:minLng, :minLat, :maxLng, :maxLat, 4326)

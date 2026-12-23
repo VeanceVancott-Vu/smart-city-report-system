@@ -1,0 +1,11 @@
+{
+  "database" : "smart_city_duplicate_upgrade_test_c3ce4d6d",
+  "report" : "cc12d363-becd-45af-8ac0-a708c097cee2",
+  "task" : "7160d18f-c160-4e9d-93e4-b8244f24ae1f",
+  "migration" : "V15 with fixture data -> V16",
+  "status" : "IN_PROGRESS",
+  "votes" : 1,
+  "membershipRevision" : 0,
+  "assignments" : 1,
+  "result" : "PASS"
+}

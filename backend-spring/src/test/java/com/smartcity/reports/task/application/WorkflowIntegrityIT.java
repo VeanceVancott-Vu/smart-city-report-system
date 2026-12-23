@@ -37,6 +37,7 @@ class WorkflowIntegrityIT {
  @Autowired PlatformTransactionManager manager;
  @MockBean PhotoReviewWorker scheduledWorker;
  @MockBean PriorityScoringService priorityScoring;
+  @MockBean com.smartcity.reports.files.application.FileStorageService fileStorage;
  private User user(UserRole role) { return users.saveAndFlush(new User(UUID.randomUUID()+"@test.local",role.name(),"hash",role)); }
  private Report report(User owner) { return reportRepo.saveAndFlush(new Report("Waste","Collect waste",IssueCategory.GARBAGE,16,108,"Street","/uploads/report-before/test.jpg",true,owner)); }
 
@@ -58,7 +59,8 @@ class WorkflowIntegrityIT {
   var created=tasks.createTask(new CreateTaskRequest("Cleanup","Original description",IssueCategory.GARBAGE,16.0,108.0,"Street",1,staff.getId(),List.of(r.getId())),overseer);
   var started=tasks.startTask(created.id(),staff);
   r.updateAfterPhoto("/uploads/report-after/round-one.jpg");reportRepo.flush();
-  var completed=tasks.completeTask(created.id(),new CompleteTaskRequest("Done",started.workAttemptId()),staff);
+  jdbc.update("INSERT INTO file_metadata(id,storage_key,original_filename,content_type,size_bytes,uploaded_by_user_id,created_at) VALUES(?,?,?,'image/jpeg',3,?,clock_timestamp())",UUID.randomUUID(),"report-after/round-one.jpg","round-one.jpg",staff.getId());
+  var completed=tasks.completeTask(created.id(),new CompleteTaskRequest("Done",started.workAttemptId(), started.membershipRevision()),staff);
   UUID submission=completed.submissions().get(0).id();
   tasks.denyTask(created.id(),new DenyTaskRequest("Waste remains"),submission,overseer);
   tasks.cancelTask(created.id(),overseer);tasks.cancelTask(created.id(),overseer);taskRepo.flush();

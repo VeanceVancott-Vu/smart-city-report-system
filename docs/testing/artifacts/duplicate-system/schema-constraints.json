@@ -1,0 +1,49 @@
+{
+  "database": "smart_city_duplicate_system_test",
+  "postgis": "3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1",
+  "status": "PASS",
+  "rolledBackConstraintProbes": [
+    "unordered pair UNIQUE",
+    "self relation CHECK",
+    "relation FK",
+    "vote UNIQUE",
+    "current assignment UNIQUE",
+    "generated location"
+  ],
+  "indexes": [
+    {
+      "name": "report_upvotes_report_user_unique",
+      "definition": "CREATE UNIQUE INDEX report_upvotes_report_user_unique ON public.report_upvotes USING btree (report_id, user_id)"
+    },
+    {
+      "name": "idx_current_report_assignment",
+      "definition": "CREATE UNIQUE INDEX idx_current_report_assignment ON public.task_report_assignments USING btree (report_id) WHERE (ended_at IS NULL)"
+    },
+    {
+      "name": "idx_reports_open_geography",
+      "definition": "CREATE INDEX idx_reports_open_geography ON public.reports USING gist (((location)::geography)) WHERE ((status)::text = ANY ((ARRAY['SUBMITTED'::character varying, 'IN_PROGRESS'::character varying])::text[]))"
+    },
+    {
+      "name": "idx_duplicate_check_expiry",
+      "definition": "CREATE INDEX idx_duplicate_check_expiry ON public.duplicate_checks USING btree (expires_at)"
+    },
+    {
+      "name": "idx_relation_unordered_pair",
+      "definition": "CREATE UNIQUE INDEX idx_relation_unordered_pair ON public.report_relations USING btree (LEAST(report_id, candidate_id), GREATEST(report_id, candidate_id))"
+    }
+  ],
+  "columns": [
+    {
+      "table": "reports",
+      "column": "location",
+      "type": "USER-DEFINED",
+      "generated": "ALWAYS"
+    },
+    {
+      "table": "tasks",
+      "column": "membership_revision",
+      "type": "bigint",
+      "generated": "NEVER"
+    }
+  ]
+}

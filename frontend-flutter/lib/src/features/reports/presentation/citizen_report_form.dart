@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import '../data/duplicate_api_service.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
 import '../../../core/files/upload_file_picker.dart';
@@ -18,6 +20,7 @@ class CitizenReportForm extends StatefulWidget {
     required this.onSubmit,
     required this.onUploadBeforePhoto,
     required this.reportApiService,
+    this.duplicateApi,
   });
 
   final Report? initialReport;
@@ -29,6 +32,7 @@ class CitizenReportForm extends StatefulWidget {
   })
   onUploadBeforePhoto;
   final ReportApiService reportApiService;
+  final DuplicateApiService? duplicateApi;
 
   @override
   State<CitizenReportForm> createState() => _CitizenReportFormState();
@@ -48,6 +52,101 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
   String? _beforePhotoError;
   bool _isUploadingPhoto = false;
   bool _isSaving = false;
+  int _checkRevision = 0;
+  int _draftGeneration = 0;
+  String? _lastDraft;
+  String? _requestKey;
+
+  ReportDraft _draft() => ReportDraft(
+    title: _titleController.text.trim(),
+    description: _descriptionController.text.trim(),
+    category: _category,
+    latitude: double.parse(_latitudeController.text.trim()),
+    longitude: double.parse(_longitudeController.text.trim()),
+    addressText: _nullableText(_addressController),
+    beforePhotoUrl: _beforePhotoUrl,
+    anonymous: _anonymous,
+  );
+
+  Future<bool> _allowNew(String message) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Kiểm tra phản ánh'),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Quay lại / thử lại'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Tiếp tục gửi mới'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<String?> _suggestions(Map<String, dynamic> result) async {
+    final list = (result['suggestions'] as List? ?? [])
+        .cast<Map<String, dynamic>>();
+    return showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Có thể là cùng sự cố'),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (result['truncated'] == true)
+                  const Text(
+                    'Danh sách ứng viên đã được giới hạn; có thể còn sự cố khác.',
+                  ),
+                for (final item in list) ...[
+                  UploadedPhotoView(
+                    fileUrl: item['report']['beforePhotoUrl'] as String?,
+                  ),
+                  Text(
+                    '${item['report']['title']}\n${item['report']['description']}',
+                  ),
+                  Text(
+                    '${item['report']['addressText'] ?? ''} (${item['report']['latitude']}, ${item['report']['longitude']})\n${item['report']['createdAt']} · ${item['report']['status']}',
+                  ),
+                  Text(item['reason'] as String),
+                  if (item['report']['isMine'] == true)
+                    const Text('Bạn đã gửi phản ánh này')
+                  else if (item['report']['canConfirm'] == true)
+                    FilledButton(
+                      onPressed: () =>
+                          Navigator.pop(c, item['report']['id'] as String),
+                      child: Text(
+                        item['report']['hasConfirmed'] == true
+                            ? 'Đã xác nhận — tôi cũng thấy'
+                            : 'Tôi cũng thấy',
+                      ),
+                    ),
+                  const Divider(),
+                ],
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('Quay lại'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, 'NEW'),
+            child: const Text('Đây là sự cố khác'),
+          ),
+        ],
+      ),
+    );
+  }
 
   late final ScrollController _scrollController;
 
@@ -70,6 +169,15 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
     _beforePhotoUrl = report?.beforePhotoUrl;
     _category = report?.category ?? ReportCategory.roadDamage;
     _anonymous = report?.anonymous ?? false;
+    for (final controller in [
+      _titleController,
+      _descriptionController,
+      _latitudeController,
+      _longitudeController,
+      _addressController,
+    ]) {
+      controller.addListener(() => _draftGeneration++);
+    }
   }
 
   @override
@@ -110,6 +218,7 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
   }
 
   Future<void> _submit() async {
+    if (_isSaving || _isUploadingPhoto) return;
     final formState = _formKey.currentState;
     if (formState == null || !formState.validate()) {
       return;
@@ -128,18 +237,95 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
     setState(() => _isSaving = true);
 
     try {
-      await widget.onSubmit(
-        ReportDraft(
-          title: _titleController.text.trim(),
-          description: _descriptionController.text.trim(),
-          category: _category,
-          latitude: double.parse(_latitudeController.text.trim()),
-          longitude: double.parse(_longitudeController.text.trim()),
-          addressText: _nullableText(_addressController),
-          beforePhotoUrl: _beforePhotoUrl,
-          anonymous: _anonymous,
-        ),
-      );
+      final draft = _draft();
+      final fingerprint = jsonEncode(draft.toCreateJson());
+      final generation = _draftGeneration;
+      if (_lastDraft != fingerprint) {
+        _lastDraft = fingerprint;
+        _requestKey = DuplicateApiService.requestKey();
+      }
+      String? checkId;
+      if (widget.initialReport == null && widget.duplicateApi != null) {
+        Map<String, dynamic> result;
+        try {
+          final capabilities = await widget.duplicateApi!.call(
+            '/api/reports/duplicate-capabilities',
+          );
+          result = capabilities['enabled'] == true
+              ? Map<String, dynamic>.from(
+                  await widget.duplicateApi!.call(
+                    '/api/reports/duplicate-checks',
+                    body: {
+                      'draft': draft.toCreateJson(),
+                      'draftRevision': ++_checkRevision,
+                    },
+                  ),
+                )
+              : {'status': 'DISABLED'};
+        } catch (_) {
+          result = {'status': 'UNAVAILABLE'};
+        }
+        if (!mounted) return;
+        if (_draftGeneration != generation ||
+            jsonEncode(_draft().toCreateJson()) != fingerprint) {
+          AppFeedback.showError(
+            context,
+            title: 'Bản nháp đã đổi',
+            message: 'Hãy kiểm tra lại trước khi gửi.',
+          );
+          return;
+        }
+        final status = result['status'];
+        checkId = result['checkId'] as String?;
+        if (status == 'MATCHES' && (result['suggestions'] as List).isNotEmpty) {
+          final choice = await _suggestions(result);
+          if (!mounted || choice == null) return;
+          if (_draftGeneration != generation ||
+              jsonEncode(_draft().toCreateJson()) != fingerprint) {
+            return;
+          }
+          if (choice != 'NEW') {
+            try {
+              await widget.reportApiService.upvoteReport(choice);
+              if (mounted) {
+                AppFeedback.showSuccess(context, title: 'Đã xác nhận sự cố');
+                Navigator.of(context).pop(true);
+              }
+            } catch (e) {
+              if (mounted) {
+                AppFeedback.showError(
+                  context,
+                  title: 'Chưa xác nhận được',
+                  message: '$e — tải lại và thử lại.',
+                );
+              }
+            }
+            return;
+          }
+          checkId = result['checkId'] as String?;
+        } else if (status != 'DISABLED') {
+          final message = switch (status) {
+            'NO_CANDIDATES' =>
+              'Không tìm thấy phản ánh còn mở trong phạm vi tìm kiếm.',
+            'NO_MATCH' =>
+              'Không có gợi ý phù hợp trong các ứng viên đã kiểm tra.',
+            'INSUFFICIENT_EVIDENCE' => 'Chưa đủ bằng chứng để đối chiếu.',
+            _ =>
+              'Chưa kiểm tra được phản ánh trùng. Dữ liệu đã nhập vẫn được giữ.',
+          };
+          if (!await _allowNew(
+            '$message${result['truncated'] == true ? ' Danh sách ứng viên đã bị giới hạn.' : ''}',
+          )) {
+            return;
+          }
+        }
+        if (!mounted ||
+            _draftGeneration != generation ||
+            jsonEncode(_draft().toCreateJson()) != fingerprint) {
+          return;
+        }
+      }
+      await widget.onSubmit(draft.checked(checkId, _requestKey!));
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -170,7 +356,10 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
       if (!mounted) {
         return;
       }
-      setState(() => _beforePhotoUrl = fileUrl);
+      setState(() {
+        _beforePhotoUrl = fileUrl;
+        _draftGeneration++;
+      });
       AppFeedback.showSuccess(context, title: context.l10n.beforePhotoUploaded);
     } on FilePickerException catch (error) {
       _setPhotoError(error.message);
@@ -299,7 +488,10 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
                           return InkWell(
                             onTap: _isSaving
                                 ? null
-                                : () => setState(() => _category = currentCat),
+                                : () => setState(() {
+                                    _category = currentCat;
+                                    _draftGeneration++;
+                                  }),
                             borderRadius: BorderRadius.circular(16),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
@@ -374,7 +566,10 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
                     errorText: _beforePhotoError,
                     isUploading: _isUploadingPhoto,
                     onUpload: _pickAndUploadBeforePhoto,
-                    onRemove: () => setState(() => _beforePhotoUrl = null),
+                    onRemove: () => setState(() {
+                      _beforePhotoUrl = null;
+                      _draftGeneration++;
+                    }),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -513,7 +708,10 @@ class _CitizenReportFormState extends State<CitizenReportForm> {
                           value: _anonymous,
                           onChanged: _isSaving
                               ? null
-                              : (value) => setState(() => _anonymous = value),
+                              : (value) => setState(() {
+                                  _anonymous = value;
+                                  _draftGeneration++;
+                                }),
                           secondary: Icon(
                             _anonymous
                                 ? Icons.visibility_off_outlined

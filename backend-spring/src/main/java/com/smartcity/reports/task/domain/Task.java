@@ -76,6 +76,12 @@ public class Task {
     @Column(name = "work_attempt_id")
     private UUID workAttemptId;
 
+    @Column(name = "membership_revision", nullable = false)
+    private long membershipRevision;
+
+    public long getMembershipRevision() { return membershipRevision; }
+    public void membershipChanged() { membershipRevision++; }
+
     @Column(name = "ai_confidence_score")
     private Double aiConfidenceScore;
 

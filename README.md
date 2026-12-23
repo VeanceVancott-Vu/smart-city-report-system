@@ -1,5 +1,9 @@
 # Smart City Report System
 
+Text-only AI duplicate suggestions, public confirmations, report comparison, membership revisions,
+and photo access/expiration are documented in [duplicate-detection.md](docs/duplicate-detection.md).
+Duplicate checks default to disabled; configuring a provider does not enable the feature automatically.
+
 Smart city citizen issue reporting system with a Flutter frontend, Spring Boot backend, PostgreSQL/PostGIS database, and a Python FastAPI AI service.
 
 ## Image quality preflight

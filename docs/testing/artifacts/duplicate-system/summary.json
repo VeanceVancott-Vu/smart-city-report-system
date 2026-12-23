@@ -1,0 +1,36 @@
+{
+  "branch": "tuanluc/feature",
+  "commit": "a6f5f7d23897135d015c67a2544ba1501ed75e1c",
+  "executionDate": "2026-12-22",
+  "reportDate": "2026-12-23",
+  "unit": {
+    "tests": 181,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "integration": {
+    "tests": 46,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0
+  },
+  "flutter": {
+    "tests": 82,
+    "failures": 0,
+    "scope": "widget/HTTP fake; no browser/device E2E"
+  },
+  "fastapi": {
+    "tests": 44,
+    "failures": 0,
+    "externalProvider": "fake; paid endpoints overridden with loopback"
+  },
+  "schemaProbes": {
+    "tests": 6,
+    "failures": 0,
+    "executionDate": "2026-12-23",
+    "transaction": "ROLLBACK"
+  },
+  "productionFiles": 231,
+  "productionChangesSinceInventory": []
+}

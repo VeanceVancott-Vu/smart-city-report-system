@@ -1,0 +1,499 @@
+{
+  "scenario" : "ttlDeletesOnlyUnreferencedRealFilesAndKeepsLiveSessions",
+  "status" : "PASS",
+  "securityContextTrace" : [ ],
+  "facts" : {
+    "versions" : {
+      "framework" : "6.1.14",
+      "security" : "6.3.4",
+      "boot" : "3.3.5"
+    },
+    "securityFilters" : [ "org.springframework.security.web.session.DisableEncodeUrlFilter", "org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter", "org.springframework.security.web.context.SecurityContextHolderFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.header.HeaderWriterFilter", "org.springframework.web.filter.CorsFilter", "org.springframework.security.web.authentication.logout.LogoutFilter", "com.smartcity.reports.security.JwtAuthenticationFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.savedrequest.RequestCacheAwareFilter", "org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter", "org.springframework.security.web.authentication.AnonymousAuthenticationFilter", "org.springframework.security.web.session.SessionManagementFilter", "org.springframework.security.web.access.ExceptionTranslationFilter", "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$1$$Lambda$2744/0x000001f74de36db0", "org.springframework.security.web.access.intercept.AuthorizationFilter" ],
+    "securityContextRepository" : "org.springframework.security.web.context.RequestAttributeSecurityContextRepository",
+    "servletFilters" : [ {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedRequestContextFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "requestContextFilter"
+    }, {
+      "class" : "org.apache.tomcat.websocket.server.WsFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "Tomcat WebSocket (JSR356) Filter"
+    }, {
+      "class" : "com.smartcity.reports.duplicates.DuplicateHttpSystemIT$DispatchObservation$$Lambda$2743/0x000001f74de35e28",
+      "urlPatterns" : [ "/*" ],
+      "name" : "observeDispatch"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedCharacterEncodingFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "characterEncodingFilter"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.DelegatingFilterProxyRegistrationBean$1",
+      "urlPatterns" : [ "/*" ],
+      "name" : "springSecurityFilterChain"
+    }, {
+      "class" : "org.springframework.boot.web.servlet.filter.OrderedFormContentFilter",
+      "urlPatterns" : [ "/*" ],
+      "name" : "formContentFilter"
+    } ],
+    "servletFilterMappings" : [ {
+      "filter" : "observeDispatch",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "characterEncodingFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "formContentFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "requestContextFilter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "springSecurityFilterChain",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "INCLUDE", "REQUEST", "ERROR", "ASYNC" ]
+    }, {
+      "filter" : "Tomcat WebSocket (JSR356) Filter",
+      "urlPatterns" : [ "/*" ],
+      "dispatchers" : [ "FORWARD", "REQUEST" ]
+    } ],
+    "aliases" : {
+      "R101" : "be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+      "Hung" : "0e10e2b5-afd5-4d53-b1e8-0bee6ad3ee3d",
+      "CitizenB" : "169086f1-da53-4021-808d-d14ddd91e447",
+      "CitizenA" : "63020c6c-7534-49d1-b5e8-8d79bb53d500",
+      "Minh" : "b0e60c40-b3bf-4b45-b595-2deea0eb03ba",
+      "Overseer" : "0f2b842f-82de-476c-8e8b-c98f83834805",
+      "T01" : "bac19263-3c23-4f58-8123-140cfa66714a"
+    },
+    "expiredOrphan" : "/uploads/report-before/5c7b2391-3639-4dc0-a5b5-3f687490ed14.jpg",
+    "expiredSessionPhoto" : "/uploads/report-before/71e9635f-3b42-4de0-9844-441f136eb331.jpg",
+    "retainedReportPhoto" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg"
+  },
+  "events" : [ {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "033753a7overseer@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "0f2b842f-82de-476c-8e8b-c98f83834805",
+        "fullName" : "Overseer 033753a7",
+        "email" : "033753a7overseer@fixture.invalid",
+        "role" : "OVERSEER"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "033753a7CitizenA@fixture.invalid",
+      "fullName" : "CitizenA"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "63020c6c-7534-49d1-b5e8-8d79bb53d500",
+        "fullName" : "CitizenA",
+        "email" : "033753a7citizena@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "033753a7CitizenB@fixture.invalid",
+      "fullName" : "CitizenB"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "169086f1-da53-4021-808d-d14ddd91e447",
+        "fullName" : "CitizenB",
+        "email" : "033753a7citizenb@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "email" : "033753a7Other@fixture.invalid",
+      "fullName" : "Other"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/register",
+    "response" : {
+      "user" : {
+        "id" : "db01954b-cc0a-44ff-afce-53b966db144a",
+        "fullName" : "Other",
+        "email" : "033753a7other@fixture.invalid",
+        "role" : "CITIZEN"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "fullName" : "Minh",
+      "role" : "STAFF",
+      "email" : "033753a7Minh@fixture.invalid"
+    },
+    "actor" : "0f2b842f-82de-476c-8e8b-c98f83834805",
+    "path" : "/api/users",
+    "response" : {
+      "id" : "b0e60c40-b3bf-4b45-b595-2deea0eb03ba",
+      "fullName" : "Minh",
+      "email" : "033753a7minh@fixture.invalid",
+      "role" : "STAFF"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "033753a7Minh@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "b0e60c40-b3bf-4b45-b595-2deea0eb03ba",
+        "fullName" : "Minh",
+        "email" : "033753a7minh@fixture.invalid",
+        "role" : "STAFF"
+      }
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "fullName" : "Hung",
+      "role" : "STAFF",
+      "email" : "033753a7Hung@fixture.invalid"
+    },
+    "actor" : "0f2b842f-82de-476c-8e8b-c98f83834805",
+    "path" : "/api/users",
+    "response" : {
+      "id" : "0e10e2b5-afd5-4d53-b1e8-0bee6ad3ee3d",
+      "fullName" : "Hung",
+      "email" : "033753a7hung@fixture.invalid",
+      "role" : "STAFF"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : {
+      "email" : "033753a7Hung@fixture.invalid"
+    },
+    "actor" : "GUEST",
+    "path" : "/api/auth/login",
+    "response" : {
+      "user" : {
+        "id" : "0e10e2b5-afd5-4d53-b1e8-0bee6ad3ee3d",
+        "fullName" : "Hung",
+        "email" : "033753a7hung@fixture.invalid",
+        "role" : "STAFF"
+      }
+    }
+  }, {
+    "status" : 200,
+    "path" : "/api/files/report-before",
+    "response" : {
+      "fileUrl" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg"
+    },
+    "actor" : "63020c6c-7534-49d1-b5e8-8d79bb53d500",
+    "method" : "POST multipart"
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "title" : "033753a7 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "latitude" : 17.3,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg",
+      "anonymous" : true
+    },
+    "actor" : "63020c6c-7534-49d1-b5e8-8d79bb53d500",
+    "path" : "/api/reports",
+    "response" : {
+      "id" : "be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+      "title" : "033753a7 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "SUBMITTED",
+      "latitude" : 17.3,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg",
+      "afterPhotoUrl" : null,
+      "anonymous" : true,
+      "upvoteCount" : 0,
+      "priorityScore" : 0,
+      "createdAt" : "2026-12-23T04:51:17.884952500Z",
+      "updatedAt" : "2026-12-23T04:51:17.884952500Z",
+      "createdBy" : {
+        "id" : "63020c6c-7534-49d1-b5e8-8d79bb53d500",
+        "displayName" : "CitizenA",
+        "role" : "CITIZEN"
+      },
+      "assignedStaff" : null,
+      "priorityLevel" : "LOW",
+      "priorityConfidence" : null,
+      "priorityModelVersion" : null,
+      "prioritySource" : "BACKFILL",
+      "priorityCalculatedAt" : null,
+      "priorityRequiresReview" : false,
+      "priorityConfirmationStatus" : "UNREVIEWED",
+      "confirmedPriorityLevel" : null,
+      "priorityConfirmedByUserId" : null,
+      "priorityConfirmedByName" : null,
+      "priorityConfirmedAt" : null,
+      "priorityOverrideReason" : null,
+      "isMine" : true,
+      "canUpvote" : false,
+      "canCancel" : true,
+      "cancelledAt" : null,
+      "cancelReason" : null,
+      "priorityRevision" : 1,
+      "priorityAppliedRevision" : 0,
+      "priorityCalculationStatus" : "PENDING"
+    }
+  }, {
+    "method" : "POST",
+    "traceId" : "NONE",
+    "status" : 201,
+    "request" : {
+      "title" : "033753a7 T01",
+      "reportIds" : [ "be0a4b16-06fa-4d7c-bcbd-52878560dfa0" ],
+      "assignedStaffId" : "b0e60c40-b3bf-4b45-b595-2deea0eb03ba",
+      "priorityScore" : 7,
+      "longitude" : 108.2022,
+      "category" : "ROAD_DAMAGE",
+      "latitude" : 17.3,
+      "description" : "Repair potholes"
+    },
+    "actor" : "0f2b842f-82de-476c-8e8b-c98f83834805",
+    "path" : "/api/tasks",
+    "response" : {
+      "id" : "bac19263-3c23-4f58-8123-140cfa66714a",
+      "title" : "033753a7 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "ASSIGNED",
+      "latitude" : 17.3,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b0e60c40-b3bf-4b45-b595-2deea0eb03ba",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "0f2b842f-82de-476c-8e8b-c98f83834805",
+        "displayName" : "Overseer 033753a7",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : null,
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:51:17.898445300Z",
+      "updatedAt" : "2026-12-23T04:51:17.898445300Z",
+      "reportIds" : [ "be0a4b16-06fa-4d7c-bcbd-52878560dfa0" ],
+      "denialReason" : null,
+      "workAttemptId" : null,
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+        "linkedAt" : "2026-12-23T04:51:17.906933Z",
+        "observedAt" : "2026-12-23T04:51:17.898406Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "033753a7 R101",
+        "beforePhotoUrl" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "PATCH",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : { },
+    "actor" : "b0e60c40-b3bf-4b45-b595-2deea0eb03ba",
+    "path" : "/api/tasks/bac19263-3c23-4f58-8123-140cfa66714a/start",
+    "response" : {
+      "id" : "bac19263-3c23-4f58-8123-140cfa66714a",
+      "title" : "033753a7 T01",
+      "description" : "Repair potholes",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.3,
+      "longitude" : 108.2022,
+      "addressText" : null,
+      "priorityScore" : 7,
+      "assignedStaff" : {
+        "id" : "b0e60c40-b3bf-4b45-b595-2deea0eb03ba",
+        "displayName" : "Minh",
+        "role" : "STAFF"
+      },
+      "createdByOverseer" : {
+        "id" : "0f2b842f-82de-476c-8e8b-c98f83834805",
+        "displayName" : "Overseer 033753a7",
+        "role" : "OVERSEER"
+      },
+      "staffNote" : null,
+      "aiConfidenceScore" : null,
+      "aiDecision" : null,
+      "startedAt" : "2026-12-23T04:51:17.930713500Z",
+      "submittedAt" : null,
+      "reviewedAt" : null,
+      "closedAt" : null,
+      "createdAt" : "2026-12-23T04:51:17.898445Z",
+      "updatedAt" : "2026-12-23T04:51:17.898406Z",
+      "reportIds" : [ "be0a4b16-06fa-4d7c-bcbd-52878560dfa0" ],
+      "denialReason" : null,
+      "workAttemptId" : "a8a15b9e-7334-4c2c-8706-96864c64eedc",
+      "submissions" : [ ],
+      "assignmentHistory" : [ {
+        "reportId" : "be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+        "linkedAt" : "2026-12-23T04:51:17.906933Z",
+        "observedAt" : "2026-12-23T04:51:17.898406Z",
+        "endedAt" : null,
+        "endedBy" : null,
+        "endReason" : null,
+        "title" : "033753a7 R101",
+        "beforePhotoUrl" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg",
+        "afterPhotoUrl" : null
+      } ],
+      "canDelete" : false,
+      "membershipRevision" : 1
+    }
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "169086f1-da53-4021-808d-d14ddd91e447",
+    "path" : "/api/reports/public/be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+    "response" : {
+      "id" : "be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+      "title" : "033753a7 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.3,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg",
+      "afterPhotoUrl" : null,
+      "upvoteCount" : 0,
+      "createdAt" : "2026-12-23T04:51:17.884953Z",
+      "updatedAt" : "2026-12-23T04:51:17.898406Z",
+      "isMine" : false,
+      "hasConfirmed" : false,
+      "canConfirm" : true,
+      "canUpvote" : true
+    }
+  }, {
+    "status" : 200,
+    "path" : "/api/files/report-before",
+    "response" : {
+      "fileUrl" : "/uploads/report-before/5c7b2391-3639-4dc0-a5b5-3f687490ed14.jpg"
+    },
+    "actor" : "169086f1-da53-4021-808d-d14ddd91e447",
+    "method" : "POST multipart"
+  }, {
+    "status" : 200,
+    "path" : "/api/files/report-before",
+    "response" : {
+      "fileUrl" : "/uploads/report-before/71e9635f-3b42-4de0-9844-441f136eb331.jpg"
+    },
+    "actor" : "169086f1-da53-4021-808d-d14ddd91e447",
+    "method" : "POST multipart"
+  }, {
+    "response" : {
+      "suggestions" : [ {
+        "reason" : "Fixture: cung mot o ga truoc so 20",
+        "report" : {
+          "id" : "be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+          "title" : "033753a7 R101",
+          "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+          "category" : "ROAD_DAMAGE",
+          "status" : "IN_PROGRESS",
+          "latitude" : 17.3,
+          "longitude" : 108.2022,
+          "addressText" : "20 Nguyễn Huệ",
+          "beforePhotoUrl" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg",
+          "afterPhotoUrl" : null,
+          "upvoteCount" : 0,
+          "createdAt" : 1798001477.884953,
+          "updatedAt" : 1798001477.898406,
+          "isMine" : false,
+          "hasConfirmed" : false,
+          "canConfirm" : true,
+          "canUpvote" : true
+        }
+      } ],
+      "expiresAt" : 1798002378.8048185,
+      "draftRevision" : 1,
+      "checkId" : "cc712030-d221-46ae-b2c2-942b9b07e772",
+      "truncated" : false,
+      "status" : "MATCHES"
+    },
+    "boundary" : "REAL DuplicateService.check; controller skipped due to separately failing HTTP test"
+  }, {
+    "method" : "GET",
+    "traceId" : "NONE",
+    "status" : 200,
+    "request" : null,
+    "actor" : "63020c6c-7534-49d1-b5e8-8d79bb53d500",
+    "path" : "/api/reports/public/be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+    "response" : {
+      "id" : "be0a4b16-06fa-4d7c-bcbd-52878560dfa0",
+      "title" : "033753a7 R101",
+      "description" : "Mặt đường có hố sâu, gây nguy hiểm cho xe máy",
+      "category" : "ROAD_DAMAGE",
+      "status" : "IN_PROGRESS",
+      "latitude" : 17.3,
+      "longitude" : 108.2022,
+      "addressText" : "20 Nguyễn Huệ",
+      "beforePhotoUrl" : "/uploads/report-before/7831543f-e23d-459b-a279-49ba66230356.jpg",
+      "afterPhotoUrl" : null,
+      "upvoteCount" : 0,
+      "createdAt" : "2026-12-23T04:51:17.884953Z",
+      "updatedAt" : "2026-12-23T04:51:17.898406Z",
+      "isMine" : true,
+      "hasConfirmed" : false,
+      "canConfirm" : false,
+      "canUpvote" : false
+    }
+  } ]
+}

@@ -50,7 +50,8 @@ public class TaskMapper {
                 history,
                 detail ? submissions.assignments(task.getId()) : java.util.List.of(),
                 (task.getStatus() == com.smartcity.reports.task.domain.TaskStatus.NEW || task.getStatus() == com.smartcity.reports.task.domain.TaskStatus.ASSIGNED)
-                    && task.getReports().isEmpty() && history.isEmpty() && !hasHistory
+                    && task.getReports().isEmpty() && history.isEmpty() && !hasHistory,
+                task.getMembershipRevision()
 
         );
     }

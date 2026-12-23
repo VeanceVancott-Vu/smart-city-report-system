@@ -26,6 +26,14 @@ import java.util.UUID;
 @RequestMapping("/api/tasks")
 public class TaskController {
 
+    public record AddReportsRequest(java.util.List<UUID> reportIds, Long expectedMembershipRevision) {}
+
+    @PostMapping("/{id}/reports")
+    public TaskResponse addReports(@PathVariable UUID id, @RequestBody AddReportsRequest request,
+            @AuthenticationPrincipal User user) {
+        return taskService.addReports(id, request.reportIds(), request.expectedMembershipRevision(), user);
+    }
+
     private final TaskService taskService;
 
     public TaskController(TaskService taskService) {

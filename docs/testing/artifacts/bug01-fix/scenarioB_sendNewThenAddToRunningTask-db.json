@@ -1,0 +1,101 @@
+{
+  "database": "smart_city_duplicate_system_test",
+  "marker": "codex-duplicate-validation-20261222",
+  "reports": [
+    {
+      "id": "2f61fb70-cd31-4435-b5c9-4079c20b77ff",
+      "status": "FIXED",
+      "created_by_user_id": "ca30a2b3-26bb-40f0-9972-b1924d674093",
+      "linked_task_id": "7b502233-7f21-448e-bc95-34241d77cc3d",
+      "upvote_count": 0
+    },
+    {
+      "id": "fb78a20b-9839-4db5-bb0d-550f0694ea9e",
+      "status": "FIXED",
+      "created_by_user_id": "1052e0c4-3faa-4ef7-94b7-3a2716f184b4",
+      "linked_task_id": "7b502233-7f21-448e-bc95-34241d77cc3d",
+      "upvote_count": 0
+    }
+  ],
+  "tasks": [
+    {
+      "id": "7b502233-7f21-448e-bc95-34241d77cc3d",
+      "status": "APPROVED",
+      "assigned_staff_id": "b13cf202-279b-41c8-b680-1ef19e167b98",
+      "membership_revision": 2,
+      "work_attempt_id": "203582e6-40de-4be7-a3a3-5734e61d484f"
+    }
+  ],
+  "assignments": [
+    {
+      "task_id": "7b502233-7f21-448e-bc95-34241d77cc3d",
+      "report_id": "2f61fb70-cd31-4435-b5c9-4079c20b77ff",
+      "ended_at": null,
+      "end_reason": null
+    },
+    {
+      "task_id": "7b502233-7f21-448e-bc95-34241d77cc3d",
+      "report_id": "fb78a20b-9839-4db5-bb0d-550f0694ea9e",
+      "ended_at": null,
+      "end_reason": null
+    }
+  ],
+  "submissions": [
+    {
+      "id": "375b5867-88bf-4517-9d0d-820bc54e53f2",
+      "task_id": "7b502233-7f21-448e-bc95-34241d77cc3d",
+      "round_number": 1,
+      "review_decision": "APPROVED",
+      "reviewed_by": "49a6f320-8b1a-4c5b-9c2a-f1b3ce14d70a"
+    }
+  ],
+  "photos": [
+    {
+      "submission_id": "375b5867-88bf-4517-9d0d-820bc54e53f2",
+      "report_id": "2f61fb70-cd31-4435-b5c9-4079c20b77ff",
+      "ai_status": "COMPLETED",
+      "has_before": true,
+      "has_after": true
+    },
+    {
+      "submission_id": "375b5867-88bf-4517-9d0d-820bc54e53f2",
+      "report_id": "fb78a20b-9839-4db5-bb0d-550f0694ea9e",
+      "ai_status": "COMPLETED",
+      "has_before": true,
+      "has_after": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "e65f905d-a956-44f3-9225-7075ccc77d55",
+      "user_id": "ca30a2b3-26bb-40f0-9972-b1924d674093",
+      "draft_revision": 1,
+      "status": "MATCHES"
+    }
+  ],
+  "relations": [
+    {
+      "id": "8a37adab-3665-40b2-9079-3792007ee4e5",
+      "report_id": "2f61fb70-cd31-4435-b5c9-4079c20b77ff",
+      "candidate_id": "fb78a20b-9839-4db5-bb0d-550f0694ea9e",
+      "decision": "SAME_INCIDENT",
+      "revision": 1
+    }
+  ],
+  "decisions": [
+    {
+      "relation_id": "8a37adab-3665-40b2-9079-3792007ee4e5",
+      "revision": 1,
+      "decision": "SAME_INCIDENT",
+      "actor_id": "49a6f320-8b1a-4c5b-9c2a-f1b3ce14d70a"
+    }
+  ],
+  "audits": [
+    {
+      "report_id": "2f61fb70-cd31-4435-b5c9-4079c20b77ff",
+      "check_id": "e65f905d-a956-44f3-9225-7075ccc77d55",
+      "actor_id": "ca30a2b3-26bb-40f0-9972-b1924d674093",
+      "status": "MATCHES"
+    }
+  ]
+}

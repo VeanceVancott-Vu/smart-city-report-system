@@ -1,0 +1,72 @@
+{
+  "scenario" : "migrationAndSchemaAreReal",
+  "status" : "PASS",
+  "facts" : {
+    "migration" : [ {
+      "version" : "1",
+      "description" : "create users and reports",
+      "success" : true
+    }, {
+      "version" : "2",
+      "description" : "ensure report location spatial index",
+      "success" : true
+    }, {
+      "version" : "3",
+      "description" : "allow ai task completion statuses",
+      "success" : true
+    }, {
+      "version" : "4",
+      "description" : "core crud schema",
+      "success" : true
+    }, {
+      "version" : "5",
+      "description" : "remove unconditional demo user",
+      "success" : true
+    }, {
+      "version" : "6",
+      "description" : "set demo citizen password",
+      "success" : true
+    }, {
+      "version" : "7",
+      "description" : "add report in progress status",
+      "success" : true
+    }, {
+      "version" : "8",
+      "description" : "create file metadata",
+      "success" : true
+    }, {
+      "version" : "9",
+      "description" : "add report after photo",
+      "success" : true
+    }, {
+      "version" : "10",
+      "description" : "remove task photo urls",
+      "success" : true
+    }, {
+      "version" : "11",
+      "description" : "add denied task status",
+      "success" : true
+    }, {
+      "version" : "12",
+      "description" : "add priority metadata and prediction history",
+      "success" : true
+    }, {
+      "version" : "13",
+      "description" : "add priority confirmations",
+      "success" : true
+    }, {
+      "version" : "14",
+      "description" : "task photo review",
+      "success" : true
+    }, {
+      "version" : "15",
+      "description" : "workflow audit and priority revision",
+      "success" : true
+    }, {
+      "version" : "16",
+      "description" : "duplicate review and membership",
+      "success" : true
+    } ]
+  },
+  "events" : [ ]
+}

@@ -43,6 +43,11 @@ public record UpdateTaskRequest(
         @Size(max = 4000)
         String staffNote,
 
-        List<UUID> reportIds
+        List<UUID> reportIds,
+        Long expectedMembershipRevision
 ) {
+    public UpdateTaskRequest(String title, String description, IssueCategory category, Double latitude,
+            Double longitude, String addressText, Integer priorityScore, String staffNote, List<UUID> reportIds) {
+        this(title, description, category, latitude, longitude, addressText, priorityScore, staffNote, reportIds, null);
+    }
 }

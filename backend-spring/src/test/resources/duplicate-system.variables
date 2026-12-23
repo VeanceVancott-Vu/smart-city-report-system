@@ -1,0 +1,1 @@
+# Intentionally empty. Pass with --env-file so Compose never reads workspace .env.

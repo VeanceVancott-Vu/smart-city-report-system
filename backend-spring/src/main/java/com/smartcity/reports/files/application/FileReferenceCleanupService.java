@@ -9,6 +9,9 @@ import java.util.UUID;
 @Service
 public class FileReferenceCleanupService {
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private FileAccessService access;
+
     private final FileStorageService fileStorageService;
     private final ReportRepository reportRepository;
     private final TaskSubmissionStore submissions;
@@ -27,6 +30,9 @@ public class FileReferenceCleanupService {
             String fileUrl,
             UUID excludedReportId
     ) {
+        // Runtime removal is deferred to the metadata-locked TTL collector. This
+        // also protects live duplicate sessions and attachments in other transactions.
+        if (access != null) return;
         if (fileUrl == null || !fileUrl.startsWith("/uploads/")) {
             return;
         }

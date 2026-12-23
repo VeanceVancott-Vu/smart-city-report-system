@@ -14,6 +14,9 @@ import java.util.concurrent.TimeUnit;
 @RestController
 public class FileDownloadController {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.smartcity.reports.files.application.FileAccessService access;
+
     private final FileStorageService fileStorageService;
 
     public FileDownloadController(FileStorageService fileStorageService) {
@@ -23,13 +26,15 @@ public class FileDownloadController {
     @GetMapping("/uploads/{directory}/{filename:.+}")
     public ResponseEntity<Resource> download(
             @PathVariable String directory,
-            @PathVariable String filename
+            @PathVariable String filename,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal com.smartcity.reports.user.domain.User user
     ) {
+        access.requireReadable("/uploads/" + directory + "/" + filename, user);
         FileDownload download = fileStorageService.load("/uploads/" + directory + "/" + filename);
         return ResponseEntity.ok()
                 .contentType(download.contentType())
                 .contentLength(download.contentLength())
-                .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS).cachePrivate())
+                .cacheControl(CacheControl.noStore())
                 .body(download.resource());
     }
 }

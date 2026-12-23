@@ -1,0 +1,180 @@
+{
+  "branch": "tuanluc/feature",
+  "head": "a6f5f7d23897135d015c67a2544ba1501ed75e1c",
+  "unit": {
+    "tests": 183,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 183
+  },
+  "integration": {
+    "tests": 50,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 50
+  },
+  "runs": [
+    {
+      "run": "before",
+      "exitCode": 1,
+      "phaseTotals": [
+        {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 4,
+          "failures": 4,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "run": "after-four",
+      "exitCode": 0,
+      "phaseTotals": [
+        {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "run": "after-security",
+      "exitCode": 1,
+      "phaseTotals": [
+        {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 4,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "run": "after-timeout",
+      "exitCode": 1,
+      "phaseTotals": [
+        {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "run": "after-timeout-executor",
+      "exitCode": 1,
+      "phaseTotals": [
+        {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "run": "after-final",
+      "exitCode": 1,
+      "phaseTotals": [
+        {
+          "tests": 183,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 29,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "run": "after-timeout-verified",
+      "exitCode": 0,
+      "phaseTotals": [
+        {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "run": "after-verified",
+      "exitCode": 0,
+      "phaseTotals": [
+        {
+          "tests": 183,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "tests": 29,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "run": "existing-postgis",
+      "exitCode": 0,
+      "phaseTotals": [
+        {
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ],
+  "productionChangesSincePriorInventory": [
+    "backend-spring/src/main/java/com/smartcity/reports/config/SecurityConfig.java",
+    "backend-spring/src/main/java/com/smartcity/reports/security/JwtAuthenticationFilter.java"
+  ]
+}

@@ -40,6 +40,9 @@ import java.util.UUID;
 @Service
 public class ReportService {
 
+    @Autowired private com.smartcity.reports.files.application.FileAccessService fileAccess;
+    @Autowired private com.smartcity.reports.duplicates.DuplicateService duplicates;
+
     private final ReportRepository reportRepository;
     private final ReportUpvoteRepository reportUpvoteRepository;
     private final ReportMapper reportMapper;
@@ -110,6 +113,9 @@ public class ReportService {
             throw new AccessDeniedException("Only citizens can create reports");
         }
 
+        UUID existing = duplicates == null ? null : duplicates.reserve(request, currentUser);
+        if (existing != null) return toResponse(getReportEntity(existing), currentUser);
+        if (fileAccess != null) fileAccess.validateBefore(request.beforePhotoUrl(), currentUser);
         Report report = new Report(
                 request.title(),
                 request.description(),
@@ -123,6 +129,10 @@ public class ReportService {
         );
 
         Report savedReport = reportRepository.save(report);
+        if (duplicates != null) {
+            reportRepository.flush();
+            duplicates.created(request, savedReport.getId(), currentUser);
+        }
         savedReport.requestPriorityRecalculation();
         publishPriorityRecalculation(savedReport.getId());
         return toResponse(savedReport, currentUser);
@@ -169,6 +179,8 @@ public class ReportService {
         ensureCanEdit(report, currentUser);
         String previousBeforePhotoUrl = report.getBeforePhotoUrl();
         ensureBeforePhotoCanBeReplaced(report, request.beforePhotoUrl());
+        if (fileAccess != null && !Objects.equals(previousBeforePhotoUrl, request.beforePhotoUrl()))
+            fileAccess.validateBefore(request.beforePhotoUrl(), currentUser);
 
         report.updateDetails(
                 request.title(),
@@ -201,6 +213,7 @@ public class ReportService {
         Report report = getLockedReport(id);
         ensureLinkedToTask(report, task);
         fileStorageService.validateReportAfter(request.afterPhotoUrl().trim(), currentUser, task.getStartedAt());
+        if (fileAccess != null) fileAccess.validateAfter(request.afterPhotoUrl().trim(), currentUser, task.getStartedAt(), task.getId(), id);
         return replaceAfterPhoto(report, request.afterPhotoUrl().trim(), currentUser);
     }
 
@@ -292,7 +305,6 @@ public class ReportService {
         requireAuthenticated(currentUser);
         requireCitizen(currentUser, "Only citizens can remove report upvotes");
         Report report = getLockedReport(id);
-        ensureCanView(report, currentUser);
         ensureCanReceiveUpvote(report);
         if (reportUpvoteRepository.deleteByReport_IdAndUser_Id(id, currentUser.getId()) > 0) {
             report.requestPriorityRecalculation();
@@ -378,8 +390,8 @@ public class ReportService {
     }
 
     private void ensureCanReceiveUpvote(Report report) {
-        if (report.getStatus() != ReportStatus.SUBMITTED) {
-            throw new IllegalArgumentException("Only submitted reports can be upvoted");
+        if (report.getStatus() != ReportStatus.SUBMITTED && report.getStatus() != ReportStatus.IN_PROGRESS) {
+            throw new com.smartcity.reports.common.WorkflowConflictException("Report is no longer open. Reload suggestions or submit a new incident.");
         }
     }
 

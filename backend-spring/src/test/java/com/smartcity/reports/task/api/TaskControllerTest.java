@@ -341,7 +341,7 @@ class TaskControllerTest {
                 Instant.parse("2026-06-09T04:20:00Z"),
                 Instant.parse("2026-06-09T03:00:00Z"),
                 Instant.parse("2026-06-09T03:30:00Z"),
-                reportIds, null, null, List.of(), List.of(), false
+                reportIds, null, null, List.of(), List.of(), false, 0
         );
     }
 }

@@ -7,6 +7,7 @@ import '../../auth/data/auth_api_service.dart';
 import '../../reports/data/report_api_service.dart';
 import '../../reports/presentation/citizen_map_screen.dart';
 import '../../reports/presentation/citizen_report_list_screen.dart';
+import '../../reports/presentation/confirmed_reports_screen.dart';
 
 class CitizenHomeScreen extends StatefulWidget {
   CitizenHomeScreen({
@@ -34,6 +35,15 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
       appBar: AppBar(
         title: Text(titles[_selectedIndex]),
         actions: [
+          IconButton(
+            tooltip: 'Đã xác nhận',
+            icon: const Icon(Icons.bookmark_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ConfirmedReportsScreen(),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: context.l10n.profileTitle,
             onPressed: () =>

@@ -39,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc(addFilters = false)
 @Import(ApiExceptionHandler.class)
 class FileControllerTest {
+    @MockBean private com.smartcity.reports.files.application.FileAccessService fileAccess;
 
     @Autowired
     private MockMvc mockMvc;

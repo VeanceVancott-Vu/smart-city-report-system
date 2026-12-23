@@ -474,8 +474,8 @@ class ReportServiceTest {
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
 
         assertThatThrownBy(() -> reportService.upvoteReport(reportId, user(UserRole.CITIZEN)))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Only submitted reports can be upvoted");
+                .isInstanceOf(com.smartcity.reports.common.WorkflowConflictException.class)
+                .hasMessageContaining("Report is no longer open");
     }
 
     @Test
@@ -487,21 +487,21 @@ class ReportServiceTest {
         when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
 
         assertThatThrownBy(() -> reportService.upvoteReport(reportId, user(UserRole.CITIZEN)))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Only submitted reports can be upvoted");
+                .isInstanceOf(com.smartcity.reports.common.WorkflowConflictException.class)
+                .hasMessageContaining("Report is no longer open");
     }
 
     @Test
-    void upvoteReportRejectsInProgressReport() {
-        UUID reportId = UUID.randomUUID();
-        Report report = reportFor(user(UserRole.CITIZEN));
-        report.markInProgress();
-
-        when(reportRepository.findById(reportId)).thenReturn(Optional.of(report));
-
-        assertThatThrownBy(() -> reportService.upvoteReport(reportId, user(UserRole.CITIZEN)))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Only submitted reports can be upvoted");
+    void upvoteReportAcceptsInProgressIdempotently() {
+        var voter=user(UserRole.CITIZEN);var report=reportFor(user(UserRole.CITIZEN));report.setId(UUID.randomUUID());report.markInProgress();
+        when(reportRepository.findById(report.getId())).thenReturn(Optional.of(report));
+        when(reportUpvoteRepository.insertIfAbsent(report.getId(),voter.getId())).thenReturn(1,0);
+        when(reportUpvoteRepository.countByReport_Id(report.getId())).thenReturn(1L);
+        long revision=report.getPriorityRevision();
+        assertThat(reportService.upvoteReport(report.getId(),voter).hasUpvoted()).isTrue();
+        assertThat(reportService.upvoteReport(report.getId(),voter).upvoteCount()).isEqualTo(1);
+        assertThat(report.getPriorityRevision()).isEqualTo(revision+1);
+        assertThat(report.getStatus()).isEqualTo(ReportStatus.IN_PROGRESS);
     }
 
     @Test

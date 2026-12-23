@@ -72,7 +72,8 @@ public class ReportMapper {
     }
     private boolean canUpvote(Report report, User viewer) {
         return viewer != null && viewer.getRole() == com.smartcity.reports.user.domain.UserRole.CITIZEN
-            && !isMine(report, viewer) && report.getStatus() == com.smartcity.reports.report.domain.ReportStatus.SUBMITTED;
+            && !isMine(report, viewer) && (report.getStatus() == com.smartcity.reports.report.domain.ReportStatus.SUBMITTED
+                || report.getStatus() == com.smartcity.reports.report.domain.ReportStatus.IN_PROGRESS);
     }
     ReportMapPinResponse toMapPinResponse(Report report) { return toMapPinResponse(report, null); }
     ReportMapPinResponse toMapPinResponse(Report report, User viewer) {
@@ -85,7 +86,7 @@ public class ReportMapper {
                 report.getLongitude(),
                 report.getUpvoteCount(),
                 report.getPriorityScore(),
-                maySeeCreator(report, viewer) ? report.getCreatedBy().getId() : null,
+                viewer != null && viewer.getRole() != com.smartcity.reports.user.domain.UserRole.CITIZEN && maySeeCreator(report, viewer) ? report.getCreatedBy().getId() : null,
                 isMine(report, viewer), canUpvote(report, viewer), report.getPriorityCalculationStatus(), report.getPriorityRevision()
         );
     }

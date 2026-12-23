@@ -47,6 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc(addFilters = false)
 @Import(ApiExceptionHandler.class)
 class ReportControllerTest {
+    @MockBean private com.smartcity.reports.report.application.PublicReportService publicReports;
 
     @Autowired
     private MockMvc mockMvc;
@@ -187,6 +188,7 @@ class ReportControllerTest {
     void getReportReturnsReport() throws Exception {
         UUID reportId = UUID.randomUUID();
         User citizen = user(UserRole.CITIZEN);
+        when(publicReports.get(eq(reportId), nullable(User.class))).thenReturn(java.util.Map.of("isMine",true));
         when(reportService.getReport(eq(reportId), nullable(User.class))).thenReturn(response(reportId, citizen));
 
         mockMvc.perform(get("/api/reports/{id}", reportId)

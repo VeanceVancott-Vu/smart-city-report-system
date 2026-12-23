@@ -34,7 +34,11 @@ class ReportPrivacyTest {
   when(repo.findSubmittedWithinBounds(anyDouble(),anyDouble(),anyDouble(),anyDouble())).thenReturn(List.of(report));
   when(repo.findWithinBounds(anyDouble(),anyDouble(),anyDouble(),anyDouble())).thenReturn(List.of(report));
   var service=new ReportService(repo,mock(ReportUpvoteRepository.class),new ReportMapper(),mock(FileReferenceCleanupService.class));
-  var mvc=MockMvcBuilders.standaloneSetup(new ReportController(service,mock(PriorityHistoryService.class)))
+  var controller=new ReportController(service,mock(PriorityHistoryService.class));
+  var publicReports=mock(PublicReportService.class);
+  when(publicReports.get(report.getId(),viewer)).thenReturn(Map.of("id",report.getId(),"isMine",role.equals("OWNER")));
+  org.springframework.test.util.ReflectionTestUtils.setField(controller,"publicReports",publicReports);
+  var mvc=MockMvcBuilders.standaloneSetup(controller)
    .setCustomArgumentResolvers(new HandlerMethodArgumentResolver(){
     public boolean supportsParameter(MethodParameter p){return p.getParameterType()==User.class;}
     public Object resolveArgument(MethodParameter p,ModelAndViewContainer m,NativeWebRequest w,WebDataBinderFactory f){return viewer;}
@@ -43,7 +47,7 @@ class ReportPrivacyTest {
   var detail=mvc.perform(get("/api/reports/"+report.getId())).andExpect(status().isOk());
   var list=mvc.perform(get("/api/reports")).andExpect(status().isOk());
   var map=mvc.perform(get("/api/reports/map?minLat=0&minLng=100&maxLat=20&maxLng=120")).andExpect(status().isOk());
-  if(visible){detail.andExpect(jsonPath("$.createdBy.id").value(owner.getId().toString()));list.andExpect(jsonPath("$.reports[0].createdBy.id").value(owner.getId().toString()));map.andExpect(jsonPath("$[0].creatorId").value(owner.getId().toString()));}
+  if(visible){detail.andExpect(jsonPath("$.createdBy.id").value(owner.getId().toString()));list.andExpect(jsonPath("$.reports[0].createdBy.id").value(owner.getId().toString()));if(role.equals("OVERSEER"))map.andExpect(jsonPath("$[0].creatorId").value(owner.getId().toString()));else map.andExpect(jsonPath("$[0].creatorId").doesNotExist());}
   else {detail.andExpect(jsonPath("$.createdBy").doesNotExist());list.andExpect(jsonPath("$.reports[0].createdBy").doesNotExist());map.andExpect(jsonPath("$[0].creatorId").doesNotExist());}
   detail.andExpect(jsonPath("$.isMine").value(role.equals("OWNER")));
   assertThat(report.getCreatedBy()).isSameAs(owner);

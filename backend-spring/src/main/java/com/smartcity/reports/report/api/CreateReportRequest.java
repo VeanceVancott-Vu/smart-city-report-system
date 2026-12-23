@@ -41,8 +41,14 @@ public record CreateReportRequest(
         )
         String beforePhotoUrl,
 
-        Boolean anonymous
+        Boolean anonymous,
+        java.util.UUID checkId,
+        java.util.UUID requestKey
 ) {
+    public CreateReportRequest(String title,String description,IssueCategory category,Double latitude,Double longitude,
+            String addressText,String beforePhotoUrl,Boolean anonymous){
+        this(title,description,category,latitude,longitude,addressText,beforePhotoUrl,anonymous,null,null);
+    }
     public boolean isAnonymous() {
         return Boolean.TRUE.equals(anonymous);
     }
