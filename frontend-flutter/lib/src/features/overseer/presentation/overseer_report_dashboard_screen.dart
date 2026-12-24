@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../core/files/uploaded_photo_view.dart';
 import '../../../core/localization/app_localizations_extension.dart';
 import '../../../core/localization/domain_localizations.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/search/text_search_query.dart';
 import '../../reports/data/report_api_service.dart';
 import '../../reports/domain/report.dart';
+
+enum _ReportSort { newest, oldest, priority }
 
 class OverseerReportDashboardScreen extends StatefulWidget {
   const OverseerReportDashboardScreen({
@@ -22,11 +26,22 @@ class OverseerReportDashboardScreen extends StatefulWidget {
 
 class OverseerReportDashboardScreenState
     extends State<OverseerReportDashboardScreen> {
+  static final _categorySearchNames = <ReportCategory, List<String>>{
+    for (final category in ReportCategory.values)
+      category: [
+        for (final locale in AppLocalizations.supportedLocales)
+          category.labelFor(lookupAppLocalizations(locale)),
+      ],
+  };
   final Set<String> _selectedReportIds = <String>{};
+  final TextEditingController _searchController = TextEditingController();
   late Future<List<Report>> _reportsFuture;
   late final ScrollController _scrollController;
   bool _showHeader = true;
   bool _includeCancelled = false;
+  ReportCategory? _selectedCategory;
+  String _searchQuery = '';
+  _ReportSort _sortBy = _ReportSort.newest;
   double _lastOffset = 0;
 
   @override
@@ -39,6 +54,7 @@ class OverseerReportDashboardScreenState
 
   @override
   void dispose() {
+    _searchController.dispose();
     _scrollController.removeListener(_scrollListener);
     _scrollController.dispose();
     super.dispose();
@@ -102,42 +118,179 @@ class OverseerReportDashboardScreenState
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: const Color(0xFFF4F7F6),
-      child: FutureBuilder<List<Report>>(
-        future: _reportsFuture,
-        builder: (context, snapshot) {
-          final reports = (snapshot.data ?? const <Report>[])
-              .where(
-                (r) => _includeCancelled || r.status != ReportStatus.cancelled,
-              )
-              .toList();
-          return Column(
-            children: [
-              AnimatedAlign(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeInOut,
-                alignment: Alignment.topCenter,
-                heightFactor: _showHeader ? 1.0 : 0.0,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 200),
-                  opacity: _showHeader ? 1.0 : 0.0,
-                  child: ClipRect(
-                    child: _DashboardHeader(
-                      totalReports: reports.length,
-                      selectedCount: _selectedReportIds.length,
-                      onCreateTask: _selectedReportIds.isEmpty
-                          ? null
-                          : _createTaskFromSelection,
-                    ),
-                  ),
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _searchQuery = '';
+      _selectedCategory = null;
+      _includeCancelled = false;
+    });
+  }
+
+  List<Report> _filterReports(List<Report> reports) {
+    final query = TextSearchQuery(_searchQuery);
+    final filtered = reports.where((report) {
+      if (!_includeCancelled && report.status == ReportStatus.cancelled) {
+        return false;
+      }
+      if (_selectedCategory != null && report.category != _selectedCategory) {
+        return false;
+      }
+      return query.matches([
+        report.title,
+        report.description,
+        report.addressText ?? '',
+        report.category.label,
+        ..._categorySearchNames[report.category]!,
+      ]);
+    }).toList();
+    filtered.sort((a, b) {
+      if (_sortBy == _ReportSort.priority) {
+        final priorityOrder = b.priorityScore.compareTo(a.priorityScore);
+        if (priorityOrder != 0) return priorityOrder;
+      }
+      final dateOrder = _sortBy == _ReportSort.oldest
+          ? a.createdAt.compareTo(b.createdAt)
+          : b.createdAt.compareTo(a.createdAt);
+      return dateOrder != 0 ? dateOrder : a.id.compareTo(b.id);
+    });
+    return filtered;
+  }
+
+  Widget _buildFilters(BuildContext context) {
+    final search = TextField(
+      controller: _searchController,
+      decoration: InputDecoration(
+        hintText: context.l10n.overseerReportsSearchHint,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _searchQuery.isEmpty
+            ? null
+            : IconButton(
+                tooltip: context.l10n.commonClearSearch,
+                icon: const Icon(Icons.clear),
+                onPressed: () => setState(() {
+                  _searchController.clear();
+                  _searchQuery = '';
+                }),
+              ),
+        border: const OutlineInputBorder(),
+        filled: true,
+        fillColor: Colors.white,
+      ),
+      onChanged: (value) => setState(() => _searchQuery = value),
+    );
+    final category = InputDecorator(
+      decoration: InputDecoration(
+        labelText: context.l10n.commonCategory,
+        border: const OutlineInputBorder(),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<ReportCategory>(
+          key: const ValueKey('overseer-report-category'),
+          value: _selectedCategory,
+          isExpanded: true,
+          items: [
+            DropdownMenuItem(
+              value: null,
+              child: Text(
+                context.l10n.mapAllCategories,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            for (final category in ReportCategory.values)
+              DropdownMenuItem(
+                value: category,
+                child: Text(
+                  category.localizedLabel(context),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
+          ],
+          onChanged: (value) => setState(() => _selectedCategory = value),
+        ),
+      ),
+    );
+    final sort = InputDecorator(
+      decoration: InputDecoration(
+        labelText: context.l10n.reportsSortTooltip,
+        border: const OutlineInputBorder(),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<_ReportSort>(
+          key: const ValueKey('overseer-report-sort'),
+          value: _sortBy,
+          isExpanded: true,
+          items: [
+            DropdownMenuItem(
+              value: _ReportSort.newest,
+              child: Text(
+                context.l10n.reportsSortNewest,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            DropdownMenuItem(
+              value: _ReportSort.oldest,
+              child: Text(
+                context.l10n.reportsSortOldest,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            DropdownMenuItem(
+              value: _ReportSort.priority,
+              child: Text(
+                context.l10n.reportsSortPriority,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+          onChanged: (value) {
+            if (value != null) setState(() => _sortBy = value);
+          },
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Column(
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= 760) {
+                return Row(
+                  children: [
+                    Expanded(child: search),
+                    const SizedBox(width: 12),
+                    SizedBox(width: 220, child: category),
+                    const SizedBox(width: 12),
+                    SizedBox(width: 210, child: sort),
+                  ],
+                );
+              }
+              return Column(
+                children: [
+                  search,
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(child: category),
+                      const SizedBox(width: 12),
+                      Expanded(child: sort),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(ReportStatus.cancelled.localizedLabel(context)),
                     Switch(
@@ -147,69 +300,126 @@ class OverseerReportDashboardScreenState
                     ),
                   ],
                 ),
-              ),
-              Expanded(
-                child: Builder(
-                  builder: (context) {
-                    if (snapshot.connectionState != ConnectionState.done) {
-                      return const _DashboardLoading();
-                    }
-                    if (snapshot.hasError) {
-                      return _ErrorState(
-                        message: context.l10n.reportsLoadFailed,
-                        onRetry: reload,
-                      );
-                    }
-                    if (reports.isEmpty) {
-                      return _EmptyState(
-                        icon: Icons.inbox_outlined,
-                        title: context.l10n.reportsEmpty,
-                        onRefresh: reload,
-                      );
-                    }
-                    return RefreshIndicator(
-                      onRefresh: reload,
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final columns = constraints.maxWidth >= 1180
-                              ? 3
-                              : constraints.maxWidth >= 760
-                              ? 2
-                              : 1;
-                          return GridView.builder(
-                            controller: _scrollController,
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 112),
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: columns,
-                                  crossAxisSpacing: 14,
-                                  mainAxisSpacing: 14,
-                                  childAspectRatio: columns == 1
-                                      ? 1.35
-                                      : (columns == 2 ? 1.0 : 0.85),
-                                ),
-                            itemCount: reports.length,
-                            itemBuilder: (context, index) {
-                              final report = reports[index];
-                              return _ReportTile(
-                                report: report,
-                                selected: _selectedReportIds.contains(
-                                  report.id,
-                                ),
-                                onSelected: (selected) =>
-                                    _toggleSelection(report.id, selected),
-                                onOpen: () => _openReport(report.id),
-                              );
-                            },
-                          );
-                        },
+                if (_searchQuery.isNotEmpty ||
+                    _selectedCategory != null ||
+                    _includeCancelled)
+                  TextButton(
+                    onPressed: _clearFilters,
+                    child: Text(context.l10n.commonClearFilters),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFFF4F7F6),
+      child: FutureBuilder<List<Report>>(
+        future: _reportsFuture,
+        builder: (context, snapshot) {
+          final reports = _filterReports(snapshot.data ?? const <Report>[]);
+          return LayoutBuilder(
+            builder: (context, layout) => Column(
+              children: [
+                if (layout.maxHeight >= 560)
+                  AnimatedAlign(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    alignment: Alignment.topCenter,
+                    heightFactor: _showHeader ? 1.0 : 0.0,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 200),
+                      opacity: _showHeader ? 1.0 : 0.0,
+                      child: ClipRect(
+                        child: _DashboardHeader(
+                          totalReports: reports.length,
+                          selectedCount: _selectedReportIds.length,
+                          onCreateTask: _selectedReportIds.isEmpty
+                              ? null
+                              : _createTaskFromSelection,
+                        ),
                       ),
-                    );
-                  },
+                    ),
+                  ),
+                _buildFilters(context),
+                Expanded(
+                  child: Builder(
+                    builder: (context) {
+                      if (snapshot.connectionState != ConnectionState.done) {
+                        return const _DashboardLoading();
+                      }
+                      if (snapshot.hasError) {
+                        return _ErrorState(
+                          message: context.l10n.reportsLoadFailed,
+                          onRetry: reload,
+                        );
+                      }
+                      if (reports.isEmpty) {
+                        return _EmptyState(
+                          icon: Icons.inbox_outlined,
+                          title:
+                              _searchQuery.trim().isNotEmpty ||
+                                  _selectedCategory != null
+                              ? context.l10n.reportsNoMatches
+                              : context.l10n.reportsEmpty,
+                          onRefresh: reload,
+                        );
+                      }
+                      return RefreshIndicator(
+                        onRefresh: reload,
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final columns = constraints.maxWidth >= 1180
+                                ? 3
+                                : constraints.maxWidth >= 760
+                                ? 2
+                                : 1;
+                            return GridView.builder(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(
+                                20,
+                                18,
+                                20,
+                                112,
+                              ),
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: columns,
+                                    crossAxisSpacing: 14,
+                                    mainAxisSpacing: 14,
+                                    mainAxisExtent: columns == 1 ? 340 : null,
+                                    childAspectRatio: columns == 1
+                                        ? 1.35
+                                        : (columns == 2 ? 1.0 : 0.85),
+                                  ),
+                              itemCount: reports.length,
+                              itemBuilder: (context, index) {
+                                final report = reports[index];
+                                return _ReportTile(
+                                  report: report,
+                                  selected: _selectedReportIds.contains(
+                                    report.id,
+                                  ),
+                                  onSelected: (selected) =>
+                                      _toggleSelection(report.id, selected),
+                                  onOpen: () => _openReport(report.id),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),

@@ -85,5 +85,6 @@ class _FakeGeocodingService implements GeocodingService {
   Future<List<PlaceSearchResult>> searchPlaces({
     required String query,
     required String languageCode,
+    PlaceSearchLocation? near,
   }) async => const <PlaceSearchResult>[];
 }

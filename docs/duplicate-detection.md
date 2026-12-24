@@ -24,6 +24,55 @@ FastAPI dùng riêng `AI_DUPLICATE_API_URL` (Chat Completions URL), `AI_DUPLICAT
 `AI_DUPLICATE_API_KEY`. Không tái sử dụng hoặc sửa prompt before/after.
 Các giá trị trên là cấu hình thử nghiệm, chưa chứng minh độ chính xác, chi phí hoặc hiệu năng.
 
+### Bật trên máy local
+
+Trong `.env` ở thư mục gốc, đặt `AI_DUPLICATE_ENABLED=true` và điền
+`AI_DUPLICATE_API_URL`, `AI_DUPLICATE_MODEL`, `AI_DUPLICATE_API_KEY`.
+Có thể dùng cùng provider/model/key đã cấu hình cho `AI_VISION_*`, nhưng cần
+điền rõ các biến `AI_DUPLICATE_*`; hai chức năng không tự lấy cấu hình của nhau.
+Không đưa key thật vào `.env.example` hoặc Git.
+
+Khởi động lại cả hai dịch vụ sau khi sửa `.env`:
+
+```powershell
+# Terminal 1, từ thư mục gốc
+cd ai-service-fastapi
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --env-file ../.env
+
+# Terminal 2, từ thư mục gốc
+mvn -f backend-spring/pom.xml spring-boot:run "-Dspring-boot.run.profiles=local"
+```
+
+Đăng nhập Citizen rồi gọi `GET /api/reports/duplicate-capabilities` với Bearer
+token; kết quả phải là `{"enabled":true}`. Đây chỉ xác nhận cờ bật, chưa chứng
+minh provider trả kết quả thành công.
+
+Trên Flutter, tạo phản ánh mới gần một phản ánh còn `SUBMITTED` hoặc
+`IN_PROGRESS` rồi bấm **Gửi**. Hệ thống chỉ kiểm tra nghi trùng lúc gửi, không
+kiểm tra ngay khi chọn ảnh. Nếu có gợi ý, Citizen chọn **Tôi cũng thấy** hoặc
+**Đây là sự cố khác**. Nếu provider lỗi/thiếu bằng chứng, giao diện hiển thị
+thông báo tương ứng và cho phép tiếp tục tạo mới. Nếu cờ tắt, giao diện bỏ qua
+kiểm tra và không hiện hộp thoại nghi trùng. Chức năng này đối chiếu văn bản,
+không so sánh ảnh Citizen tải lên.
+
+Kiểm thử liên quan (từ thư mục gốc):
+
+```powershell
+cd ai-service-fastapi
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider tests/test_duplicate_review.py
+cd ..
+mvn -f backend-spring/pom.xml "-Dtest=DuplicateClientTest" test
+```
+
+Kiểm tra local ngày 24/12/2026: 10 bài FastAPI và 2 bài Java client đạt.
+Sau khi khởi động lại, capability trả `enabled=true`; gọi model thật qua
+FastAPI trả `MATCHES` cho ví dụ cùng ổ gà và `NO_MATCH` cho ví dụ ổ gà khác.
+Gọi `POST /api/reports/duplicate-checks` qua Spring với tài khoản Citizen
+và ảnh trước đã có của tài khoản trả HTTP 200, `MATCHES`, 2 gợi ý.
+Lần kiểm tra này tạo phiên kiểm tra nghi trùng, không tạo Report/Task hoặc
+thêm upvote. Các mẫu thử trên chưa chứng minh độ chính xác tổng thể của model
+và chưa thay thế kiểm tra thao tác trên trình duyệt/điện thoại.
+
 Để tắt, đặt `AI_DUPLICATE_ENABLED=false` rồi khởi động lại Spring. Không cần xóa schema/audit.
 Flutter đọc capability khi gửi; không cần feature flag build riêng. Quyền ảnh, public DTO,
 confirmation và membership revision vẫn có hiệu lực khi nghi trùng tắt.

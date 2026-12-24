@@ -402,6 +402,29 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mapPickerSearchHint => 'Tìm địa chỉ hoặc địa điểm…';
 
   @override
+  String get mapPickerNoAddressResults =>
+      'Không tìm thấy địa chỉ. Hãy thêm phường hoặc thành phố, hoặc ghim vị trí trên bản đồ.';
+
+  @override
+  String get mapPickerSearchFailed =>
+      'Không thể tìm địa chỉ. Kiểm tra kết nối và thử lại, hoặc ghim vị trí trên bản đồ.';
+
+  @override
+  String get mapPickerAddressAccuracyHint =>
+      'Kiểm tra ghim đúng vị trí nhà thực tế. Dữ liệu bản đồ có thể chỉ xác định được tên đường.';
+
+  @override
+  String get mapPickerReportAddressLabel => 'Địa chỉ báo cáo (gồm số nhà)';
+
+  @override
+  String get mapPickerApproximateResult => 'Vị trí gần đúng trên tuyến đường';
+
+  @override
+  String mapPickerHouseNumberUnlocated(String houseNumber) {
+    return 'Chưa tìm được tọa độ nhà $houseNumber. Ghim đang ở vị trí gần đúng trên đường; hãy chỉnh đến đúng nhà. Số nhà vẫn được giữ trong địa chỉ báo cáo.';
+  }
+
+  @override
   String get mapActiveReportsHeader => 'BÁO CÁO ĐANG HOẠT ĐỘNG';
 
   @override
@@ -1404,6 +1427,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportsSearchHint => 'Tìm kiếm báo cáo';
+
+  @override
+  String get overseerReportsSearchHint =>
+      'Tìm theo tên báo cáo, tên sự cố hoặc địa chỉ…';
 
   @override
   String get reportsSortTooltip => 'Sắp xếp báo cáo';

@@ -812,6 +812,42 @@ abstract class AppLocalizations {
   /// **'Search address or place…'**
   String get mapPickerSearchHint;
 
+  /// No description provided for @mapPickerNoAddressResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No address found. Add the ward or city, or pin the location on the map.'**
+  String get mapPickerNoAddressResults;
+
+  /// No description provided for @mapPickerSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to search addresses. Check your connection and try again, or pin the location on the map.'**
+  String get mapPickerSearchFailed;
+
+  /// No description provided for @mapPickerAddressAccuracyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the pin matches the actual house location. Map data may only identify the street.'**
+  String get mapPickerAddressAccuracyHint;
+
+  /// No description provided for @mapPickerReportAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Report address (including house number)'**
+  String get mapPickerReportAddressLabel;
+
+  /// No description provided for @mapPickerApproximateResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate street location'**
+  String get mapPickerApproximateResult;
+
+  /// No description provided for @mapPickerHouseNumberUnlocated.
+  ///
+  /// In en, this message translates to:
+  /// **'House {houseNumber} was not located. The pin is approximate on the street; move it to the actual house. Your house number will be kept in the report address.'**
+  String mapPickerHouseNumberUnlocated(String houseNumber);
+
   /// No description provided for @mapActiveReportsHeader.
   ///
   /// In en, this message translates to:
@@ -2629,6 +2665,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search reports'**
   String get reportsSearchHint;
+
+  /// No description provided for @overseerReportsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by report title, issue type or address…'**
+  String get overseerReportsSearchHint;
 
   /// No description provided for @reportsSortTooltip.
   ///

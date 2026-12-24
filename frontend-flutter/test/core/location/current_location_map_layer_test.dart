@@ -7,6 +7,55 @@ import 'package:smart_city_report_frontend/l10n/app_localizations.dart';
 import 'package:smart_city_report_frontend/src/core/location/current_location_map_layer.dart';
 
 void main() {
+  testWidgets(
+    'GPS still tracks without replacing a manually selected location',
+    (tester) async {
+      final mapController = MapController();
+      const selectedLocation = LatLng(16.054, 108.202);
+      final position = Position(
+        longitude: 108.2022,
+        latitude: 16.0544,
+        timestamp: DateTime(2026),
+        accuracy: 4,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      );
+      LatLng? trackedLocation;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: FlutterMap(
+            mapController: mapController,
+            options: const MapOptions(
+              initialCenter: selectedLocation,
+              initialZoom: 17,
+            ),
+            children: [
+              CurrentLocationMapLayer(
+                mapController: mapController,
+                centerOnFirstFix: false,
+                onLocationChanged: (location) => trackedLocation = location,
+                requestPermission: () async => true,
+                positionStream: () => Stream<Position>.value(position),
+                headingStream: const Stream<double?>.empty(),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(trackedLocation, const LatLng(16.0544, 108.2022));
+      expect(mapController.camera.center, selectedLocation);
+      expect(mapController.camera.zoom, 17);
+      expect(find.byKey(const Key('currentLocationMarker')), findsOneWidget);
+    },
+  );
+
   testWidgets('shows direction and centers the map on the first location', (
     tester,
   ) async {

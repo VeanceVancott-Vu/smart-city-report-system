@@ -405,6 +405,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapPickerSearchHint => 'Search address or place…';
 
   @override
+  String get mapPickerNoAddressResults =>
+      'No address found. Add the ward or city, or pin the location on the map.';
+
+  @override
+  String get mapPickerSearchFailed =>
+      'Unable to search addresses. Check your connection and try again, or pin the location on the map.';
+
+  @override
+  String get mapPickerAddressAccuracyHint =>
+      'Check the pin matches the actual house location. Map data may only identify the street.';
+
+  @override
+  String get mapPickerReportAddressLabel =>
+      'Report address (including house number)';
+
+  @override
+  String get mapPickerApproximateResult => 'Approximate street location';
+
+  @override
+  String mapPickerHouseNumberUnlocated(String houseNumber) {
+    return 'House $houseNumber was not located. The pin is approximate on the street; move it to the actual house. Your house number will be kept in the report address.';
+  }
+
+  @override
   String get mapActiveReportsHeader => 'ACTIVE REPORTS';
 
   @override
@@ -1417,6 +1441,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsSearchHint => 'Search reports';
+
+  @override
+  String get overseerReportsSearchHint =>
+      'Search by report title, issue type or address…';
 
   @override
   String get reportsSortTooltip => 'Sort reports';

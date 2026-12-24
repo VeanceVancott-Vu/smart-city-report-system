@@ -5,8 +5,54 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:smart_city_report_frontend/src/features/auth/data/token_storage.dart';
 import 'package:smart_city_report_frontend/src/features/reports/data/report_api_service.dart';
+import 'package:smart_city_report_frontend/src/features/reports/domain/report.dart';
 
 void main() {
+  test(
+    'create and reload preserve the house number in the address contract',
+    () async {
+      const address = '08 Vùng Trung 16, Phường Ngũ Hành Sơn, Đà Nẵng';
+      const reportId = '11111111-1111-1111-1111-111111111111';
+      Map<String, dynamic>? saved;
+      final service = BackendReportApiService(
+        tokenStorage: _MemoryTokenStorage(),
+        client: MockClient((request) async {
+          if (request.method == 'POST') {
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            expect(body['addressText'], address);
+            saved = {
+              ...body,
+              'id': reportId,
+              'status': 'SUBMITTED',
+              'createdAt': '2026-12-24T08:00:00Z',
+              'updatedAt': '2026-12-24T08:00:00Z',
+            };
+          }
+          return http.Response(
+            jsonEncode(saved),
+            200,
+            headers: const {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
+      final report = await service.createReport(
+        const ReportDraft(
+          title: 'Broken lamp',
+          description: 'Lamp does not work',
+          category: ReportCategory.streetLight,
+          latitude: 15.9856,
+          longitude: 108.2614,
+          addressText: address,
+          beforePhotoUrl: null,
+          anonymous: true,
+        ),
+      );
+      expect(report.addressText, address);
+      final reloaded = await service.fetchReport(reportId);
+      expect(reloaded.addressText, address);
+    },
+  );
+
   test(
     'refreshes the report after a successful upload acknowledgment',
     () async {

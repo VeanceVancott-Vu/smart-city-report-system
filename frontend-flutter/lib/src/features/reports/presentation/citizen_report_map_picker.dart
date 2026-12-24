@@ -42,7 +42,13 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
   LatLng? _pinnedLocation;
   LatLng? _currentDeviceLocation;
   String _addressText = '';
+  final _reportAddressController = TextEditingController();
+  bool _keepEnteredAddress = false;
+  String? _unresolvedHouseNumber;
   bool _isGeocoding = false;
+  bool _hasChosenLocation = false;
+  int _locationRevision = 0;
+  int _pinsRevision = 0;
 
   List<ReportMapPin> _pins = const <ReportMapPin>[];
   double _minLat = 15.95;
@@ -54,7 +60,10 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
   final FocusNode _searchFocusNode = FocusNode();
   List<PlaceSearchResult> _addressSuggestions = [];
   bool _isSearchingAddress = false;
-  Timer? _searchDebounceTimer;
+  int _searchRevision = 0;
+  bool _hasSearchedAddress = false;
+  bool _addressSearchFailed = false;
+  Timer? _mapIdleTimer;
 
   // Tính năng bổ sung: radar quét sự cố gần đó (Local Insight Lookup)
   bool _radarActive = false;
@@ -65,10 +74,24 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
   void initState() {
     super.initState();
     _mapController = MapController();
-    _geocodingService = widget.geocodingService ?? NominatimGeocodingService();
     _pinnedLocation = widget.initialLocation ?? const LatLng(16.0544, 108.2022);
-    _addressText = widget.initialAddress ?? '';
+    final center = _pinnedLocation!;
+    _geocodingService =
+        widget.geocodingService ??
+        NominatimGeocodingService(
+          countryCodes: const ['vn'],
+          preferredBounds: PlaceSearchBounds(
+            west: (center.longitude - 0.25).clamp(-180.0, 180.0),
+            south: (center.latitude - 0.25).clamp(-90.0, 90.0),
+            east: (center.longitude + 0.25).clamp(-180.0, 180.0),
+            north: (center.latitude + 0.25).clamp(-90.0, 90.0),
+          ),
+        );
+    _hasChosenLocation = widget.initialLocation != null;
+    _setAddress(widget.initialAddress ?? '');
+    _keepEnteredAddress = PlaceSearchResult.houseNumberIn(_addressText) != null;
     _searchController.text = _addressText;
+    _searchFocusNode.addListener(_onSearchFocusChanged);
 
     _pulseController = AnimationController(
       vsync: this,
@@ -81,14 +104,27 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
 
   @override
   void dispose() {
-    _searchDebounceTimer?.cancel();
+    _mapIdleTimer?.cancel();
+    _searchFocusNode.removeListener(_onSearchFocusChanged);
     _searchController.dispose();
+    _reportAddressController.dispose();
     _searchFocusNode.dispose();
     _pulseController.dispose();
+    _mapController.dispose();
     super.dispose();
   }
 
+  void _onSearchFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _setAddress(String address) {
+    _addressText = address;
+    _reportAddressController.text = address;
+  }
+
   Future<void> _loadNearbyPins() async {
+    final revision = ++_pinsRevision;
     try {
       final pins = await widget.reportApiService.fetchMapPins(
         minLat: _minLat,
@@ -96,7 +132,7 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
         maxLat: _maxLat,
         maxLng: _maxLng,
       );
-      if (mounted) {
+      if (mounted && revision == _pinsRevision) {
         setState(() {
           _pins = pins;
           _checkNearbyDuplicates();
@@ -125,50 +161,85 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
   }
 
   void _onSearchQueryChanged(String query) {
-    _searchDebounceTimer?.cancel();
-    if (query.trim().isEmpty) {
-      setState(() {
-        _addressSuggestions = [];
-        _isSearchingAddress = false;
-      });
-      return;
-    }
-
     setState(() {
+      _searchRevision++;
       _addressSuggestions = [];
+      _isSearchingAddress = false;
+      _hasSearchedAddress = false;
+      _addressSearchFailed = false;
     });
-
-    _searchDebounceTimer = Timer(
-      const Duration(milliseconds: 350),
-      () => _searchAddresses(query),
-    );
   }
 
-  Future<void> _searchAddresses(String query) async {
-    final trimmedQuery = query.trim();
-    if (trimmedQuery.isEmpty) return;
+  Future<void> _searchAddresses([String? query]) async {
+    final trimmedQuery = (query ?? _searchController.text).trim();
+    if (trimmedQuery.isEmpty || _isSearchingAddress) return;
+    final revision = ++_searchRevision;
 
     setState(() {
       _isSearchingAddress = true;
+      _hasSearchedAddress = true;
+      _addressSearchFailed = false;
+      _addressSuggestions = [];
     });
 
     try {
       final suggestions = await _geocodingService.searchPlaces(
         query: trimmedQuery,
         languageCode: Localizations.localeOf(context).languageCode,
+        near: _pinnedLocation == null
+            ? null
+            : PlaceSearchLocation(
+                latitude: _pinnedLocation!.latitude,
+                longitude: _pinnedLocation!.longitude,
+              ),
       );
-      if (!mounted || _searchController.text.trim() != trimmedQuery) return;
-      setState(() => _addressSuggestions = suggestions);
+      if (!mounted || revision != _searchRevision) return;
+      final matches = suggestions
+          .map((place) => place.forQuery(trimmedQuery))
+          .toList();
+      if (matches.length == 1) {
+        _selectSearchResult(matches.single);
+        return;
+      }
+      setState(() => _addressSuggestions = matches);
     } catch (_) {
-      // Keep the map picker usable when place search is unavailable.
+      if (mounted && revision == _searchRevision) {
+        setState(() => _addressSearchFailed = true);
+      }
     } finally {
-      if (mounted && _searchController.text.trim() == trimmedQuery) {
+      if (mounted && revision == _searchRevision) {
         setState(() => _isSearchingAddress = false);
       }
     }
   }
 
+  void _selectSearchResult(PlaceSearchResult result) {
+    _mapIdleTimer?.cancel();
+    _searchRevision++;
+    _locationRevision++;
+    final location = LatLng(result.latitude, result.longitude);
+    setState(() {
+      _hasChosenLocation = true;
+      _pinnedLocation = location;
+      _setAddress(result.addressForReport);
+      _keepEnteredAddress = result.requestedHouseNumber != null;
+      _unresolvedHouseNumber = result.requiresPrecisePin
+          ? result.requestedHouseNumber
+          : null;
+      _searchController.text = _addressText;
+      _addressSuggestions = [];
+      _hasSearchedAddress = false;
+      _isSearchingAddress = false;
+      _isGeocoding = false;
+    });
+    _searchFocusNode.unfocus();
+    _mapController.move(location, 18.0);
+    _checkNearbyDuplicates();
+    unawaited(_loadNearbyPins());
+  }
+
   Future<void> _fetchAddressFromCoordinates(LatLng coordinates) async {
+    final revision = ++_locationRevision;
     setState(() {
       _isGeocoding = true;
     });
@@ -179,18 +250,48 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
         longitude: coordinates.longitude,
         languageCode: Localizations.localeOf(context).languageCode,
       );
-      if (!mounted) return;
-      final displayName =
-          place?.displayName ?? context.l10n.mapSelectedLocation;
+      if (!mounted || revision != _locationRevision) return;
+      final displayName = place?.displayName ?? _coordinateAddress(coordinates);
       setState(() {
-        _addressText = displayName;
-        _searchController.text = displayName;
+        if (!_keepEnteredAddress) _setAddress(displayName);
       });
     } catch (_) {
-      // Preserve the previous address if reverse geocoding fails.
+      if (mounted && revision == _locationRevision) {
+        setState(() {
+          if (!_keepEnteredAddress) {
+            _setAddress(_coordinateAddress(coordinates));
+          }
+        });
+      }
     } finally {
-      if (mounted) setState(() => _isGeocoding = false);
+      if (mounted && revision == _locationRevision) {
+        setState(() => _isGeocoding = false);
+      }
     }
+  }
+
+  String _coordinateAddress(LatLng coordinates) =>
+      context.l10n.mapSelectedLocationCoordinates(
+        coordinates.latitude.toStringAsFixed(6),
+        coordinates.longitude.toStringAsFixed(6),
+      );
+
+  void _pinCoordinates(LatLng coordinates) {
+    _mapIdleTimer?.cancel();
+    _searchRevision++;
+    _locationRevision++;
+    setState(() {
+      _hasChosenLocation = true;
+      _pinnedLocation = coordinates;
+      if (!_keepEnteredAddress) _setAddress('');
+      _addressSuggestions = [];
+      _hasSearchedAddress = false;
+      _isSearchingAddress = false;
+      _isGeocoding = true;
+    });
+    _searchFocusNode.unfocus();
+    _mapController.move(coordinates, _mapController.camera.zoom);
+    _handleMapCameraIdle();
   }
 
   void _handleMapPositionChanged(MapCamera camera, bool hasGesture) {
@@ -200,17 +301,37 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
     _maxLat = bounds.northEast.latitude;
     _maxLng = bounds.northEast.longitude;
 
-    // Khi người dùng di chuyển, cập nhật tọa độ tâm bản đồ làm vị trí ghim
-    _pinnedLocation = camera.center;
+    if (!hasGesture && _hasChosenLocation) return;
+    if (hasGesture) {
+      _searchRevision++;
+      _hasChosenLocation = true;
+      _searchFocusNode.unfocus();
+    }
+    _locationRevision++;
+    setState(() {
+      _pinnedLocation = camera.center;
+      if (!_keepEnteredAddress) _setAddress('');
+      _addressSuggestions = [];
+      _hasSearchedAddress = false;
+      _isSearchingAddress = false;
+      _isGeocoding = true;
+    });
+    _mapIdleTimer?.cancel();
+    _mapIdleTimer = Timer(
+      const Duration(milliseconds: 600),
+      _handleMapCameraIdle,
+    );
   }
 
   void _handleMapCameraIdle() {
+    _mapIdleTimer?.cancel();
     if (_pinnedLocation != null) {
       if (mounted) {
         setState(() {});
       }
       _fetchAddressFromCoordinates(_pinnedLocation!);
       _checkNearbyDuplicates();
+      unawaited(_loadNearbyPins());
     }
   }
 
@@ -223,11 +344,21 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 900;
         final panelWidth = isDesktop ? 420.0 : constraints.maxWidth;
+        final showLocationPanel =
+            isDesktop ||
+            (!_searchFocusNode.hasFocus && _addressSuggestions.isEmpty);
+        final panelHeight =
+            ((constraints.maxHeight - MediaQuery.viewInsetsOf(context).bottom) *
+                    .52)
+                .clamp(180.0, 420.0);
+        final mapBottom = !isDesktop && showLocationPanel ? panelHeight : 0.0;
 
         return Scaffold(
           body: Stack(
             children: [
               Positioned.fill(
+                right: isDesktop ? panelWidth : 0,
+                bottom: mapBottom,
                 child: FlutterMap(
                   mapController: _mapController,
                   options: MapOptions(
@@ -237,12 +368,7 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                     minZoom: 4.0,
                     maxZoom: 18.0,
                     onPositionChanged: _handleMapPositionChanged,
-                    onMapEvent: (event) {
-                      if (event is MapEventMoveEnd) {
-                        _handleMapCameraIdle();
-                      }
-                    },
-                    onTap: (_, __) => _searchFocusNode.unfocus(),
+                    onTap: (_, location) => _pinCoordinates(location),
                   ),
                   children: [
                     TileLayer(
@@ -259,10 +385,10 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                           height: 38,
                           child: Container(
                             decoration: BoxDecoration(
-                              color: color.withOpacity(0.14),
+                              color: color.withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: color.withOpacity(0.65),
+                                color: color.withValues(alpha: 0.65),
                               ),
                             ),
                             child: Icon(
@@ -276,6 +402,7 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                     ),
                     CurrentLocationMapLayer(
                       mapController: _mapController,
+                      centerOnFirstFix: !_hasChosenLocation,
                       onLocationChanged: (location) {
                         if (mounted) {
                           setState(() => _currentDeviceLocation = location);
@@ -288,6 +415,8 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
 
               if (_radarActive)
                 Positioned.fill(
+                  right: isDesktop ? panelWidth : 0,
+                  bottom: mapBottom,
                   child: IgnorePointer(
                     child: Center(
                       child: AnimatedBuilder(
@@ -299,12 +428,12 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                             height: 120 * value,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: colorScheme.primary.withOpacity(
-                                (1 - value) * 0.12,
+                              color: colorScheme.primary.withValues(
+                                alpha: (1 - value) * 0.12,
                               ),
                               border: Border.all(
-                                color: colorScheme.primary.withOpacity(
-                                  (1 - value) * 0.35,
+                                color: colorScheme.primary.withValues(
+                                  alpha: (1 - value) * 0.35,
                                 ),
                               ),
                             ),
@@ -316,6 +445,8 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                 ),
 
               Positioned.fill(
+                right: isDesktop ? panelWidth : 0,
+                bottom: mapBottom,
                 child: IgnorePointer(
                   child: Center(
                     child: Transform.translate(
@@ -331,7 +462,9 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                               borderRadius: BorderRadius.circular(17),
                               boxShadow: [
                                 BoxShadow(
-                                  color: colorScheme.shadow.withOpacity(0.24),
+                                  color: colorScheme.shadow.withValues(
+                                    alpha: 0.24,
+                                  ),
                                   blurRadius: 12,
                                   offset: const Offset(0, 5),
                                 ),
@@ -348,7 +481,7 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                             height: 10,
                             margin: const EdgeInsets.only(top: 5),
                             decoration: BoxDecoration(
-                              color: colorScheme.shadow.withOpacity(0.35),
+                              color: colorScheme.shadow.withValues(alpha: 0.35),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -372,7 +505,9 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                       children: [
                         Material(
                           elevation: 5,
-                          shadowColor: colorScheme.shadow.withOpacity(0.16),
+                          shadowColor: colorScheme.shadow.withValues(
+                            alpha: 0.16,
+                          ),
                           color: colorScheme.surface,
                           borderRadius: BorderRadius.circular(18),
                           child: Row(
@@ -387,6 +522,8 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                                   controller: _searchController,
                                   focusNode: _searchFocusNode,
                                   onChanged: _onSearchQueryChanged,
+                                  textInputAction: TextInputAction.search,
+                                  onSubmitted: _searchAddresses,
                                   decoration: InputDecoration(
                                     hintText: context.l10n.mapPickerSearchHint,
                                     border: InputBorder.none,
@@ -407,22 +544,52 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                                 IconButton(
                                   tooltip: context.l10n.commonClearSearch,
                                   onPressed: () {
-                                    setState(() {
-                                      _searchController.clear();
-                                      _addressSuggestions = [];
-                                      _isSearchingAddress = false;
-                                    });
+                                    _searchController.clear();
+                                    _onSearchQueryChanged('');
                                   },
                                   icon: const Icon(Icons.close),
                                 ),
+                              IconButton(
+                                tooltip: context.l10n.mapSearchPlacesTooltip,
+                                onPressed:
+                                    _isSearchingAddress ||
+                                        _searchController.text.trim().isEmpty
+                                    ? null
+                                    : () => _searchAddresses(),
+                                icon: const Icon(Icons.search),
+                              ),
                             ],
                           ),
                         ),
-                        if (_addressSuggestions.isNotEmpty &&
-                            _searchFocusNode.hasFocus)
+                        if (_hasSearchedAddress &&
+                            !_isSearchingAddress &&
+                            (_addressSearchFailed ||
+                                _addressSuggestions.isEmpty))
                           Container(
                             margin: const EdgeInsets.only(top: 8),
-                            constraints: const BoxConstraints(maxHeight: 260),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surface,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Text(
+                              _addressSearchFailed
+                                  ? context.l10n.mapPickerSearchFailed
+                                  : context.l10n.mapPickerNoAddressResults,
+                            ),
+                          ),
+                        if (_addressSuggestions.isNotEmpty)
+                          Container(
+                            margin: const EdgeInsets.only(top: 8),
+                            constraints: BoxConstraints(
+                              maxHeight:
+                                  (constraints.maxHeight -
+                                          MediaQuery.viewInsetsOf(
+                                            context,
+                                          ).bottom -
+                                          110)
+                                      .clamp(80.0, 260.0),
+                            ),
                             decoration: BoxDecoration(
                               color: colorScheme.surface,
                               borderRadius: BorderRadius.circular(16),
@@ -431,7 +598,9 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: colorScheme.shadow.withOpacity(0.12),
+                                  color: colorScheme.shadow.withValues(
+                                    alpha: 0.12,
+                                  ),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -449,31 +618,28 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                               itemBuilder: (context, index) {
                                 final suggestion = _addressSuggestions[index];
                                 final displayName = suggestion.displayName;
-                                return ListTile(
-                                  leading: Icon(
-                                    Icons.place_outlined,
-                                    color: colorScheme.primary,
+                                return Material(
+                                  color: Colors.transparent,
+                                  child: ListTile(
+                                    leading: Icon(
+                                      Icons.place_outlined,
+                                      color: colorScheme.primary,
+                                    ),
+                                    title: Text(
+                                      displayName,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    subtitle: suggestion.requiresPrecisePin
+                                        ? Text(
+                                            context
+                                                .l10n
+                                                .mapPickerApproximateResult,
+                                          )
+                                        : null,
+                                    onTap: () =>
+                                        _selectSearchResult(suggestion),
                                   ),
-                                  title: Text(
-                                    displayName,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  onTap: () {
-                                    final targetLoc = LatLng(
-                                      suggestion.latitude,
-                                      suggestion.longitude,
-                                    );
-                                    setState(() {
-                                      _pinnedLocation = targetLoc;
-                                      _addressText = displayName;
-                                      _searchController.text = displayName;
-                                      _addressSuggestions = [];
-                                      _searchFocusNode.unfocus();
-                                    });
-                                    _mapController.move(targetLoc, 16.0);
-                                    _checkNearbyDuplicates();
-                                  },
                                 );
                               },
                             ),
@@ -486,7 +652,7 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
 
               Positioned(
                 right: isDesktop ? panelWidth + 20 : 14,
-                bottom: isDesktop ? 20 : 290,
+                bottom: isDesktop ? 20 : mapBottom + 14,
                 child: Column(
                   children: [
                     FloatingActionButton.small(
@@ -519,8 +685,7 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                           ? null
                           : () {
                               final currentLocation = _currentDeviceLocation!;
-                              setState(() => _pinnedLocation = currentLocation);
-                              _mapController.move(currentLocation, 16.0);
+                              _pinCoordinates(currentLocation);
                             },
                       child: Icon(
                         _currentDeviceLocation == null
@@ -532,171 +697,198 @@ class _CitizenReportMapPickerState extends State<CitizenReportMapPicker>
                 ),
               ),
 
-              Positioned(
-                right: 0,
-                bottom: 0,
-                top: isDesktop ? 0 : null,
-                left: isDesktop ? null : 0,
-                width: isDesktop ? panelWidth : null,
-                child: Align(
-                  alignment: isDesktop
-                      ? Alignment.centerRight
-                      : Alignment.bottomCenter,
-                  child: Container(
-                    margin: isDesktop
-                        ? const EdgeInsets.all(16)
-                        : EdgeInsets.zero,
-                    padding: EdgeInsets.fromLTRB(
-                      22,
-                      20,
-                      22,
-                      isDesktop ? 22 : 28,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surface,
-                      borderRadius: isDesktop
-                          ? BorderRadius.circular(24)
-                          : const BorderRadius.vertical(
-                              top: Radius.circular(24),
-                            ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colorScheme.shadow.withOpacity(0.14),
-                          blurRadius: 24,
-                          offset: const Offset(0, -6),
-                        ),
-                      ],
-                    ),
-                    child: SafeArea(
-                      top: false,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.l10n.mapConfirmLocationTooltip,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            context.l10n.mapMovePinInstruction,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: colorScheme.surfaceContainerLowest,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.location_on_outlined,
-                                  color: colorScheme.primary,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    _isGeocoding
-                                        ? context.l10n.mapLoadingAddress
-                                        : (_addressText.isEmpty
-                                              ? context
-                                                    .l10n
-                                                    .commonAddressUnavailable
-                                              : _addressText),
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: _nearbyDuplicatesCount > 0
-                                  ? colorScheme.errorContainer
-                                  : colorScheme.primaryContainer.withOpacity(
-                                      0.55,
-                                    ),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  _nearbyDuplicatesCount > 0
-                                      ? Icons.warning_amber_rounded
-                                      : Icons.check_circle_outline,
-                                  color: _nearbyDuplicatesCount > 0
-                                      ? colorScheme.onErrorContainer
-                                      : colorScheme.onPrimaryContainer,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    context.l10n.mapNearbyReportCount(
-                                      _nearbyDuplicatesCount,
-                                      100,
-                                    ),
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: _nearbyDuplicatesCount > 0
-                                          ? colorScheme.onErrorContainer
-                                          : colorScheme.onPrimaryContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () => Navigator.of(context).pop(),
-                                  child: Text(context.l10n.commonCancel),
-                                ),
+              if (showLocationPanel)
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  top: isDesktop ? 0 : null,
+                  left: isDesktop ? null : 0,
+                  width: isDesktop ? panelWidth : null,
+                  height: isDesktop ? null : panelHeight,
+                  child: Align(
+                    alignment: isDesktop
+                        ? Alignment.centerRight
+                        : Alignment.bottomCenter,
+                    child: Container(
+                      margin: isDesktop
+                          ? const EdgeInsets.all(16)
+                          : EdgeInsets.zero,
+                      padding: EdgeInsets.fromLTRB(
+                        22,
+                        20,
+                        22,
+                        isDesktop ? 22 : 28,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surface,
+                        borderRadius: isDesktop
+                            ? BorderRadius.circular(24)
+                            : const BorderRadius.vertical(
+                                top: Radius.circular(24),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: FilledButton.icon(
-                                  onPressed:
-                                      _isGeocoding || _pinnedLocation == null
-                                      ? null
-                                      : () {
-                                          Navigator.of(context).pop(
-                                            MapPickerResult(
-                                              location: _pinnedLocation!,
-                                              address: _addressText,
-                                            ),
-                                          );
-                                        },
-                                  icon: const Icon(Icons.check),
-                                  label: Text(
-                                    context.l10n.mapConfirmPinnedLocation,
-                                  ),
-                                ),
-                              ),
-                            ],
+                        boxShadow: [
+                          BoxShadow(
+                            color: colorScheme.shadow.withValues(alpha: 0.14),
+                            blurRadius: 24,
+                            offset: const Offset(0, -6),
                           ),
                         ],
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      context.l10n.mapConfirmLocationTooltip,
+                                      style: theme.textTheme.headlineSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      context.l10n.mapMovePinInstruction,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: colorScheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    TextField(
+                                      key: const ValueKey(
+                                        'map-picker-report-address',
+                                      ),
+                                      controller: _reportAddressController,
+                                      minLines: 2,
+                                      maxLines: 3,
+                                      maxLength: 255,
+                                      decoration: InputDecoration(
+                                        labelText: context
+                                            .l10n
+                                            .mapPickerReportAddressLabel,
+                                        prefixIcon: const Icon(
+                                          Icons.location_on_outlined,
+                                        ),
+                                        border: const OutlineInputBorder(),
+                                        counterText: '',
+                                      ),
+                                      onChanged: (value) => setState(() {
+                                        _addressText = value;
+                                        _keepEnteredAddress = true;
+                                        _unresolvedHouseNumber =
+                                            PlaceSearchResult.houseNumberIn(
+                                              value,
+                                            );
+                                      }),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    if (_unresolvedHouseNumber == null)
+                                      Text(
+                                        _isGeocoding
+                                            ? context.l10n.mapLoadingAddress
+                                            : context
+                                                  .l10n
+                                                  .mapPickerAddressAccuracyHint,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
+                                            ),
+                                      ),
+                                    const SizedBox(height: 14),
+                                    Container(
+                                      padding: const EdgeInsets.all(14),
+                                      decoration: BoxDecoration(
+                                        color: _nearbyDuplicatesCount > 0
+                                            ? colorScheme.errorContainer
+                                            : colorScheme.primaryContainer
+                                                  .withValues(alpha: 0.55),
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Icon(
+                                            _nearbyDuplicatesCount > 0
+                                                ? Icons.warning_amber_rounded
+                                                : Icons.check_circle_outline,
+                                            color: _nearbyDuplicatesCount > 0
+                                                ? colorScheme.onErrorContainer
+                                                : colorScheme
+                                                      .onPrimaryContainer,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              context.l10n.mapNearbyReportCount(
+                                                _nearbyDuplicatesCount,
+                                                100,
+                                              ),
+                                              style: theme.textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color:
+                                                        _nearbyDuplicatesCount >
+                                                            0
+                                                        ? colorScheme
+                                                              .onErrorContainer
+                                                        : colorScheme
+                                                              .onPrimaryContainer,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    child: Text(context.l10n.commonCancel),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    onPressed:
+                                        _isGeocoding || _pinnedLocation == null
+                                        ? null
+                                        : () {
+                                            Navigator.of(context).pop(
+                                              MapPickerResult(
+                                                location: _pinnedLocation!,
+                                                address: _addressText,
+                                              ),
+                                            );
+                                          },
+                                    icon: const Icon(Icons.check),
+                                    label: Text(
+                                      context.l10n.mapConfirmPinnedLocation,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         );

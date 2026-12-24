@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../features/auth/domain/current_user.dart';
 import '../../features/reports/domain/report.dart';
 import '../../features/tasks/domain/staff_task.dart';
@@ -17,16 +18,18 @@ extension UserRoleLocalizations on UserRole {
 }
 
 extension ReportCategoryLocalizations on ReportCategory {
-  String localizedLabel(BuildContext context) {
+  String localizedLabel(BuildContext context) => labelFor(context.l10n);
+
+  String labelFor(AppLocalizations localizations) {
     return switch (this) {
-      ReportCategory.roadDamage => context.l10n.reportCategoryRoadDamage,
-      ReportCategory.streetLight => context.l10n.reportCategoryStreetLight,
-      ReportCategory.garbage => context.l10n.reportCategoryGarbage,
-      ReportCategory.waterLeak => context.l10n.reportCategoryWaterLeak,
-      ReportCategory.drainage => context.l10n.reportCategoryDrainage,
-      ReportCategory.trafficSign => context.l10n.reportCategoryTrafficSign,
-      ReportCategory.treeBlockage => context.l10n.reportCategoryTreeBlockage,
-      ReportCategory.other => context.l10n.reportCategoryOther,
+      ReportCategory.roadDamage => localizations.reportCategoryRoadDamage,
+      ReportCategory.streetLight => localizations.reportCategoryStreetLight,
+      ReportCategory.garbage => localizations.reportCategoryGarbage,
+      ReportCategory.waterLeak => localizations.reportCategoryWaterLeak,
+      ReportCategory.drainage => localizations.reportCategoryDrainage,
+      ReportCategory.trafficSign => localizations.reportCategoryTrafficSign,
+      ReportCategory.treeBlockage => localizations.reportCategoryTreeBlockage,
+      ReportCategory.other => localizations.reportCategoryOther,
     };
   }
 }

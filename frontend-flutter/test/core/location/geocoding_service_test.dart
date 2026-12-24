@@ -8,6 +8,271 @@ import 'package:smart_city_report_frontend/src/core/location/geocoding_service.d
 void main() {
   group('NominatimGeocodingService.searchPlaces', () {
     test(
+      'prefers the requested house using provider address details',
+      () async {
+        final service = NominatimGeocodingService(
+          client: MockClient((request) async {
+            expect(request.url.queryParameters['addressdetails'], '1');
+            return _jsonResponse([
+              {
+                'display_name': 'Vùng Trung 16, Đà Nẵng',
+                'lat': '16',
+                'lon': '108',
+                'address': {'road': 'Vùng Trung 16', 'city': 'Đà Nẵng'},
+              },
+              {
+                'display_name': '10, Vùng Trung 16, Đà Nẵng',
+                'lat': '16.001',
+                'lon': '108.001',
+                'address': {
+                  'house_number': '10',
+                  'road': 'Vùng Trung 16',
+                  'city': 'Đà Nẵng',
+                },
+              },
+              {
+                'display_name': '8, Vùng Trung 16, Đà Nẵng',
+                'lat': '16.002',
+                'lon': '108.002',
+                'address': {
+                  'house_number': '8',
+                  'road': 'Vùng Trung 16',
+                  'city': 'Đà Nẵng',
+                },
+              },
+            ]);
+          }),
+        );
+        final places = await service.searchPlaces(
+          query: '08 Vùng Trung 16, Đà Nẵng',
+          languageCode: 'vi',
+        );
+        expect(places, hasLength(1));
+        expect(places.single.houseNumber, '8');
+        expect(places.single.matchesRequestedHouseNumber, isTrue);
+        expect(places.single.addressForReport, '08 Vùng Trung 16, Đà Nẵng');
+        expect(places.single.latitude, 16.002);
+      },
+    );
+
+    const nearDaNang = PlaceSearchLocation(
+      latitude: 16.0544,
+      longitude: 108.2022,
+    );
+    const streetResult = <String, String>{
+      'display_name':
+          'Vùng Trung 16, Phường Ngũ Hành Sơn, Thành phố Đà Nẵng, Việt Nam',
+      'lat': '15.9855944',
+      'lon': '108.2614613',
+    };
+
+    test(
+      'short street addresses inherit the city rather than the current ward',
+      () async {
+        final requests = <Uri>[];
+        final service = NominatimGeocodingService(
+          countryCodes: const ['vn'],
+          client: MockClient((request) async {
+            requests.add(request.url);
+            if (request.url.path == '/reverse') {
+              return _jsonResponse({
+                'address': {
+                  'suburb': 'Phường Hòa Cường',
+                  'city': 'Thành phố Đà Nẵng',
+                  'postcode': '50219',
+                  'country': 'Việt Nam',
+                  'country_code': 'vn',
+                },
+              });
+            }
+            return _jsonResponse([streetResult]);
+          }),
+        );
+        final places = await service.searchPlaces(
+          query: '  08   vùng trung 16  ',
+          languageCode: 'vi',
+          near: nearDaNang,
+        );
+        expect(requests.map((uri) => uri.path), ['/reverse', '/search']);
+        expect(requests.first.queryParameters['lat'], '16.0544');
+        expect(requests.first.queryParameters['zoom'], '10');
+        expect(
+          requests.last.queryParameters['q'],
+          '08 vùng trung 16, Thành phố Đà Nẵng, Việt Nam',
+        );
+        expect(places.single.latitude, 15.9855944);
+        expect(places.single.longitude, 108.2614613);
+      },
+    );
+
+    test(
+      'reuses city context and updates it after moving to another city',
+      () async {
+        final requests = <Uri>[];
+        final service = NominatimGeocodingService(
+          client: MockClient((request) async {
+            requests.add(request.url);
+            if (request.url.path == '/reverse') {
+              return _jsonResponse({
+                'address': {
+                  'city': request.url.queryParameters['lat'] == '16.0544'
+                      ? 'Đà Nẵng'
+                      : 'Hà Nội',
+                  'country': 'Việt Nam',
+                },
+              });
+            }
+            return _jsonResponse([streetResult]);
+          }),
+        );
+        for (final query in ['08 vùng trung 16', '10 vùng trung 16']) {
+          await service.searchPlaces(
+            query: query,
+            languageCode: 'vi',
+            near: nearDaNang,
+          );
+        }
+        await service.searchPlaces(
+          query: '12 Tràng Tiền',
+          languageCode: 'vi',
+          near: const PlaceSearchLocation(latitude: 21.024, longitude: 105.857),
+        );
+        expect(requests.where((uri) => uri.path == '/reverse'), hasLength(2));
+        final searches = requests
+            .where((uri) => uri.path == '/search')
+            .toList();
+        expect(
+          searches[1].queryParameters['q'],
+          '10 vùng trung 16, Đà Nẵng, Việt Nam',
+        );
+        expect(
+          searches.last.queryParameters['q'],
+          '12 Tràng Tiền, Hà Nội, Việt Nam',
+        );
+        expect(
+          searches.last.queryParameters['viewbox'],
+          startsWith('105.607,'),
+        );
+      },
+    );
+
+    test('full addresses are sent unchanged without a locality lookup', () async {
+      const fullAddress =
+          '08 Vùng Trung 16, khu đô thị phú, Ngũ Hành Sơn, Đà Nẵng 550000, Việt Nam';
+      final requests = <Uri>[];
+      final service = NominatimGeocodingService(
+        client: MockClient((request) async {
+          requests.add(request.url);
+          return _jsonResponse([streetResult]);
+        }),
+      );
+      await service.searchPlaces(
+        query: fullAddress,
+        languageCode: 'vi',
+        near: nearDaNang,
+      );
+      expect(requests, hasLength(1));
+      expect(requests.single.path, '/search');
+      expect(requests.single.queryParameters['q'], fullAddress);
+    });
+
+    test(
+      'retries the original query if a contextual search has no results',
+      () async {
+        final queries = <String>[];
+        final service = NominatimGeocodingService(
+          client: MockClient((request) async {
+            if (request.url.path == '/reverse') {
+              return _jsonResponse({
+                'address': {'city': 'Đà Nẵng', 'country': 'Việt Nam'},
+              });
+            }
+            final query = request.url.queryParameters['q']!;
+            queries.add(query);
+            return _jsonResponse(
+              query.contains('Đà Nẵng') ? [] : [streetResult],
+            );
+          }),
+        );
+        final results = await service.searchPlaces(
+          query: '12 Tràng Tiền Hà Nội',
+          languageCode: 'vi',
+          near: nearDaNang,
+        );
+        expect(queries, [
+          '12 Tràng Tiền Hà Nội, Đà Nẵng, Việt Nam',
+          '12 Tràng Tiền Hà Nội',
+        ]);
+        expect(results, hasLength(1));
+      },
+    );
+
+    for (final missingContext in [
+      'network error',
+      'no city',
+      'foreign country',
+    ]) {
+      test('normal search remains available with $missingContext', () async {
+        final queries = <String>[];
+        final service = NominatimGeocodingService(
+          countryCodes: const ['vn'],
+          client: MockClient((request) async {
+            if (request.url.path == '/reverse') {
+              if (missingContext == 'network error') {
+                return http.Response('', 503);
+              }
+              return _jsonResponse({
+                'address': missingContext == 'no city'
+                    ? {'country': 'Việt Nam', 'country_code': 'vn'}
+                    : {'city': 'Foreign city', 'country_code': 'us'},
+              });
+            }
+            queries.add(request.url.queryParameters['q']!);
+            return _jsonResponse([streetResult]);
+          }),
+        );
+        final results = await service.searchPlaces(
+          query: '08 vùng trung 16',
+          languageCode: 'vi',
+          near: nearDaNang,
+        );
+        expect(queries, ['08 vùng trung 16']);
+        expect(results, hasLength(1));
+      });
+    }
+
+    test(
+      'encodes a Vietnamese house address and biases toward the map area',
+      () async {
+        late Uri requestedUri;
+        final service = NominatimGeocodingService(
+          countryCodes: const ['vn'],
+          preferredBounds: const PlaceSearchBounds(
+            west: 108.05,
+            south: 15.95,
+            east: 108.32,
+            north: 16.18,
+          ),
+          client: MockClient((request) async {
+            requestedUri = request.url;
+            return http.Response('[]', 200);
+          }),
+        );
+        await service.searchPlaces(
+          query: '  08 Vùng Trung 16  ',
+          languageCode: 'vi',
+        );
+        expect(requestedUri.queryParameters['q'], '08 Vùng Trung 16');
+        expect(requestedUri.queryParameters['countrycodes'], 'vn');
+        expect(
+          requestedUri.queryParameters['viewbox'],
+          '108.05,16.18,108.32,15.95',
+        );
+        expect(requestedUri.queryParameters['bounded'], '0');
+      },
+    );
+
+    test(
       'requests jsonv2 in Vietnamese-first order and parses results',
       () async {
         late http.Request capturedRequest;
@@ -48,6 +313,11 @@ void main() {
         expect(capturedRequest.url.queryParameters['limit'], '5');
         expect(capturedRequest.url.queryParameters['accept-language'], 'vi,en');
         expect(capturedRequest.headers['Accept-Language'], 'vi,en');
+        expect(capturedRequest.url.queryParameters, isNot(contains('viewbox')));
+        expect(
+          capturedRequest.url.queryParameters,
+          isNot(contains('countrycodes')),
+        );
       },
     );
 
@@ -213,3 +483,9 @@ void main() {
     );
   });
 }
+
+http.Response _jsonResponse(Object body) => http.Response(
+  jsonEncode(body),
+  200,
+  headers: const {'content-type': 'application/json; charset=utf-8'},
+);

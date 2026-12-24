@@ -18,6 +18,7 @@ class CurrentLocationMapLayer extends StatefulWidget {
     super.key,
     this.mapController,
     this.initialZoom = 15.5,
+    this.centerOnFirstFix = true,
     this.onLocationChanged,
     this.requestPermission,
     this.positionStream,
@@ -26,6 +27,7 @@ class CurrentLocationMapLayer extends StatefulWidget {
 
   final MapController? mapController;
   final double initialZoom;
+  final bool centerOnFirstFix;
   final ValueChanged<LatLng>? onLocationChanged;
   final LocationPermissionRequest? requestPermission;
   final PositionStreamFactory? positionStream;
@@ -133,7 +135,10 @@ class _CurrentLocationMapLayerState extends State<CurrentLocationMapLayer> {
 
   void _centerMapOnFirstFix(LatLng location) {
     final mapController = widget.mapController;
-    if (_didCenterMap || mapController == null || _centeredControllers.contains(mapController)) {
+    if (!widget.centerOnFirstFix ||
+        _didCenterMap ||
+        mapController == null ||
+        _centeredControllers.contains(mapController)) {
       return;
     }
 
