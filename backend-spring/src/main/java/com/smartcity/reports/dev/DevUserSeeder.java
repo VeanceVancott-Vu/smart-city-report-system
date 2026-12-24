@@ -5,6 +5,7 @@ import com.smartcity.reports.user.persistence.UserRepository;
 import com.smartcity.reports.user.domain.UserRole;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +16,7 @@ import java.util.List;
 
 @Component
 @Profile({"local", "dev"})
+@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
 @Order(1)
 public class DevUserSeeder implements ApplicationRunner {
 

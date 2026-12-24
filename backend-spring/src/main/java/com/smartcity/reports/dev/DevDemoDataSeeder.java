@@ -10,6 +10,7 @@ import com.smartcity.reports.user.domain.User;
 import com.smartcity.reports.user.persistence.UserRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -26,6 +27,7 @@ import java.util.UUID;
 
 @Component
 @Profile({"local", "dev"})
+@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
 @Order(2)
 public class DevDemoDataSeeder implements ApplicationRunner {
 
